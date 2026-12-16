@@ -166,6 +166,13 @@ const ICONS = {
     "ppppp",
     "ddddd",
   ]},
+  yogurt: { colors: { w: "#ece4d8", b: "#8a6a9a", r: "#a8443a", k: "#6e5a4a" }, rows: [
+    ".b.r.",
+    "wwwww",
+    "kwwwk",
+    ".kkk.",
+    "..k..",
+  ]},
   heart: { colors: { r: "#c45a6a" }, rows: [
     ".r.r.",
     "rrrrr",

@@ -69,8 +69,8 @@ const PROPS = {
       tap() {
         animate("tree", 0.6);
         music.sfx("pop");
-        if (Math.random() < 0.5) fallingThings.push({ icon: "apple", x: 98 + Math.random() * 14, y: 16, ground: 58, life: 3 });
-        else fallingThings.push({ leaf: true, x: 96 + Math.random() * 18, y: 18, ground: 60, life: 2 });
+        // only leaves, food comes from the fridge
+        fallingThings.push({ leaf: true, x: 96 + Math.random() * 18, y: 18, ground: 60, life: 2 });
       },
     },
     {

@@ -408,3 +408,107 @@ const TALKS = {
     ],
   },
 };
+
+// ---------- friendship ----------
+// At the end of every chat you pick how your Pal says goodbye. The numbers live in
+// RULES.visitorAnswers and sql/005_visitor_friends.sql too
+const GOODBYES = [
+  { id: "kind", p: "Thanks for visiting! Come back soon." },
+  { id: "snack", p: "Want to share a snack? (5 Sparkles)" },
+  { id: "busy", p: "Sorry, I'm a bit busy right now." },
+];
+
+// warm: said first when you are good friends, grumpy: when you were rude too often.
+// kind, snack, busy: the answer to each goodbye
+const VISITOR_MOODS = {
+  sparrow: {
+    warm: "My favourite garden! I wrote a song about it. It's mostly cheeps.",
+    grumpy: "Oh. It's you. I'll sing somewhere else today. Maybe.",
+    kind: "I'll be back before you can say cheep!",
+    snack: "Crumbs! You know the way to a sparrow's heart.",
+    busy: "Fine. I'll sing to the fence then. The fence listens.",
+  },
+  ladybird: {
+    warm: "I counted my spots and then I counted my friends. You were number one!",
+    grumpy: "Hmph. Seven spots and zero patience left.",
+    kind: "Bye bye! I'll bring luck next time. Probably.",
+    snack: "A crumb as big as me! I'll be eating this till Tuesday.",
+    busy: "Oh. Okay. I'm very small, so I'm easy to forget.",
+  },
+  snail: {
+    warm: "I came... as fast as I could... for you... it took all morning...",
+    grumpy: "I came all this way... slowly... and for what...",
+    kind: "See you... soon... ish...",
+    snack: "A lettuce leaf... the best day... of the week...",
+    busy: "It took me... three hours... to get here...",
+  },
+  frog: {
+    warm: "Ribbit! My best friend! I saved my best joke for you.",
+    grumpy: "No jokes today. You don't deserve them.",
+    kind: "Hop you see me soon! Get it? Hop?",
+    snack: "A fly-flavoured cookie? Just kidding. Thank you!",
+    busy: "Fine. I'll take my jokes to the pond. The ducks laugh at least.",
+  },
+  moth: {
+    warm: "Your window was glowing, so I knew you'd be home. You always are.",
+    grumpy: "I flew past three lamps to get here. I should have stayed at the lamps.",
+    kind: "I'll come when the lights are on!",
+    snack: "Is it... dusty? I like dusty. Thank you.",
+    busy: "I'll go bother a lightbulb instead.",
+  },
+  mole: {
+    warm: "I dug a tunnel straight to your garden. Just for visiting you.",
+    grumpy: "I'm filling the tunnel back in. Just so you know.",
+    kind: "I'll pop up again. Watch your flowerbeds!",
+    snack: "Worms? No? Cookies are fine too. Mmm.",
+    busy: "Back underground then. Nobody is busy underground.",
+  },
+  squirrel: {
+    warm: "BEST FRIEND! I hid a nut in your garden! I forgot where! It's a present!",
+    grumpy: "I'm not talking to you. Okay maybe a little. No. Not talking.",
+    kind: "Byebyebye! See you later! Or sooner! Soon!",
+    snack: "SNACK! I'll eat half and hide half. Thank you thank you!",
+    busy: "Busy? I'm ALWAYS busy and I still visit!",
+  },
+  owl: {
+    warm: "Ah, my wise young friend. The night is kinder when you're here.",
+    grumpy: "Hoo. Some lessons are learned the hard way.",
+    kind: "Until the moon is round again.",
+    snack: "A kind gift. In the Hollow Wood, sharing food was a promise.",
+    busy: "Busy. Hoo. Everyone is busy. Few are wise.",
+  },
+  hedgehog: {
+    warm: "I'm not prickly with you anymore. Well, only a little. On the outside.",
+    grumpy: "I knew it. Everyone gets tired of the prickly one.",
+    kind: "You... want me to come back? Okay. I will.",
+    snack: "For me? Nobody shares with hedgehogs. Thank you.",
+    busy: "Okay. I'll just curl up somewhere else.",
+  },
+  fireflies: {
+    warm: "We blink faster when we see you! Blink blink blink!",
+    grumpy: "We're blinking slower today. That means we're sulking.",
+    kind: "Blink twice if you'll miss us! We will!",
+    snack: "One crumb, forty fireflies. We'll share!",
+    busy: "We'll light up someone else's garden then.",
+  },
+  keeper: {
+    warm: "Your house shines brighter each time I come. That is your doing.",
+    grumpy: "A lantern burns low when nobody tends it.",
+    kind: "Keep the lights on. I will find my way back.",
+    snack: "Bread shared at a doorstep. The oldest kind of magic.",
+    busy: "Then I will not keep you. The road is long anyway.",
+  },
+  tortoise: {
+    warm: "I have known many friends in many years. You are a good one.",
+    grumpy: "In my long life I have learned to forgive. Slowly.",
+    kind: "I'll come back. It may take me a while.",
+    snack: "A snack and a chat. The secret to a long life, remember?",
+    busy: "Busy... In my day we had time for each other.",
+  },
+};
+
+function friendMood(friendship) {
+  if (friendship >= RULES.visitorAnswers.friendAt) return "warm";
+  if (friendship <= RULES.visitorAnswers.grumpyAt) return "grumpy";
+  return null;
+}

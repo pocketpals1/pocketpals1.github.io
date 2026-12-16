@@ -8,7 +8,7 @@ const ROOMS = {
   hallway:  { name: "Hallway",     hint: "Tap the visitor book on the table to see who came to the garden. Tap the light to switch it." },
   living:   { name: "Living room", hint: "Tap your Pal to tickle it. Tap the scrapbook on the shelf to read your Pal's dreams." },
   kitchen:  { name: "Kitchen",     hint: "Drag food from the counter onto your Pal. Tap the fridge to buy more food." },
-  bathroom: { name: "Bathroom",    hint: "Tap a soap on the shelf, then hold and rub your Pal. When it's all soapy the shower rinses it." },
+  bathroom: { name: "Bathroom",    hint: "Tap the bathtub to put your Pal in. Pick a soap on the shelf, then hold and rub your Pal. When it's all soapy the shower rinses it." },
   bedroom:  { name: "Bedroom",     hint: "Tap the bed to tuck your Pal in, then tap the lamp to turn off the light." },
 };
 
@@ -18,7 +18,7 @@ const ROOM_START = {
   hallway:  { x: 60, y: 44 },
   living:   { x: 54, y: 44 },
   kitchen:  { x: 84, y: 44 },
-  bathroom: { x: 54, y: 30 },
+  bathroom: { x: 97, y: 46 },
   bedroom:  { x: 34, y: 44 },
 };
 
@@ -30,6 +30,8 @@ const SOAP_SHELF = { x: 30, y: 26, step: 4 };
 const VISITOR_BOOK = { x: 104, y: 34, w: 18, h: 16 };
 
 const BED = { x: 74, y: 40, w: 46, h: 18 };
+const TUB = { x: 34, y: 38, w: 60, h: 21 };
+const PAL_IN_TUB = { x: 54, y: 30 };
 const LAMP = { x: 10, y: 28, w: 16, h: 28 };
 const PAL_IN_BED = { x: 86, y: 28 };
 

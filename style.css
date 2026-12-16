@@ -421,3 +421,13 @@ select { font: inherit; padding: 4px; }
   #tour-text { font-size: 13px; margin: 3px 0; }
   #tour .row button { min-height: 34px; padding: 4px 10px; }
 }
+
+.visitor-row.tappable { cursor: pointer; }
+.visitor-row.tappable:hover { background: #4a3a30; }
+.chat-log { border-top: 2px solid #6e5440; padding: 6px 0; }
+.chat-log p { margin: 3px 0; }
+.chat-log b { color: #d8b060; }
+
+.password-row { display: flex; gap: 6px; align-items: center; max-width: 320px; margin: 4px 0 10px; }
+.password-row input { margin: 0; flex: 1; min-width: 0; }
+.password-row button { flex: none; padding: 6px 10px; }

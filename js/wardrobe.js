@@ -112,6 +112,57 @@ const ITEMS = {
       "rrrrrrrrrrrrrrrrrrrr",
     ],
   },
+  beret: {
+    name: "Beret",
+    slot: "hat", price: 40,
+    x: 4, y: -2,
+    colors: { b: "#3e3440", B: "#2a2230", t: "#5a4e5e" },
+    rows: [
+      "......t.....",
+      "...bbbbbb...",
+      ".bbbbbbbbbb.",
+      "bbbbbbbbbbbb",
+      ".BBBBBBBBBB.",
+    ],
+  },
+  brownglasses: {
+    name: "Brown glasses",
+    slot: "eyes", price: 35,
+    x: 4, y: 4,
+    colors: { g: "#7a4e2c", l: "#a8744a" },
+    rows: [
+      "glllg..glllg",
+      "g...ggggg..g",
+      "g...g..g...g",
+      "ggggg..ggggg",
+    ],
+  },
+  purplescarf: {
+    name: "Purple scarf",
+    slot: "neck", price: 35,
+    x: 2, y: 10,
+    colors: { p: "#7a5a8a", P: "#5a4068" },
+    rows: [
+      "pppppppppppppppp",
+      "PPPPPPPPPPPPPPPP",
+      "...........pP...",
+      "...........Pp...",
+      "...........pP...",
+    ],
+  },
+  blacktop: {
+    name: "Black top",
+    slot: "top", price: 55,
+    x: 0, y: 9, onBody: "bl",
+    colors: { k: "#2a2426", K: "#3a3236" },
+    rows: [
+      "kkkkkkkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkkkkkkk",
+      "KkkkkkkkkkkkkkkkkkkK",
+      "kkkkkkkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkkkkkkk",
+    ],
+  },
 
   // ---------- Waffle deer shop (Acorns) ----------
   wd_scarf: {

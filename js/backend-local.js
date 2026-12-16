@@ -19,6 +19,9 @@ function newPet(palName, skinId) {
     pages: {},
     lastDreamOn: null,
     visitors: {},
+    // friendship with each visitor, and up to which visit you already said goodbye
+    friends: {},
+    answered: {},
     waiting: ["sparrow"],
     lastVisitAt: Date.now(),
   };
@@ -221,6 +224,35 @@ class LocalBackend {
     }
     this.write();
     return { state: this.state(), sparkles, first, gift, tierDone };
+  }
+
+  // how your Pal said goodbye to a visitor. Changes friendship and Sparkles once per visit,
+  // and keeps the chat for the visitor book
+  async endChat(id, answer, lines) {
+    const rule = RULES.visitorAnswers;
+    if (!rule[answer] || !["kind", "snack", "busy"].includes(answer)) throw new Error("Unknown answer");
+    const pet = this.save.pet;
+    const visits = pet.visitors[id] || 0;
+    if (!visits) throw new Error("You haven't met that visitor yet");
+    if ((pet.answered[id] || 0) >= visits) throw new Error("You already said goodbye");
+    let sparkles = rule[answer].sparkles;
+    if (pet.sparkles + sparkles < 0) throw new Error("Not enough Sparkles for a snack");
+    const before = pet.friends[id] || 0;
+    if (answer === "kind" && before >= rule.friendAt) sparkles += rule.friendTip;
+    const after = clamp(before + rule[answer].friendship, rule.minFriendship, rule.maxFriendship);
+    pet.friends[id] = after;
+    pet.answered[id] = visits;
+    pet.sparkles += sparkles;
+    const logs = this.save.chatLogs || (this.save.chatLogs = {});
+    const clean = (Array.isArray(lines) ? lines : []).slice(0, 30)
+      .map(l => ({ who: l.who === "v" ? "v" : "p", text: String(l.text).slice(0, 200) }));
+    logs[id] = [...(logs[id] || []), { at: Date.now(), lines: clean }].slice(-rule.logChats);
+    this.write();
+    return { state: this.state(), sparkles, friendship: after, change: after - before };
+  }
+
+  async visitorLog(id) {
+    return ((this.save.chatLogs || {})[id] || []);
   }
 
   async finishGame(game, score) {

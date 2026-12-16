@@ -16,6 +16,7 @@ const RULES = {
     berries: { price: 2, hunger: 10, fun: 5 },
     milk:    { price: 1, hunger: 10, fun: 0 },
     pancake: { price: 5, hunger: 40, fun: 5 },
+    yogurt:  { price: 4, hunger: 30, fun: 5, label: "Yogurt bowl" },
   },
   // a favourite food gives extra fun, a food it doesn't like fills it up only half
   likedFun: 10,
@@ -43,6 +44,22 @@ const RULES = {
 
   // a code for an animal you already have gives that animal's own currency instead
   extraCodeCurrency: 100,
+
+  // how you say goodbye to a visitor, same numbers as sql/005_visitor_friends.sql.
+  // Only once per visit, so it can't be farmed
+  visitorAnswers: {
+    kind:  { friendship: 1,  sparkles: 2 },
+    snack: { friendship: 2,  sparkles: -5 },
+    busy:  { friendship: -1, sparkles: 0 },
+    minFriendship: -5,
+    maxFriendship: 10,
+    // good friends leave a bigger tip when you're kind
+    friendAt: 4,
+    friendTip: 3,
+    grumpyAt: -2,
+    // the visitor book keeps this many chats for each visitor
+    logChats: 8,
+  },
 
   // player market, same numbers as sql/004_market.sql
   market: {

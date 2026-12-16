@@ -110,6 +110,13 @@ async function signInOrUp(isNew) {
 }
 
 $("signin-btn").onclick = () => signInOrUp(false);
+$("show-password").onclick = () => {
+  const input = $("password");
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  $("show-password").textContent = show ? "Hide" : "Show";
+  $("show-password").setAttribute("aria-label", show ? "Hide password" : "Show password");
+};
 $("signup-btn").onclick = () => signInOrUp(true);
 
 let chosenSkin = FREE_SKINS[0];
@@ -242,7 +249,7 @@ function goToRoom(id) {
   pal.idleTime = 0;
   pal.floaters = [];
   Object.assign(roomState, {
-    dragging: null, scrub: 0, rinse: 0, suds: [], inBed: false, lightsOff: false, ballX: 30, ballSpeed: 0, dream: null,
+    dragging: null, scrub: 0, rinse: 0, suds: [], inBed: false, inTub: false, lightsOff: false, ballX: 30, ballSpeed: 0, dream: null,
   });
   if (id === "garden") checkVisitors();
   const index = ROOM_ORDER.indexOf(id);
@@ -298,11 +305,25 @@ async function feed(food) {
   if ($("fridge-box").classList.contains("hidden") === false) fillFridge();
 }
 
+function climbIntoTub() {
+  if (pal.anim || busy) return;
+  roomState.inTub = true;
+  Object.assign(pal, PAL_IN_TUB);
+  pal.facingLeft = false;
+  pal.hop = 0.4;
+  music.sfx("pop");
+  toast("Splash! Now rub your Pal to make it soapy.");
+}
+
 async function finishBath() {
   const soap = pickedSoap();
   const result = await act(() => backend.care("bath", soap));
   roomState.scrub = 0;
   roomState.suds = [];
+  // all clean, hop out of the tub
+  roomState.inTub = false;
+  Object.assign(pal, ROOM_START.bathroom);
+  pal.facingLeft = true;
   if (!result) return;
   state = result;
   pal.hop = 0.4;
@@ -376,7 +397,12 @@ async function greetVisitor(id) {
   let lines = t.chats[Math.floor(Math.random() * t.chats.length)];
   if (result.first) lines = t.first;
   if (result.gift && t.gift) lines = t.gift;
-  talk = { id, lines: [...lines], step: 0, result, speaker: "v", choosing: false };
+  lines = [...lines];
+  // good friends and grumpy visitors say so first
+  const mood = friendMood(friendshipWith(id));
+  if (mood) lines.unshift({ v: VISITOR_MOODS[id][mood] });
+  lines.push({ choose: "goodbye" });
+  talk = { id, lines, step: 0, result, speaker: "v", choosing: false, log: [], answer: null };
   showTalkLine();
 }
 
@@ -395,6 +421,10 @@ function showTalkLine() {
   const choices = $("talk-choices");
   choices.innerHTML = "";
   talk.choosing = !!line.choose;
+  if (line.choose === "goodbye") {
+    showGoodbyeChoice();
+    return;
+  }
   if (line.choose) {
     talk.speaker = "p";
     $("talk-name").textContent = state.pet.name;
@@ -417,11 +447,38 @@ function showTalkLine() {
   talk.started = performance.now();
   $("talk-name").textContent = line.v ? VISITORS[talk.id].name : state.pet.name;
   $("talk-text").textContent = talkText(line.v || line.p);
+  talk.log.push({ who: talk.speaker, text: talkText(line.v || line.p) });
   const more = document.createElement("span");
   more.className = "small";
   more.textContent = "tap to go on";
   choices.append(more);
   music.sfx("tick");
+}
+
+function friendshipWith(id) {
+  return (state.pet.friends && state.pet.friends[id]) || 0;
+}
+
+function showGoodbyeChoice() {
+  const choices = $("talk-choices");
+  talk.speaker = "p";
+  $("talk-name").textContent = state.pet.name;
+  $("talk-text").textContent = "How should " + state.pet.name + " say goodbye?";
+  for (const option of GOODBYES) {
+    const b = document.createElement("button");
+    b.className = "light";
+    b.textContent = option.p;
+    const cost = -RULES.visitorAnswers[option.id].sparkles;
+    if (cost > 0 && state.pet.sparkles < cost) b.disabled = true;
+    b.onclick = e => {
+      e.stopPropagation();
+      talk.answer = option.id;
+      talk.lines.splice(talk.step + 1, 0, { p: option.p }, { v: VISITOR_MOODS[talk.id][option.id] });
+      talk.step++;
+      showTalkLine();
+    };
+    choices.append(b);
+  }
 }
 
 function nextTalk() {
@@ -432,10 +489,18 @@ function nextTalk() {
 
 $("talk").onclick = nextTalk;
 
-function endTalk() {
+async function endTalk() {
   $("talk").classList.add("hidden");
-  const { id, result } = talk;
+  const { id, result, answer, log } = talk;
   talk = null;
+  let said = null;
+  if (answer) {
+    said = await act(() => backend.endChat(id, answer, log));
+    if (said) {
+      state = said.state;
+      refreshPanel();
+    }
+  }
   const v = VISITORS[id];
   pal.hop = 0.4;
   pal.floaters.push({ icon: "heart", x: pal.x + 14, y: pal.y - 4, life: 1 });
@@ -447,8 +512,15 @@ function endTalk() {
     showVisitorPopup("New visitor!", v.name + " came to say hi and left " + v.souvenir + ". It's in the Visitor book now." +
       (result.tierDone ? " You met every " + VISITOR_TIERS[v.tier].name.toLowerCase() + " visitor! +50 Sparkles." : ""), id);
   } else {
-    toast(v.name + " waves goodbye. +" + result.sparkles + " Sparkles");
+    const total = result.sparkles + (said ? said.sparkles : 0);
+    toast(v.name + " waves goodbye. " + (total >= 0 ? "+" : "") + total + " Sparkles" + friendshipNote(said));
   }
+  if (said && said.change < 0) pal.yuck = 1;
+}
+
+function friendshipNote(said) {
+  if (!said || !said.change) return "";
+  return said.change > 0 ? ". You're better friends now!" : ". They look a bit sad.";
 }
 
 function showVisitorPopup(title, text, id) {
@@ -509,6 +581,10 @@ function roomPointerDown(x, y) {
     }
     if (best) roomState.dragging = { food: best.f.food, x: x - 2, y: y - 2 - dragLift() };
   } else if (room === "bathroom") {
+    if (!roomState.inTub) {
+      if (inBox(x, y, TUB) || overPal(x, y)) climbIntoTub();
+      return;
+    }
     roomPointerMove(x, y, true);
   } else if (room === "bedroom") {
     if (inBox(x, y, LAMP)) toggleLamp();
@@ -529,7 +605,7 @@ function roomPointerMove(x, y, pressed) {
     roomState.dragging.x = x - 2;
     roomState.dragging.y = y - 2 - dragLift();
   }
-  if (room === "bathroom" && pressed && roomState.rinse <= 0 && overPal(x, y) && !busy) {
+  if (room === "bathroom" && roomState.inTub && pressed && roomState.rinse <= 0 && overPal(x, y) && !busy) {
     const last = roomState.lastRub;
     if (last) roomState.scrub += Math.min(4, Math.hypot(x - last.x, y - last.y)) * 0.8;
     roomState.lastRub = { x, y };
@@ -1111,7 +1187,7 @@ function fillFridge() {
   for (const food of Object.keys(RULES.foods)) {
     const rule = RULES.foods[food];
     const have = pet.pantry[food] || 0;
-    const name = food[0].toUpperCase() + food.slice(1);
+    const name = rule.label || food[0].toUpperCase() + food.slice(1);
     const draw = c => {
       drawIcon(c, food, 6, 8);
       if (have > 1) drawIcon(c, food, 14, 12);
@@ -1202,8 +1278,62 @@ function fillVisitors() {
       }
     }
     text.append(title, info);
+    if (visits) {
+      const friend = document.createElement("p");
+      friend.className = "small";
+      friend.textContent = friendshipText(friendshipWith(id)) + " Tap to read your chats.";
+      text.append(friend);
+      row.classList.add("tappable");
+      row.onclick = () => showVisitorLog(id);
+    }
     row.append(small, text);
     box.append(row);
+  }
+}
+
+function friendshipText(f) {
+  const mood = friendMood(f);
+  if (mood === "warm") return "Best friends!";
+  if (mood === "grumpy") return "A bit grumpy with you.";
+  if (f > 0) return "Friends " + "\u2665".repeat(f);
+  if (f < 0) return "Not so happy with you.";
+  return "Just met.";
+}
+
+// what a visitor and your Pal said, newest chat first
+async function showVisitorLog(id) {
+  const v = VISITORS[id];
+  const box = $("visitor-list");
+  box.innerHTML = "";
+  $("visitor-count").textContent = v.name + ". " + friendshipText(friendshipWith(id));
+  const back = document.createElement("button");
+  back.className = "light";
+  back.textContent = "Back to the book";
+  back.onclick = fillVisitors;
+  box.append(back);
+  const chats = await act(() => backend.visitorLog(id));
+  if (!chats) return;
+  if (!chats.length) {
+    const p = document.createElement("p");
+    p.textContent = "No chats saved yet. Say goodbye at the end of a chat and it gets written down here.";
+    box.append(p);
+    return;
+  }
+  for (const chat of [...chats].reverse()) {
+    const page = document.createElement("div");
+    page.className = "chat-log";
+    const when = document.createElement("p");
+    when.className = "small";
+    when.textContent = new Date(chat.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    page.append(when);
+    for (const line of chat.lines) {
+      const p = document.createElement("p");
+      const who = document.createElement("b");
+      who.textContent = (line.who === "v" ? v.name : state.pet.name) + ": ";
+      p.append(who, document.createTextNode(line.text));
+      page.append(p);
+    }
+    box.append(page);
   }
 }
 

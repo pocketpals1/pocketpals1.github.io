@@ -31,7 +31,7 @@ const TOUR_STEPS = [
   {
     room: "bathroom",
     title: "Bath time",
-    text: "Tap a soap on the shelf to pick it, then hold and rub your Pal until it's all soapy. The shower rinses it clean.",
+    text: "Tap the bathtub to put your Pal in. Tap a soap on the shelf to pick it, then hold and rub your Pal until it's all soapy. The shower rinses it clean.",
     box: { x: SOAP_SHELF.x - 2, y: SOAP_SHELF.y - 3, w: 24, h: 9 },
   },
   {

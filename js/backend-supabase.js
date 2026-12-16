@@ -97,6 +97,8 @@ class SupabaseBackend {
   checkVisitors(night) { return this.rpc("check_visitors", { night: !!night }); }
 
   greetVisitor(id) { return this.rpc("greet_visitor", { visitor: id }); }
+  endChat(id, answer, lines) { return this.rpc("end_chat", { visitor: id, answer, lines }); }
+  visitorLog(id) { return this.rpc("visitor_log", { visitor: id }); }
 
   finishGame(game, score) { return this.rpc("finish_game", { game, score: Math.floor(score) }); }
 
