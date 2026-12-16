@@ -18,7 +18,9 @@ const BUBBLE_SHAPE = [
 ];
 
 class BubblePop {
-  constructor(skinId, outfit, onEnd) {
+  constructor(skinId, outfit, onEnd, level = 1) {
+    this.level = level;
+    this.fast = GAME_LEVELS.speed[level - 1];
     this.skin = skinId;
     this.outfit = outfit;
     this.onEnd = onEnd;
@@ -45,7 +47,7 @@ class BubblePop {
       if (Math.abs(x - (b.x + 3)) < reach && Math.abs(y - (b.y + 3)) < reach && !b.gone) {
         b.gone = true;
         const good = b.color === this.target;
-        this.score = Math.max(0, this.score + (good ? 10 : -5));
+        this.score = Math.max(0, this.score + (good ? levelPoints(10, this.level) : -5 * this.level));
         this.pops.push({ x: b.x, y: b.y, life: 0.3 });
         if (good) this.happy = 0.3;
         else this.sad = 0.4;
@@ -68,19 +70,20 @@ class BubblePop {
     // new colour to look for every 8 seconds
     this.targetTimer -= dt;
     if (this.targetTimer <= 0) {
-      this.targetTimer = 8;
+      // the colour changes faster on higher levels
+      this.targetTimer = Math.max(4, 8 - (this.level - 1));
       const colors = Object.keys(BUBBLE_COLORS).filter(c => c !== this.target);
       this.target = colors[Math.floor(Math.random() * colors.length)];
     }
 
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
-      this.spawnTimer = Math.max(0.3, 0.6 - played * 0.006);
+      this.spawnTimer = Math.max(0.3, 0.6 - played * 0.006) / this.fast;
       const colors = Object.keys(BUBBLE_COLORS);
       this.bubbles.push({
         x: 4 + Math.random() * 114,
         y: 72,
-        speed: 12 + played * 0.3 + Math.random() * 8,
+        speed: (12 + played * 0.3 + Math.random() * 8) * this.fast,
         wobble: Math.random() * 6,
         color: Math.random() < 0.4 ? this.target : colors[Math.floor(Math.random() * colors.length)],
       });
@@ -124,6 +127,6 @@ class BubblePop {
   }
 
   hudText() {
-    return "Pop " + BUBBLE_COLORS[this.target].name + "!   Score " + this.score + "   Time " + Math.ceil(Math.max(0, this.timeLeft));
+    return "Lv " + this.level + "  Pop " + BUBBLE_COLORS[this.target].name + "!   Score " + this.score + "   Time " + Math.ceil(Math.max(0, this.timeLeft));
   }
 }

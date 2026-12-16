@@ -43,6 +43,10 @@ function upgradeSave(save) {
   if ((save.version || 2) < SAVE_VERSION) {
     fillMissing(save.pet, newPet(save.pet.name, save.pet.skin));
     fillMissing(save, { skins: [...FREE_SKINS], items: [], bestScores: {}, wallets: {}, wrongCodes: [] });
+  }
+  if (save.pet) {
+    fillMissing(save.pet, { friends: {}, answered: {} });
+    fillMissing(save, { counters: {}, milestones: [] });
     save.version = SAVE_VERSION;
   }
   return save;
@@ -108,9 +112,27 @@ class LocalBackend {
       bestScores: {},
       wallets: {},
       wrongCodes: [],
+      counters: {},
+      milestones: [],
     };
     this.write();
     return this.state();
+  }
+
+  // counts things you do, and gives the Sparkles of every achievement you just reached
+  bump(counter, by = 1) {
+    this.save.counters[counter] = (this.save.counters[counter] || 0) + by;
+  }
+
+  bumpMax(counter, value) {
+    this.save.counters[counter] = Math.max(this.save.counters[counter] || 0, value);
+  }
+
+  award() {
+    for (const m of newMilestones(this.save.counters, this.save.milestones)) {
+      this.save.milestones.push(m.id);
+      this.save.pet.sparkles += m.sparkles;
+    }
   }
 
   async care(action, soap = null) {
@@ -123,6 +145,8 @@ class LocalBackend {
     if (action === "bath" && soap && soap !== "soap_plain") this.change(pet, "fun", RULES.soapFun);
     this.giveXp(rule.xp || 0);
     if (action === "sleep") this.dream();
+    this.bump(action);
+    this.award();
     this.write();
     return this.state();
   }
@@ -161,6 +185,9 @@ class LocalBackend {
     this.change(pet, "hunger", effect.hunger);
     this.change(pet, "fun", effect.fun);
     this.giveXp(5);
+    this.bump("eat");
+    this.bump("eat_" + food);
+    this.award();
     this.write();
     return this.state();
   }
@@ -255,10 +282,13 @@ class LocalBackend {
     return ((this.save.chatLogs || {})[id] || []);
   }
 
-  async finishGame(game, score) {
+  async finishGame(game, score, level = 1) {
     if (!GAMES[game]) throw new Error("Unknown game");
     const g = RULES.minigame;
-    score = clamp(Math.floor(score), 0, g.maxScore);
+    if (!(level >= 1 && level <= GAME_LEVELS.count) || level > unlockedLevel(game, this.save.bestScores[game] || 0)) {
+      throw new Error("That level isn't open yet");
+    }
+    score = clamp(Math.floor(score), 0, Math.round(g.maxScore * GAME_LEVELS.points[level - 1]));
     this.settle();
     const pet = this.save.pet;
     const sparkles = sparklesForScore(score);
@@ -274,6 +304,9 @@ class LocalBackend {
     m.weekBest[game] = Math.max(m.weekBest[game] || 0, score);
     this.giveXp(xp);
 
+    this.bump("play");
+    this.bumpMax("best_" + game, this.save.bestScores[game]);
+    this.award();
     const unlocked = newAchievements(this.save.bestScores, this.save.items);
     for (const a of unlocked) this.save.items.push(a.item);
     this.write();

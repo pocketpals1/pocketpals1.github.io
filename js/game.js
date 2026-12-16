@@ -201,8 +201,25 @@ function refreshPanel() {
   refreshBars();
 }
 
+// achievements for baths, naps, foods and games come with the state, show the new ones
+let knownMilestones = null;
+function checkMilestones() {
+  const done = state.milestones || [];
+  if (knownMilestones) {
+    const fresh = done.filter(id => !knownMilestones.includes(id)).map(id => MILESTONES.find(m => m.id === id)).filter(Boolean);
+    if (fresh.length) {
+      const names = fresh.map(m => m.name).join(", ");
+      const sparkles = fresh.reduce((sum, m) => sum + m.sparkles, 0);
+      showPopup("Achievement: " + names + "!", "You got " + sparkles + " Sparkles. See all your achievements in Achievements.", state.pet.skin);
+      music.sfx("chime");
+    }
+  }
+  knownMilestones = [...done];
+}
+
 function refreshBars() {
   if (!state || !state.pet) return;
+  checkMilestones();
   const stats = currentStats();
   for (const need of NEEDS) {
     const bar = $("bar-" + need);
@@ -817,7 +834,9 @@ function drawTalkScene() {
 
 let currentGame = null;
 
-function startGame(id) {
+let currentLevel = 1;
+
+function startGame(id, level = 1) {
   if (busy || minigame) return;
   closeBoxes();
   window.scrollTo(0, 0);
@@ -825,7 +844,8 @@ function startGame(id) {
   $("hud").classList.remove("hidden");
   goToRoom("living");
   currentGame = id;
-  minigame = GAMES[id].make(state.pet.skin, state.pet.outfit, endMinigame);
+  currentLevel = level;
+  minigame = GAMES[id].make(state.pet.skin, state.pet.outfit, endMinigame, level);
   music.start("game");
 }
 
@@ -853,11 +873,32 @@ function fillGames() {
       if (done) li.className = "done";
       goals.append(li);
     }
-    const play = document.createElement("button");
-    play.className = "big";
-    play.textContent = "Play " + game.name;
-    play.onclick = () => startGame(id);
-    card.append(title, how, score, goals, play);
+    for (const goal of SCORE_TIERS[id] || []) {
+      const m = MILESTONES.find(x => x.counter === "best_" + id && x.goal === goal);
+      const li = document.createElement("li");
+      const done = (state.milestones || []).includes(m.id);
+      li.textContent = (done ? "[done] " : "") + m.name + ": score " + goal + " for " + m.sparkles + " Sparkles";
+      if (done) li.className = "done";
+      goals.append(li);
+    }
+    // pick a level, higher ones unlock with your high score
+    const top = unlockedLevel(id, best);
+    const levels = document.createElement("div");
+    levels.className = "row level-row";
+    for (let level = 1; level <= GAME_LEVELS.count; level++) {
+      const play = document.createElement("button");
+      const open = level <= top;
+      play.className = level === top ? "big" : "light";
+      play.disabled = !open;
+      play.textContent = open ? "Level " + level : "Level " + level + " (score " + GAME_LEVELS.unlock[id][level - 1] + ")";
+      play.onclick = () => startGame(id, level);
+      levels.append(play);
+    }
+    const levelInfo = document.createElement("p");
+    levelInfo.className = "small";
+    levelInfo.textContent = "Higher levels are faster and trickier, but every point counts more (up to x" +
+      GAME_LEVELS.points[GAME_LEVELS.count - 1] + "). Reach the high score shown to unlock the next level.";
+    card.append(title, how, score, goals, levelInfo, levels);
     box.append(card);
   }
 }
@@ -866,7 +907,8 @@ function fillAchievements() {
   const box = $("achievement-list");
   box.innerHTML = "";
   const done = ACHIEVEMENTS.filter(a => state.items.includes(a.item)).length;
-  $("achievement-count").textContent = done + " of " + ACHIEVEMENTS.length + " done. Every one gives a special item for the Wardrobe that fits every animal.";
+  $("achievement-count").textContent = done + " of " + ACHIEVEMENTS.length + " clothes prizes won, and " +
+    (state.milestones || []).length + " of " + MILESTONES.length + " Sparkle achievements.";
   for (const a of ACHIEVEMENTS) {
     const has = state.items.includes(a.item);
     const card = document.createElement("div");
@@ -880,6 +922,36 @@ function fillAchievements() {
       ". Best: " + (state.bestScores[a.game] || 0);
     card.append(small, label);
     box.append(card);
+  }
+
+  // Sparkle achievements, by group, with how far you are
+  const list = $("milestone-list");
+  list.innerHTML = "";
+  const counters = state.counters || {};
+  const finished = state.milestones || [];
+  const groups = [...new Set(MILESTONES.map(m => m.group))];
+  for (const group of groups) {
+    const ms = MILESTONES.filter(m => m.group === group);
+    const h = document.createElement("h3");
+    h.textContent = group + " (" + ms.filter(m => finished.includes(m.id)).length + " / " + ms.length + ")";
+    list.append(h);
+    for (const m of ms) {
+      const row = document.createElement("div");
+      const has = finished.includes(m.id);
+      row.className = "milestone" + (has ? " done" : "");
+      const have = Math.min(counters[m.counter] || 0, m.goal);
+      const name = document.createElement("b");
+      name.textContent = m.name;
+      const what = document.createElement("span");
+      what.textContent = " " + COUNTERS[m.counter] + " " + have + " / " + m.goal + ", " + m.sparkles + " Sparkles";
+      const bar = document.createElement("i");
+      bar.style.width = (have / m.goal) * 100 + "%";
+      const track = document.createElement("div");
+      track.className = "milestone-bar";
+      track.append(bar);
+      row.append(name, what, track);
+      list.append(row);
+    }
   }
 }
 
@@ -913,7 +985,7 @@ async function endMinigame(score) {
   music.start("home");
   $("hud").textContent = "Score " + score + "! Saving...";
   const oldBest = state.bestScores[currentGame] || 0;
-  const result = await act(() => backend.finishGame(currentGame, score));
+  const result = await act(() => backend.finishGame(currentGame, score, currentLevel));
   setTimeout(() => {
     minigame = null;
     $("hud").classList.add("hidden");

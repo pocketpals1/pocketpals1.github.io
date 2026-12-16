@@ -40,7 +40,9 @@ const WATER_TOP = 32;
 const ROD_TIP = { x: 40, y: 21 };
 
 class FishingPond {
-  constructor(skinId, outfit, onEnd) {
+  constructor(skinId, outfit, onEnd, level = 1) {
+    this.level = level;
+    this.fast = GAME_LEVELS.speed[level - 1];
     this.skin = skinId;
     this.outfit = outfit;
     this.onEnd = onEnd;
@@ -143,7 +145,7 @@ class FishingPond {
     const kind = FISH[this.hooked.kind];
     const junk = this.hooked.kind === "boot";
     const bonus = junk ? 0 : this.streak * 5;
-    this.score += kind.points + bonus;
+    this.score += levelPoints(kind.points + bonus, this.level);
     this.streak = junk ? 0 : this.streak + 1;
     this.message = "You caught " + kind.name + (bonus ? " +" + bonus + " streak bonus" : "");
     this.shown = this.hooked.kind;
@@ -172,7 +174,7 @@ class FishingPond {
       const kind = FISH[f.kind];
       const fast = f.scared > 0 ? 3 : 1;
       if (f.scared > 0) f.scared -= dt;
-      f.x += f.dir * kind.speed * fast * dt;
+      f.x += f.dir * kind.speed * fast * this.fast * dt;
       f.turn -= dt;
       if (f.x < 42 || f.x > 124 || f.turn <= 0) {
         f.dir *= -1;
@@ -201,7 +203,7 @@ class FishingPond {
           } else {
             this.mode = "bite";
             // less time to react the longer you play
-            this.bite = Math.max(0.45, 0.9 - (RULES.minigame.seconds - this.timeLeft) * 0.01);
+            this.bite = Math.max(0.35, 0.9 - (RULES.minigame.seconds - this.timeLeft) * 0.01) / Math.sqrt(this.fast);
             this.message = "Now!";
           }
         }
@@ -220,7 +222,7 @@ class FishingPond {
       const tug = Math.random() < dt * 2 ? 10 * kind.pull : 0;
       if (this.holding) {
         this.progress += (42 - kind.pull * 10) * dt;
-        this.tension += (18 * kind.pull + 6) * dt + tug;
+        this.tension += ((18 * kind.pull + 6) * dt + tug) * this.fast;
       } else {
         this.tension -= 40 * dt;
         this.progress -= 3 * dt;
@@ -338,6 +340,6 @@ class FishingPond {
 
   hudText() {
     const streak = this.streak > 1 ? "   Streak x" + this.streak : "";
-    return "Score " + this.score + "   Time " + Math.ceil(Math.max(0, this.timeLeft)) + streak + "   " + this.message;
+    return "Lv " + this.level + "  Score " + this.score + "   Time " + Math.ceil(Math.max(0, this.timeLeft)) + streak + "   " + this.message;
   }
 }

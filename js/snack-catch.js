@@ -7,17 +7,21 @@ const TREATS = [
   { icon: "toast",  points: -15, chance: 20 },
 ];
 
-function pickTreat() {
-  let roll = Math.random() * 100;
+// from level 3 on there is more burnt toast
+function pickTreat(level) {
+  const extraToast = level >= 3 ? (level - 2) * 6 : 0;
+  let roll = Math.random() * (100 + extraToast);
   for (const t of TREATS) {
-    roll -= t.chance;
+    roll -= t.chance + (t.points < 0 ? extraToast : 0);
     if (roll < 0) return t;
   }
   return TREATS[0];
 }
 
 class SnackCatch {
-  constructor(skinId, outfit, onEnd) {
+  constructor(skinId, outfit, onEnd, level = 1) {
+    this.level = level;
+    this.fast = GAME_LEVELS.speed[level - 1];
     this.skin = skinId;
     this.outfit = outfit;
     this.onEnd = onEnd;
@@ -50,7 +54,7 @@ class SnackCatch {
     }
 
     const played = RULES.minigame.seconds - this.timeLeft;
-    const speed = 70;
+    const speed = 70 * Math.sqrt(this.fast);
     let move = 0;
     if (this.keys.ArrowLeft || this.keys.a) move = -1;
     if (this.keys.ArrowRight || this.keys.d) move = 1;
@@ -69,9 +73,10 @@ class SnackCatch {
     // more treats and faster the longer you play
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
-      this.spawnTimer = Math.max(0.45, 0.9 - played * 0.012);
-      const treat = pickTreat();
-      this.treats.push({ ...treat, x: 2 + Math.random() * 119, y: -6, speed: 25 + played * 0.6 + Math.random() * 8 });
+      this.spawnTimer = Math.max(0.45, 0.9 - played * 0.012) / this.fast;
+      const treat = pickTreat(this.level);
+      this.treats.push({ ...treat, points: levelPoints(treat.points, this.level), x: 2 + Math.random() * 119, y: -6,
+        speed: (25 + played * 0.6 + Math.random() * 8) * this.fast });
     }
 
     for (const t of this.treats) {
@@ -122,6 +127,6 @@ class SnackCatch {
   }
 
   hudText() {
-    return "Score " + this.score + "   Time " + Math.ceil(Math.max(0, this.timeLeft));
+    return "Lv " + this.level + "  Score " + this.score + "   Time " + Math.ceil(Math.max(0, this.timeLeft));
   }
 }

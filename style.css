@@ -433,3 +433,12 @@ select { font: inherit; padding: 4px; }
 .password-row button { flex: none; padding: 6px 10px; }
 
 .sp-icon { height: 1.1em; width: auto; image-rendering: pixelated; vertical-align: -0.2em; margin-right: 0.2em; }
+
+.milestone { padding: 4px 0; border-bottom: 1px solid #5a4636; font-size: 14px; }
+.milestone b { color: #e6cfa8; }
+.milestone.done b { color: #8a9a52; }
+.milestone.done b::before { content: "\2713  "; }
+.milestone-bar { height: 6px; background: #241a18; margin-top: 3px; }
+.milestone-bar i { display: block; height: 100%; background: #d8b060; }
+.milestone.done .milestone-bar i { background: #8a9a52; }
+.level-row button { flex: 1 1 auto; }

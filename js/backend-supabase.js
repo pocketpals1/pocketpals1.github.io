@@ -100,7 +100,7 @@ class SupabaseBackend {
   endChat(id, answer, lines) { return this.rpc("end_chat", { visitor: id, answer, lines }); }
   visitorLog(id) { return this.rpc("visitor_log", { visitor: id }); }
 
-  finishGame(game, score) { return this.rpc("finish_game", { game, score: Math.floor(score) }); }
+  finishGame(game, score, level = 1) { return this.rpc("finish_game", { game, score: Math.floor(score), level }); }
 
   setSkin(skinId) { return this.rpc("set_skin", { skin: skinId }); }
 
