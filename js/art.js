@@ -1,0 +1,293 @@
+// Everything is drawn with tiny rectangles, one per pixel.
+
+const FIXED_COLORS = { p: "#c98a7e", s: "#e8c860", k: "#241a18", w: "#f4ead8" };
+
+function px(ctx, x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), w, h);
+}
+
+// mask is optional: we only paint where the mask picture has one of the "allowed" letters
+function drawGrid(ctx, rows, x, y, colors, mask = null, maskX = 0, maskY = 0, allowed = "b") {
+  for (let r = 0; r < rows.length; r++) {
+    for (let c = 0; c < rows[r].length; c++) {
+      const ch = rows[r][c];
+      if (ch === ".") continue;
+      if (mask && !allowed.includes((mask[r + maskY] || "")[c + maskX])) continue;
+      const color = colors[ch] || FIXED_COLORS[ch];
+      if (color) px(ctx, x + c, y + r, 1, 1, color);
+    }
+  }
+}
+
+// face: "normal", "happy", "sad", "sleep", "blink", "eat", "yum"
+// outfit: what it's wearing, like { hat: "cap", neck: "scarf" }
+function drawPal(ctx, skinId, x, y, face = "normal", flip = false, outfit = {}) {
+  const skin = SKINS[skinId];
+  const colors = skin.colors;
+  x = Math.round(x);
+  y = Math.round(y);
+  ctx.save();
+  if (flip) {
+    ctx.translate(x * 2 + 20, 0);
+    ctx.scale(-1, 1);
+  }
+  for (const part of skin.back) drawGrid(ctx, part.rows, x + part.x, y + part.y, colors);
+  drawGrid(ctx, BODY, x, y, colors);
+  for (const part of skin.front) {
+    const mask = part.onBody ? BODY : null;
+    drawGrid(ctx, part.rows, x + part.x, y + part.y, colors, mask, part.x, part.y, "b");
+  }
+  drawFace(ctx, x, y, face, colors.o);
+  for (const slot of DRAW_ORDER) {
+    const item = ITEMS[(outfit || {})[slot]];
+    if (!item) continue;
+    const mask = item.onBody ? BODY : null;
+    drawGrid(ctx, item.rows, x + item.x, y + item.y, item.colors, mask, item.x, item.y, item.onBody);
+  }
+  ctx.restore();
+}
+
+function drawFace(ctx, x, y, face, outline) {
+  const eye = FIXED_COLORS.k;
+  const cheek = FIXED_COLORS.p;
+
+  px(ctx, x + 3, y + 8, 2, 1, cheek);
+  px(ctx, x + 15, y + 8, 2, 1, cheek);
+
+  for (const ex of [5, 13]) {
+    if (face === "sleep" || face === "blink") {
+      px(ctx, x + ex, y + 6, 2, 1, eye);
+    } else if (face === "happy" || face === "yum") {
+      px(ctx, x + ex, y + 5, 2, 1, eye);
+      px(ctx, x + ex - 1, y + 6, 1, 1, eye);
+      px(ctx, x + ex + 2, y + 6, 1, 1, eye);
+    } else {
+      const ey = face === "sad" ? 6 : 5;
+      px(ctx, x + ex, y + ey, 2, 2, eye);
+      px(ctx, x + ex, y + ey, 1, 1, FIXED_COLORS.w);
+    }
+  }
+
+  if (face === "happy") {
+    px(ctx, x + 8, y + 8, 4, 2, eye);
+    px(ctx, x + 9, y + 9, 2, 1, cheek);
+  } else if (face === "eat") {
+    px(ctx, x + 8, y + 8, 4, 3, eye);
+    px(ctx, x + 9, y + 10, 2, 1, cheek);
+  } else if (face === "sad") {
+    px(ctx, x + 9, y + 8, 2, 1, eye);
+    px(ctx, x + 8, y + 9, 1, 1, eye);
+    px(ctx, x + 11, y + 9, 1, 1, eye);
+  } else if (face === "sleep") {
+    px(ctx, x + 9, y + 9, 2, 1, eye);
+  } else {
+    px(ctx, x + 8, y + 8, 1, 1, eye);
+    px(ctx, x + 9, y + 9, 2, 1, eye);
+    px(ctx, x + 11, y + 8, 1, 1, eye);
+  }
+}
+
+const ICONS = {
+  apple: { colors: { r: "#a8443a", g: "#5a6e3a", d: "#6e2a22", h: "#d07a66" }, rows: [
+    "..g..",
+    ".rgr.",
+    "rhrrr",
+    "rrrrd",
+    ".rdd.",
+  ]},
+  cookie: { colors: { c: "#c8945a", d: "#4a2a14", e: "#9a6a38" }, rows: [
+    ".ccc.",
+    "cdcce",
+    "cccdc",
+    "ecdcc",
+    ".eee.",
+  ]},
+  candy: { colors: { s: "#e8c860", o: "#b08a3a" }, rows: [
+    "..s..",
+    ".sss.",
+    "sssss",
+    ".s.s.",
+    "o...o",
+  ]},
+  toast: { colors: { t: "#3a2a20", b: "#1a1210", c: "#5a3a24" }, rows: [
+    ".ttt.",
+    "tbtbt",
+    "tcbtt",
+    "tbtcb",
+    "ttttt",
+  ]},
+  fish: { colors: { f: "#7e9aa8", d: "#4a6070", k: "#241a18" }, rows: [
+    "......",
+    ".fff.d",
+    "fkfffd",
+    ".fff.d",
+    "......",
+  ]},
+  carrot: { colors: { o: "#c0703a", g: "#6e8a4a" }, rows: [
+    "...gg",
+    "..oog",
+    ".ooo.",
+    "ooo..",
+    "o....",
+  ]},
+  bread: { colors: { b: "#c8904a", c: "#e8c890", d: "#8a5a2a" }, rows: [
+    ".bbb.",
+    "bcccb",
+    "bcccb",
+    "bcccb",
+    "ddddd",
+  ]},
+  cheese: { colors: { y: "#e0c050", h: "#b8962e" }, rows: [
+    "....y",
+    "..yyy",
+    "yyhyy",
+    "yyyyh",
+    "yyyyy",
+  ]},
+  berries: { colors: { b: "#5a4a8a", r: "#a8443a", g: "#6e8a4a" }, rows: [
+    "..g..",
+    ".b.r.",
+    "bbrrr",
+    ".bbr.",
+    "..b..",
+  ]},
+  milk: { colors: { w: "#ece4d8", g: "#a8a090", b: "#4a6070" }, rows: [
+    ".bb.",
+    ".ww.",
+    "wwww",
+    "wbbw",
+    "wwww",
+  ]},
+  pancake: { colors: { p: "#c8904a", d: "#8a5a2a", y: "#e8c860" }, rows: [
+    "..y..",
+    "ppppp",
+    "ddddd",
+    "ppppp",
+    "ddddd",
+  ]},
+  heart: { colors: { r: "#c45a6a" }, rows: [
+    ".r.r.",
+    "rrrrr",
+    "rrrrr",
+    ".rrr.",
+    "..r..",
+  ]},
+  zzz: { colors: { z: "#a8a0c8" }, rows: [
+    "zzzz",
+    "..z.",
+    ".z..",
+    "zzzz",
+  ]},
+  ball: { colors: { r: "#a8443a", w: "#e6dcc8", b: "#4a6070" }, rows: [
+    ".rrr.",
+    "rwwwr",
+    "bbbbb",
+    "rwwwr",
+    ".rrr.",
+  ]},
+  stink: { colors: { g: "#7a8a4a" }, rows: [
+    "g.g..",
+    ".g.g.",
+    "g.g..",
+    ".g.g.",
+    "g.g..",
+  ]},
+  acorn: { colors: { C: "#5a3a1e", a: "#b07a40", h: "#d8a868" }, rows: [
+    ".CC.",
+    "CCCC",
+    "ahaa",
+    ".aa.",
+  ]},
+  ember: { colors: { e: "#c0603a", E: "#e8c860" }, rows: [
+    ".e..",
+    "eEe.",
+    "eEEe",
+    ".ee.",
+  ]},
+  bottlecap: { colors: { g: "#8a8a84", w: "#c8c8c0" }, rows: [
+    "g.g.",
+    "gwwg",
+    "gwwg",
+    ".g.g",
+  ]},
+  snowflake: { colors: { w: "#c8d4e0" }, rows: [
+    "w.w.w",
+    ".www.",
+    "wwwww",
+    ".www.",
+    "w.w.w",
+  ]},
+  banana: { colors: { y: "#e0c050", b: "#5a3a1e" }, rows: [
+    "...b",
+    "..yy",
+    ".yyy",
+    "yyy.",
+  ]},
+  drop: { colors: { d: "#8aa0a8" }, rows: [
+    ".d.",
+    "ddd",
+    ".d.",
+  ]},
+  bubble: { colors: { b: "#a8b8b8", w: "#f4ead8" }, rows: [
+    ".bb.",
+    "bw.b",
+    "b..b",
+    ".bb.",
+  ]},
+};
+
+// tiny 3 by 5 numbers, for counts on the screen
+const DIGITS = [
+  "111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
+  "111100111001111", "111100111101111", "111001001010010", "111101111101111", "111101111001111",
+];
+
+function drawNumber(ctx, n, x, y, color) {
+  for (const ch of String(n)) {
+    const bits = DIGITS[Number(ch)];
+    for (let i = 0; i < 15; i++) if (bits[i] === "1") px(ctx, x + (i % 3), y + Math.floor(i / 3), 1, 1, color);
+    x += 4;
+  }
+}
+
+function drawIcon(ctx, name, x, y) {
+  const icon = ICONS[name];
+  drawGrid(ctx, icon.rows, x, y, icon.colors);
+}
+
+// little white speech bubble with an icon inside
+function drawBubble(ctx, x, y, iconName) {
+  px(ctx, x + 1, y, 7, 1, "#241a18");
+  px(ctx, x + 1, y + 8, 7, 1, "#241a18");
+  px(ctx, x, y + 1, 1, 7, "#241a18");
+  px(ctx, x + 8, y + 1, 1, 7, "#241a18");
+  px(ctx, x + 1, y + 1, 7, 7, "#efe4d0");
+  px(ctx, x + 2, y + 9, 1, 1, "#241a18");
+  px(ctx, x + 1, y + 10, 1, 1, "#241a18");
+  drawIcon(ctx, iconName, x + 2, y + 2);
+}
+
+function drawLiving(ctx, decor) {
+  if (!paintWall(ctx, decor.wall)) paintWall(ctx, "stripes");
+  if (!paintFloor(ctx, decor.floor)) paintFloor(ctx, "wood");
+
+  // window
+  px(ctx, 12, 10, 24, 20, "#3e2818");
+  drawWindowSky(ctx, 14, 12, 20, 16);
+  px(ctx, 23, 12, 2, 16, "#3e2818");
+  px(ctx, 14, 19, 20, 2, "#3e2818");
+
+  // picture of the house
+  px(ctx, 66, 14, 12, 10, "#2e1e14");
+  px(ctx, 67, 15, 10, 8, "#8e9c9a");
+  px(ctx, 69, 18, 6, 5, "#a8644a");
+  px(ctx, 68, 17, 8, 1, "#5e3a24");
+
+  // shelf with the scrapbook
+  px(ctx, SCRAPBOOK_SHELF.x, SCRAPBOOK_SHELF.y + 8, 18, 2, "#3e2818");
+  drawBookIcon(ctx, SCRAPBOOK_SHELF.x + 2, SCRAPBOOK_SHELF.y, decor.cover || "#6e4a30", decor.bookmark || "#8a3a30");
+  px(ctx, SCRAPBOOK_SHELF.x + 11, SCRAPBOOK_SHELF.y + 3, 3, 5, "#5e6a4a");
+  px(ctx, SCRAPBOOK_SHELF.x + 14, SCRAPBOOK_SHELF.y + 2, 2, 6, "#7e4a3a");
+  drawShade(ctx);
+}

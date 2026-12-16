@@ -1,0 +1,1509 @@
+const backend = CONFIG.mode === "supabase"
+  ? new SupabaseBackend(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey)
+  : new LocalBackend();
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+const $ = id => document.getElementById(id);
+
+let state = null;
+let minigame = null;
+let busy = false;
+
+// what the Pal is doing on the home screen
+const pal = {
+  x: 54, y: 44,
+  targetX: 54,
+  facingLeft: false,
+  wanderTimer: 3,
+  blinkTimer: 2,
+  hop: 0,
+  anim: null,       // "feed", "bath", "sleep" or "tickle"
+  animTime: 0,
+  idleTime: 0,
+  floaters: [],
+};
+
+function showScreen(id) {
+  for (const s of document.querySelectorAll(".screen")) s.classList.add("hidden");
+  $(id).classList.remove("hidden");
+}
+
+function toast(text) {
+  $("toast").textContent = text;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => ($("toast").textContent = ""), 4000);
+}
+
+// runs a backend call, stops double clicks and shows errors nicely
+async function act(work) {
+  if (busy) return null;
+  busy = true;
+  document.querySelectorAll("#game button").forEach(b => (b.disabled = true));
+  try {
+    return await work();
+  } catch (e) {
+    toast(e.message);
+    if (backend.needsSignIn()) start();
+    return null;
+  } finally {
+    busy = false;
+    document.querySelectorAll("#game button").forEach(b => (b.disabled = false));
+  }
+}
+
+// ---------- starting up ----------
+
+async function start() {
+  $("signout-btn").classList.toggle("hidden", CONFIG.mode !== "supabase");
+  $("player-name-label").classList.toggle("hidden", CONFIG.mode !== "supabase");
+
+  if (backend.needsSignIn()) {
+    showScreen("signin");
+    return;
+  }
+  try {
+    state = await backend.getState();
+  } catch (e) {
+    $("signin-msg").textContent = e.message;
+    showScreen("signin");
+    return;
+  }
+  if (!state.hasPet) {
+    showCreate();
+    return;
+  }
+  showScreen("game");
+  goToRoom(room);
+  refreshPanel();
+  await checkVisitors();
+
+  try {
+    const gift = await backend.claimDailyGift();
+    if (gift.claimed) {
+      state = gift.state;
+      refreshPanel();
+      const day = ((gift.streak - 1) % 7) + 1;
+      let text = "Day " + gift.streak + " in a row! You got " + gift.sparkles + " Sparkles.";
+      text += day < 7 ? " Come back tomorrow for a bigger gift (day 7 is a big one!)" : " That's the big one!";
+      showPopup("Daily gift!", text, state.pet.skin);
+    }
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+async function signInOrUp(isNew) {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  $("signin-msg").textContent = "";
+  try {
+    if (isNew) await backend.signUp(email, password);
+    else await backend.signIn(email, password);
+    start();
+  } catch (e) {
+    $("signin-msg").textContent = e.message;
+  }
+}
+
+$("signin-btn").onclick = () => signInOrUp(false);
+$("signup-btn").onclick = () => signInOrUp(true);
+
+let chosenSkin = FREE_SKINS[0];
+
+function skinCard(skinId, locked, picked, onClick) {
+  const card = document.createElement("div");
+  card.className = "skin-card" + (locked ? " locked" : "") + (picked ? " picked" : "");
+  const small = document.createElement("canvas");
+  small.width = 28;
+  small.height = 26;
+  const c = small.getContext("2d");
+  drawPal(c, skinId, 4, 9, locked ? "sleep" : "happy");
+  if (locked) {
+    c.globalCompositeOperation = "source-atop";
+    c.fillStyle = "rgba(36, 26, 24, 0.85)";
+    c.fillRect(0, 0, 28, 26);
+  }
+  const label = document.createElement("div");
+  label.textContent = locked ? "Secret code" : SKINS[skinId].name;
+  card.append(small, label);
+  if (!locked) card.onclick = onClick;
+  return card;
+}
+
+function showCreate() {
+  showScreen("create");
+  const box = $("skin-pick");
+  box.innerHTML = "";
+  for (const id of FREE_SKINS) {
+    box.append(skinCard(id, false, id === chosenSkin, () => {
+      chosenSkin = id;
+      showCreate();
+    }));
+  }
+}
+
+$("create-btn").onclick = async () => {
+  const palName = $("pal-name").value.trim();
+  const playerName = $("player-name").value.trim() || "Player";
+  if (!palName) {
+    $("create-msg").textContent = "Give your Pal a name first";
+    return;
+  }
+  try {
+    state = await backend.createPal(playerName, palName, chosenSkin);
+    start();
+  } catch (e) {
+    $("create-msg").textContent = e.message;
+  }
+};
+
+// ---------- home screen ----------
+
+function currentStats() {
+  return decayedStats(state.pet);
+}
+
+function mood(stats) {
+  const values = NEEDS.map(n => stats[n]);
+  if (values.some(v => v < 20)) return "sad";
+  if (values.every(v => v > 60)) return "happy";
+  return "normal";
+}
+
+let shownLevel = null;
+
+function refreshPanel() {
+  const pet = state.pet;
+  const level = levelFromXp(pet.xp);
+  const xpInLevel = pet.xp % RULES.xpPerLevel;
+  $("pal-title").textContent = pet.name;
+  $("level").textContent = "Level " + level;
+  $("xp-fill").style.width = (xpInLevel / RULES.xpPerLevel) * 100 + "%";
+  $("xp-text").textContent = xpInLevel + " / " + RULES.xpPerLevel + " XP";
+
+  if (shownLevel !== null && level > shownLevel) showLevelUp(shownLevel, level);
+  shownLevel = level;
+  $("sparkles").textContent = pet.sparkles + " Sparkles";
+  // shows the special currency of the animal you're playing with
+  const shop = SPECIAL_SHOPS[pet.skin];
+  $("special-money").textContent = shop ? (state.wallets[pet.skin] || 0) + " " + shop.currency : "";
+  refreshBars();
+}
+
+function refreshBars() {
+  if (!state || !state.pet) return;
+  const stats = currentStats();
+  for (const need of NEEDS) {
+    const bar = $("bar-" + need);
+    bar.style.width = Math.round(stats[need]) + "%";
+    bar.classList.toggle("low", stats[need] < 25);
+  }
+}
+
+function startAnim(name, seconds) {
+  pal.anim = name;
+  pal.animTime = seconds;
+  pal.idleTime = 0;
+}
+
+// ---------- rooms ----------
+
+let room = "living";
+const roomState = {
+  dragging: null,   // the snack you are holding in the kitchen
+  scrub: 0,         // 0 to 100, how soapy your Pal is
+  rinse: 0,         // seconds of shower left
+  suds: [],
+  inBed: false,
+  lightsOff: false,
+  dream: null,      // what your Pal dreams about while it sleeps
+};
+
+const SOAP_KEY = "pocket-pals-soap";
+
+function ownedSoaps() {
+  return Object.keys(SOAPS).filter(id => isFreeItem(id) || state.items.includes(id));
+}
+
+function pickedSoap() {
+  const id = localStorage.getItem(SOAP_KEY);
+  return ownedSoaps().includes(id) ? id : "soap_plain";
+}
+
+function goToRoom(id) {
+  if (pal.anim || busy || talk) return;
+  room = id;
+  Object.assign(pal, ROOM_START[id]);
+  pal.targetX = pal.x;
+  pal.idleTime = 0;
+  pal.floaters = [];
+  Object.assign(roomState, {
+    dragging: null, scrub: 0, rinse: 0, suds: [], inBed: false, lightsOff: false, ballX: 30, ballSpeed: 0, dream: null,
+  });
+  if (id === "garden") checkVisitors();
+  const index = ROOM_ORDER.indexOf(id);
+  $("room-name").textContent = ROOMS[id].name;
+  $("prev-room").disabled = index === 0;
+  $("next-room").disabled = index === ROOM_ORDER.length - 1;
+  $("hint").textContent = ROOMS[id].hint;
+  if (!$("room-box").classList.contains("hidden")) fillRoom();
+}
+
+function walk(step) {
+  const index = ROOM_ORDER.indexOf(room) + step;
+  if (index >= 0 && index < ROOM_ORDER.length) goToRoom(ROOM_ORDER[index]);
+}
+
+$("prev-room").onclick = () => walk(-1);
+$("next-room").onclick = () => walk(1);
+
+function overPal(x, y) {
+  return x > pal.x && x < pal.x + 20 && y > pal.y - 6 && y < pal.y + 16;
+}
+
+async function tickle() {
+  if (busy || pal.anim) return;
+  pal.hop = 0.4;
+  pal.idleTime = 0;
+  pal.floaters.push({ icon: "heart", x: pal.x + 14, y: pal.y - 4, life: 1 });
+  const result = await act(() => backend.care("tickle"));
+  if (result) {
+    state = result;
+    refreshBars();
+  }
+}
+
+async function feed(food) {
+  const result = await act(() => backend.feed(food));
+  if (!result) return;
+  state = result;
+  pal.food = food;
+  startAnim("feed", 1.5);
+  refreshPanel();
+  const taste = foodEffect(food, state.pet.skin).taste;
+  const name = state.pet.name;
+  if (taste === "likes") {
+    toast(name + " loves " + food + "! Extra fun.");
+    for (let i = 0; i < 3; i++) pal.floaters.push({ icon: "heart", x: pal.x + 4 + i * 6, y: pal.y - 4 - i * 2, life: 1.2 });
+  } else if (taste === "dislikes") {
+    toast(name + " pulls a face. It doesn't like " + food + " much.");
+    pal.yuck = 1.5;
+  }
+  if (!state.pet.pantry[food]) toast("That was the last " + food + ". Tap the fridge to buy more.");
+  if ($("fridge-box").classList.contains("hidden") === false) fillFridge();
+}
+
+async function finishBath() {
+  const soap = pickedSoap();
+  const result = await act(() => backend.care("bath", soap));
+  roomState.scrub = 0;
+  roomState.suds = [];
+  if (!result) return;
+  state = result;
+  pal.hop = 0.4;
+  pal.floaters.push({ icon: "heart", x: pal.x + 14, y: pal.y - 4, life: 1 });
+  toast(SOAPS[soap].reaction);
+  refreshPanel();
+}
+
+async function toggleLamp() {
+  roomState.lightsOff = !roomState.lightsOff;
+  if (!roomState.lightsOff) {
+    pal.anim = null;
+    return;
+  }
+  if (!roomState.inBed) {
+    toast("Your Pal can't sleep standing up. Tap the bed first!");
+    return;
+  }
+  const skin = state.pet.skin;
+  const pagesBefore = state.pet.pages[skin] || 0;
+  const result = await act(() => backend.care("sleep"));
+  if (!result) {
+    roomState.lightsOff = false;
+    return;
+  }
+  state = result;
+  startAnim("sleep", 9999);
+  refreshPanel();
+
+  const page = state.pet.pages[skin] || 0;
+  if (page > pagesBefore) {
+    roomState.dream = { animal: skin, everyday: false, started: performance.now() };
+    setTimeout(() => showDreamPopup(skin, page), 4000);
+  } else {
+    roomState.dream = { animal: skin, everyday: true, started: performance.now() };
+    const what = EVERYDAY_DREAMS[Math.floor(Math.random() * EVERYDAY_DREAMS.length)];
+    toast(state.pet.name + " is dreaming about " + what + ".");
+  }
+}
+
+function showDreamPopup(animal, page) {
+  showPopup("A dream from the Hollow Wood!",
+    STORIES[animal][page - 1] + " (New page in the Scrapbook, page " + page + " of " + STORY_LEVELS.length + ")",
+    animal);
+  const c = $("popup-canvas").getContext("2d");
+  c.clearRect(0, 0, 40, 34);
+  drawDreamScene(c, 8, 9, animal, false, 0.5);
+}
+
+// ---------- garden visitors ----------
+
+async function checkVisitors() {
+  try {
+    state = await backend.checkVisitors(isNight());
+  } catch (e) {
+    toast(e.message);
+  }
+  checkVisitors.last = performance.now();
+}
+
+// talking with a visitor: your Pal and the visitor take turns, sometimes you pick what to say
+let talk = null;
+
+async function greetVisitor(id) {
+  if (talk) return;
+  const result = await act(() => backend.greetVisitor(id));
+  if (!result) return;
+  state = result.state;
+  refreshPanel();
+  const t = TALKS[id];
+  let lines = t.chats[Math.floor(Math.random() * t.chats.length)];
+  if (result.first) lines = t.first;
+  if (result.gift && t.gift) lines = t.gift;
+  talk = { id, lines: [...lines], step: 0, result, speaker: "v", choosing: false };
+  showTalkLine();
+}
+
+function talkText(text) {
+  const voice = PAL_VOICE[state.pet.skin];
+  return text.replace("{greet}", voice.greet).replace("{happy}", voice.happy).replace("{name}", state.pet.name);
+}
+
+function showTalkLine() {
+  const line = talk.lines[talk.step];
+  if (!line) {
+    endTalk();
+    return;
+  }
+  $("talk").classList.remove("hidden");
+  const choices = $("talk-choices");
+  choices.innerHTML = "";
+  talk.choosing = !!line.choose;
+  if (line.choose) {
+    talk.speaker = "p";
+    $("talk-name").textContent = state.pet.name;
+    $("talk-text").textContent = "What should " + state.pet.name + " say?";
+    for (const option of line.choose) {
+      const b = document.createElement("button");
+      b.className = "light";
+      b.textContent = option.p;
+      b.onclick = e => {
+        e.stopPropagation();
+        talk.lines.splice(talk.step + 1, 0, { p: option.p }, { v: option.v });
+        talk.step++;
+        showTalkLine();
+      };
+      choices.append(b);
+    }
+    return;
+  }
+  talk.speaker = line.v ? "v" : "p";
+  talk.started = performance.now();
+  $("talk-name").textContent = line.v ? VISITORS[talk.id].name : state.pet.name;
+  $("talk-text").textContent = talkText(line.v || line.p);
+  const more = document.createElement("span");
+  more.className = "small";
+  more.textContent = "click to go on";
+  choices.append(more);
+  music.sfx("tick");
+}
+
+function nextTalk() {
+  if (!talk || talk.choosing) return;
+  talk.step++;
+  showTalkLine();
+}
+
+$("talk").onclick = nextTalk;
+
+function endTalk() {
+  $("talk").classList.add("hidden");
+  const { id, result } = talk;
+  talk = null;
+  const v = VISITORS[id];
+  pal.hop = 0.4;
+  pal.floaters.push({ icon: "heart", x: pal.x + 14, y: pal.y - 4, life: 1 });
+  if (result.gift) {
+    const gift = ITEMS[result.gift];
+    const where = gift.slot === "soap" ? "It's on the bathroom shelf now." : "Put it in the garden with the Shop button.";
+    showVisitorPopup("A present!", v.name + " came " + VISITS_FOR_GIFT + " times and gave you a " + gift.name + ". " + where, id);
+  } else if (result.first) {
+    showVisitorPopup("New visitor!", v.name + " came to say hi and left " + v.souvenir + ". It's in the Visitor book now." +
+      (result.tierDone ? " You met every " + VISITOR_TIERS[v.tier].name.toLowerCase() + " visitor! +50 Sparkles." : ""), id);
+  } else {
+    toast(v.name + " waves goodbye. +" + result.sparkles + " Sparkles");
+  }
+}
+
+function showVisitorPopup(title, text, id) {
+  showPopup(title, text, state.pet.skin);
+  const c = $("popup-canvas").getContext("2d");
+  c.clearRect(0, 0, 40, 34);
+  drawPal(c, state.pet.skin, 2, 12, "happy");
+  drawVisitor(c, id, 26, 20 - VISITORS[id].rows.length, false);
+}
+
+function roomPointerDown(x, y) {
+  pal.idleTime = 0;
+  if (y > 28 && y < 44 && (x < 8 || x > 120)) {
+    walk(x < 8 ? -1 : 1);
+    return;
+  }
+  const lamp = CEILING_LAMPS[room];
+  if (lamp && inBox(x, y, lamp)) {
+    toggleCeilingLamp(room);
+    return;
+  }
+  if (room === "garden") {
+    const t = performance.now() / 1000;
+    for (const [i, id] of state.pet.waiting.entries()) {
+      const box = visitorSpot(id, i, t);
+      if (inBox(x, y, { x: box.x - 2, y: box.y - 2, w: box.w + 4, h: box.h + 4 })) {
+        greetVisitor(id);
+        return;
+      }
+    }
+  }
+  if (room === "kitchen" && inBox(x, y, FRIDGE)) return openBox("fridge-box");
+  if (room === "hallway" && inBox(x, y, VISITOR_BOOK)) return openBox("visitors-box");
+  if (room === "living" && inBox(x, y, SCRAPBOOK_SHELF)) return openBox("scrapbook-box");
+  if (room === "bathroom" && y >= SOAP_SHELF.y - 3 && y < SOAP_SHELF.y + 6 &&
+      x >= SOAP_SHELF.x - 1 && x < SOAP_SHELF.x + Object.keys(SOAPS).length * SOAP_SHELF.step) {
+    return openBox("soap-box");
+  }
+  if (!(room === "bathroom" && overPal(x, y)) && tapProp(room, x, y)) return;
+  if (room === "garden" && Math.abs(x - (roomState.ballX + 2)) < 5 && y > 54) {
+    roomState.ballSpeed = (x < pal.x + 10 ? -1 : 1) * (50 + Math.random() * 30);
+    if (Math.abs(x - (pal.x + 10)) < 12) roomState.ballSpeed *= -1;
+    return;
+  }
+  if (room === "living" || room === "garden" || room === "hallway") {
+    if (overPal(x, y)) tickle();
+  } else if (room === "kitchen") {
+    if (pal.anim) return;
+    for (const f of KITCHEN_FOODS) {
+      if (!(state.pet.pantry[f.food] > 0)) continue;
+      if (x >= f.x - 1 && x < f.x + 6 && y >= f.y - 1 && y < f.y + 6) {
+        roomState.dragging = { food: f.food, x: x - 2, y: y - 2 };
+      }
+    }
+  } else if (room === "bathroom") {
+    roomPointerMove(x, y, true);
+  } else if (room === "bedroom") {
+    if (inBox(x, y, LAMP)) toggleLamp();
+    else if (!roomState.inBed && inBox(x, y, BED)) {
+      roomState.inBed = true;
+      Object.assign(pal, PAL_IN_BED);
+      pal.facingLeft = false;
+    } else if (roomState.inBed && !roomState.lightsOff && overPal(x, y)) {
+      roomState.inBed = false;
+      Object.assign(pal, ROOM_START.bedroom);
+      pal.hop = 0.4;
+    }
+  }
+}
+
+function roomPointerMove(x, y, pressed) {
+  if (room === "kitchen" && roomState.dragging) {
+    roomState.dragging.x = x - 2;
+    roomState.dragging.y = y - 2;
+  }
+  if (room === "bathroom" && pressed && roomState.rinse <= 0 && overPal(x, y) && !busy) {
+    const last = roomState.lastRub;
+    if (last) roomState.scrub += Math.min(4, Math.hypot(x - last.x, y - last.y)) * 0.8;
+    roomState.lastRub = { x, y };
+    if (Math.random() < 0.3 && roomState.suds.length < 30) {
+      roomState.suds.push({ x: x - pal.x - 2, y: y - pal.y - 2 });
+    }
+    if (roomState.scrub >= 100) roomState.rinse = 1.5;
+  }
+}
+
+function roomPointerUp(x, y) {
+  roomState.lastRub = null;
+  const d = roomState.dragging;
+  if (room === "kitchen" && d) {
+    roomState.dragging = null;
+    if (overPal(x, y)) feed(d.food);
+  }
+}
+
+function updateHome(dt) {
+  pal.idleTime += dt;
+  pal.blinkTimer -= dt;
+  if (pal.blinkTimer < -0.15) pal.blinkTimer = 2 + Math.random() * 3;
+  if (pal.hop > 0) pal.hop -= dt;
+  if (pal.yuck > 0) pal.yuck -= dt;
+  updateProps(dt);
+  if (room === "garden" && !busy && performance.now() - (checkVisitors.last || 0) > 60000) checkVisitors();
+
+  if (pal.anim) {
+    pal.animTime -= dt;
+    if (pal.anim === "sleep" && Math.random() < dt * 1.5) {
+      pal.floaters.push({ icon: "zzz", x: pal.x + 16, y: pal.y - 2, life: 1.5 });
+    }
+    if (pal.animTime <= 0) pal.anim = null;
+  } else if (room === "garden") {
+    // the ball rolls and slows down, your Pal runs after it
+    roomState.ballX += roomState.ballSpeed * dt;
+    roomState.ballSpeed *= Math.pow(0.4, dt);
+    if (roomState.ballX < 8 || roomState.ballX > 115) {
+      roomState.ballX = clamp(roomState.ballX, 8, 115);
+      roomState.ballSpeed *= -1;
+    }
+    const diff = roomState.ballX - 8 - pal.x;
+    if (Math.abs(diff) > 3) {
+      pal.x += Math.sign(diff) * 22 * dt;
+      pal.facingLeft = diff < 0;
+      pal.idleTime = 0;
+    } else if (Math.abs(roomState.ballSpeed) > 20) {
+      roomState.ballSpeed *= -0.8;
+      tickle();
+    }
+  } else if (room === "living" && pal.idleTime < 30) {
+    // wander around the room now and then
+    pal.wanderTimer -= dt;
+    if (pal.wanderTimer <= 0) {
+      pal.wanderTimer = 3 + Math.random() * 4;
+      pal.targetX = 20 + Math.random() * 70;
+    }
+    const diff = pal.targetX - pal.x;
+    if (Math.abs(diff) > 1) {
+      pal.x += Math.sign(diff) * 12 * dt;
+      pal.facingLeft = diff < 0;
+    }
+  } else if (pal.idleTime >= 30 && Math.random() < dt * 0.7) {
+    pal.floaters.push({ icon: "zzz", x: pal.x + 16, y: pal.y - 2, life: 1.5 });
+  }
+
+  if (roomState.rinse > 0) {
+    roomState.rinse -= dt;
+    if (Math.random() < dt * 20) {
+      pal.floaters.push({ icon: "drop", x: 59 + Math.random() * 13, y: 10, life: 0.8, fall: true });
+    }
+    if (roomState.rinse <= 0) finishBath();
+  }
+
+  for (const f of pal.floaters) {
+    f.y += (f.fall ? 40 : -10) * dt;
+    f.life -= dt;
+  }
+  pal.floaters = pal.floaters.filter(f => f.life > 0);
+}
+
+function needBubbleIcon(stats) {
+  const icons = { hunger: "apple", energy: "zzz", fun: "ball", clean: "stink" };
+  let lowest = null;
+  for (const need of NEEDS) {
+    if (stats[need] < 35 && (!lowest || stats[need] < stats[lowest])) lowest = need;
+  }
+  return lowest ? icons[lowest] : null;
+}
+
+function drawHome() {
+  const pet = state.pet;
+  const stats = currentStats();
+
+  const decor = decorFor(pet, room);
+  if (room === "garden") drawGarden(ctx, roomState.ballX);
+  if (room === "hallway") drawHallway(ctx, decor);
+  if (room === "living") {
+    const book = pet.book;
+    drawLiving(ctx, { ...decor, cover: ITEMS[book.cover].color, bookmark: ITEMS[book.bookmark].color });
+  }
+  if (room === "kitchen") drawKitchen(ctx, decor, roomState.dragging && roomState.dragging.food, pet.pantry);
+  if (room === "bathroom") drawBathroom(ctx, decor, ownedSoaps(), pickedSoap());
+  if (room === "bedroom") drawBedroom(ctx, decor, roomState.lightsOff);
+  drawCurtains(ctx, room, decor);
+  drawProps(ctx, room);
+  drawCeilingLamp(ctx, room);
+  drawFurniture(ctx, room, decor);
+
+  const t = performance.now() / 1000;
+  if (room === "garden") {
+    pet.waiting.forEach((id, i) => {
+      const spot = visitorSpot(id, i, t);
+      if (id === "fireflies" && Math.floor(t * 3) % 2) return;
+      drawVisitor(ctx, id, spot.x, spot.y, false);
+    });
+  }
+
+  let face = mood(stats);
+  if (pal.blinkTimer < 0) face = "blink";
+  if (pal.idleTime >= 30) face = "sleep";
+  if (pal.hop > 0 || roomState.scrub > 0) face = "happy";
+  if (pal.anim === "sleep") face = "sleep";
+  if (pal.anim === "feed") face = Math.floor(pal.animTime * 6) % 2 ? "eat" : "yum";
+  if (pal.yuck > 0 && !pal.anim) face = "sad";
+
+  const breathe = pal.anim === "sleep" ? 0 : Math.floor(performance.now() / 600) % 2;
+  const hopY = pal.hop > 0 ? Math.round(Math.sin((pal.hop / 0.4) * Math.PI) * 5) : 0;
+  const y = pal.y + breathe - hopY;
+  drawPal(ctx, pet.skin, pal.x, y, face, pal.facingLeft, pet.outfit);
+
+  if (pal.anim === "feed" && pal.animTime > 0.5) drawIcon(ctx, pal.food, pal.x + 8, y + 12);
+  const soapColor = SOAPS[pickedSoap()].color;
+  for (const s of roomState.suds) {
+    px(ctx, pal.x + s.x, y + s.y, 3, 3, soapColor);
+    px(ctx, pal.x + s.x, y + s.y, 1, 1, "#f4ead8");
+  }
+  if (room === "bathroom") drawTubFront(ctx);
+  if (room === "bedroom" && roomState.inBed) drawBlanket(ctx);
+
+  drawDarkness(ctx, room, roomLights(room, decor, room === "bedroom" && !roomState.lightsOff));
+  if (room === "garden") {
+    drawGardenStars(ctx);
+    // fireflies glow in the dark
+    const i = pet.waiting.indexOf("fireflies");
+    if (i >= 0 && isNight() && Math.floor(t * 3) % 2 === 0) {
+      const spot = visitorSpot("fireflies", i, t);
+      drawVisitor(ctx, "fireflies", spot.x, spot.y, false);
+    }
+  }
+
+  if (pal.anim === "sleep" && roomState.dream) {
+    const d = roomState.dream;
+    const bx = pal.x - 30;
+    const by = pal.y - 24;
+    px(ctx, bx, by, 28, 20, "#efe4d0");
+    px(ctx, bx + 1, by + 1, 26, 18, "#241a18");
+    drawDreamScene(ctx, bx + 2, by + 2, d.animal, d.everyday, (performance.now() - d.started) / 1000);
+    px(ctx, bx + 26, by + 21, 2, 2, "#efe4d0");
+    px(ctx, bx + 29, by + 24, 1, 1, "#efe4d0");
+  }
+
+  for (const f of pal.floaters) drawIcon(ctx, f.icon, f.x, f.y);
+
+  if (room === "bathroom" && roomState.scrub > 0 && roomState.rinse <= 0) {
+    px(ctx, 44, 64, 40, 4, "#241a18");
+    px(ctx, 45, 65, Math.min(38, (roomState.scrub / 100) * 38), 2, soapColor);
+  }
+
+  if (roomState.dragging) drawIcon(ctx, roomState.dragging.food, roomState.dragging.x, roomState.dragging.y);
+  if (talk) {
+    drawTalkScene();
+    return;
+  }
+  drawRoomArrows(ctx, ROOM_ORDER.indexOf(room));
+
+  const need = needBubbleIcon(stats);
+  if (need && !pal.anim && !roomState.inBed && Math.floor(performance.now() / 1500) % 2 === 0) {
+    drawBubble(ctx, pal.x + 18, pal.y - 14, need);
+  }
+}
+
+// big Pal on the left, big visitor on the right. Whoever talks bounces a little
+function drawTalkScene() {
+  ctx.fillStyle = "rgba(20, 14, 10, 0.72)";
+  ctx.fillRect(0, 0, 128, 72);
+  const bounce = Math.floor((performance.now() - talk.started) / 180) % 2;
+  const palUp = talk.speaker === "p" ? bounce : 0;
+  const visitorUp = talk.speaker === "v" ? bounce : 0;
+
+  ctx.save();
+  ctx.translate(10, 2);
+  ctx.scale(2, 2);
+  drawPal(ctx, state.pet.skin, 0, 4 - palUp, talk.speaker === "p" ? "happy" : "normal", false, state.pet.outfit);
+  ctx.restore();
+
+  const v = VISITORS[talk.id];
+  ctx.save();
+  ctx.translate(100 - v.rows[0].length * 2, 38 - v.rows.length * 4 - visitorUp * 2);
+  ctx.scale(4, 4);
+  drawVisitor(ctx, talk.id, 0, 0, false);
+  ctx.restore();
+}
+
+// ---------- the minigame ----------
+
+let currentGame = null;
+
+function startGame(id) {
+  if (busy || minigame) return;
+  closeBoxes();
+  window.scrollTo(0, 0);
+  $("home-panel").classList.add("hidden");
+  $("hud").classList.remove("hidden");
+  goToRoom("living");
+  currentGame = id;
+  minigame = GAMES[id].make(state.pet.skin, state.pet.outfit, endMinigame);
+  music.start("game");
+}
+
+// the Games page: how to play, your best score and the achievements of each game
+function fillGames() {
+  const box = $("games-list");
+  box.innerHTML = "";
+  for (const id of Object.keys(GAMES)) {
+    const game = GAMES[id];
+    const best = state.bestScores[id] || 0;
+    const card = document.createElement("div");
+    card.className = "game-card";
+    const title = document.createElement("h3");
+    title.textContent = game.name;
+    const how = document.createElement("p");
+    how.textContent = game.tutorial;
+    const score = document.createElement("p");
+    score.className = "best";
+    score.textContent = "Your high score: " + best;
+    const goals = document.createElement("ul");
+    for (const a of ACHIEVEMENTS.filter(a => a.game === id)) {
+      const li = document.createElement("li");
+      const done = best >= a.score;
+      li.textContent = (done ? "[done] " : "") + a.name + ": score " + a.score + " to get the " + ITEMS[a.item].name;
+      if (done) li.className = "done";
+      goals.append(li);
+    }
+    const play = document.createElement("button");
+    play.className = "big";
+    play.textContent = "Play " + game.name;
+    play.onclick = () => startGame(id);
+    card.append(title, how, score, goals, play);
+    box.append(card);
+  }
+}
+
+function fillAchievements() {
+  const box = $("achievement-list");
+  box.innerHTML = "";
+  const done = ACHIEVEMENTS.filter(a => state.items.includes(a.item)).length;
+  $("achievement-count").textContent = done + " of " + ACHIEVEMENTS.length + " done. Every one gives a special item for the Wardrobe that fits every animal.";
+  for (const a of ACHIEVEMENTS) {
+    const has = state.items.includes(a.item);
+    const card = document.createElement("div");
+    card.className = "skin-card" + (has ? " picked" : " locked");
+    const small = document.createElement("canvas");
+    small.width = 28;
+    small.height = 28;
+    drawPal(small.getContext("2d"), state.pet.skin, 4, 10, has ? "happy" : "sleep", false, { [ITEMS[a.item].slot]: a.item });
+    const label = document.createElement("div");
+    label.textContent = a.name + ": score " + a.score + " in " + GAMES[a.game].name +
+      ". Best: " + (state.bestScores[a.game] || 0);
+    card.append(small, label);
+    box.append(card);
+  }
+}
+
+$("mute-btn").onclick = () => {
+  const muted = music.toggle();
+  $("mute-btn").textContent = muted ? "Music: off" : "Music: on";
+  if (muted) music.stop();
+  else music.start(minigame ? "game" : "home");
+};
+$("mute-btn").textContent = music.muted ? "Music: off" : "Music: on";
+
+// browsers only allow sound after the first click, so the house music starts then
+document.addEventListener("pointerdown", () => music.start(minigame ? "game" : "home"), { once: true });
+
+async function endMinigame(score) {
+  music.start("home");
+  $("hud").textContent = "Score " + score + "! Saving...";
+  const oldBest = state.bestScores[currentGame] || 0;
+  const result = await act(() => backend.finishGame(currentGame, score));
+  setTimeout(() => {
+    minigame = null;
+    $("hud").classList.add("hidden");
+    $("home-panel").classList.remove("hidden");
+    if (!result) return;
+    state = result.state;
+    refreshPanel();
+    let text = "You scored " + score + " and got " + result.sparkles + " Sparkles!";
+    if (score > oldBest) text += " New high score!";
+    toast(text);
+    pal.hop = 0.4;
+    if (result.achievements.length) {
+      const a = ACHIEVEMENTS.find(x => x.id === result.achievements[0]);
+      showPopup("Achievement: " + a.name + "!",
+        "You scored " + a.score + " in " + GAMES[a.game].name + " and won the " + ITEMS[a.item].name +
+        ". Find it in the Wardrobe, it fits every animal.", state.pet.skin);
+      const c = $("popup-canvas").getContext("2d");
+      c.clearRect(0, 0, 40, 34);
+      drawPal(c, state.pet.skin, 10, 12, "happy", false, { [ITEMS[a.item].slot]: a.item });
+    }
+  }, 1200);
+}
+
+function canvasX(event) {
+  const rect = canvas.getBoundingClientRect();
+  return ((event.clientX - rect.left) / rect.width) * 128;
+}
+
+function canvasY(event) {
+  const rect = canvas.getBoundingClientRect();
+  return ((event.clientY - rect.top) / rect.height) * 72;
+}
+
+canvas.addEventListener("pointerdown", e => {
+  canvas.setPointerCapture(e.pointerId);
+  if (minigame) {
+    minigame.pointer(canvasX(e));
+    if (minigame.tap) minigame.tap(canvasX(e), canvasY(e));
+    return;
+  }
+  if (talk) {
+    nextTalk();
+    return;
+  }
+  if (state && state.pet) roomPointerDown(canvasX(e), canvasY(e));
+});
+canvas.addEventListener("pointermove", e => {
+  if (minigame) {
+    if (e.buttons) minigame.pointer(canvasX(e));
+    return;
+  }
+  if (state && state.pet) roomPointerMove(canvasX(e), canvasY(e), e.buttons > 0);
+});
+canvas.addEventListener("pointerup", e => {
+  if (minigame) minigame.pointer(null);
+  else if (state && state.pet) roomPointerUp(canvasX(e), canvasY(e));
+});
+
+window.addEventListener("keydown", e => {
+  if (!minigame) {
+    if (e.target.tagName === "INPUT" || !state || !state.pet) return;
+    if (talk && (e.key === " " || e.key === "Enter")) {
+      e.preventDefault();
+      nextTalk();
+      return;
+    }
+    if (e.key === "ArrowLeft") walk(-1);
+    if (e.key === "ArrowRight") walk(1);
+    return;
+  }
+  minigame.keyDown(e.key);
+  if (e.key === " ") e.preventDefault();
+  if (e.key.startsWith("Arrow")) e.preventDefault();
+});
+window.addEventListener("keyup", e => minigame && minigame.keyUp(e.key));
+
+// ---------- skins, room and codes ----------
+
+function closeBoxes() {
+  document.querySelectorAll(".box").forEach(b => b.classList.add("hidden"));
+}
+
+document.querySelectorAll("[data-close]").forEach(b => (b.onclick = closeBoxes));
+
+function openBox(id) {
+  closeBoxes();
+  $(id).classList.remove("hidden");
+  if (id === "fridge-box") fillFridge();
+  if (id === "soap-box") fillSoaps();
+  if (id === "visitors-box") fillVisitors();
+  if (id === "scrapbook-box") fillScrapbook();
+  if (id === "room-box") fillRoom();
+}
+
+document.querySelectorAll("[data-open]").forEach(button => {
+  button.onclick = () => {
+    const id = button.dataset.open;
+    openBox(id);
+    if (id === "skins-box") fillSkins();
+    if (id === "special-box") fillSpecialShops();
+    if (id === "games-box") fillGames();
+    if (id === "achievements-box") fillAchievements();
+    if (id === "wardrobe-box") fillWardrobe();
+    if (id === "code-box") $("code-msg").textContent = "";
+  };
+});
+
+function fillSkins() {
+  const box = $("skin-list");
+  box.innerHTML = "";
+  for (const id of Object.keys(SKINS)) {
+    const owned = state.skins.includes(id);
+    if (SKINS[id].secret && !owned) continue;
+    box.append(skinCard(id, !owned, id === state.pet.skin, async () => {
+      const result = await act(() => backend.setSkin(id));
+      if (result) {
+        state = result;
+        fillSkins();
+      }
+    }));
+  }
+}
+
+function fillRoom() {
+  const pet = state.pet;
+  const decor = decorFor(pet, room);
+  $("decor-title").textContent = "Shop: " + ROOMS[room].name;
+
+  const save = async change => {
+    const next = { ...decor, ...change };
+    const result = await act(() => backend.setDecor(room, next.wall, next.floor, next.spots, next.curtain));
+    if (result) {
+      state = result;
+      refreshPanel();
+      fillRoom();
+    }
+  };
+
+  const makeButtons = (boxId, list, current, key) => {
+    const box = $(boxId);
+    box.innerHTML = "";
+    for (const id of Object.keys(list)) {
+      const b = document.createElement("button");
+      b.className = "light" + (id === current ? " picked" : "");
+      b.textContent = list[id].name;
+      b.onclick = () => save({ [key]: id });
+      box.append(b);
+    }
+  };
+  $("decor-walls").classList.toggle("hidden", !INDOOR.includes(room));
+  makeButtons("wall-list", WALLS, decor.wall, "wall");
+  makeButtons("floor-list", FLOORS, decor.floor, "floor");
+  $("decor-curtains").classList.toggle("hidden", !WINDOWS[room]);
+  makeButtons("curtain-list", CURTAINS, decor.curtain, "curtain");
+  soapCards($("shop-soap-list"), fillRoom);
+  bookStyleCards($("shop-book-list"));
+
+  // one dropdown per spot, with the furniture you own
+  const owned = Object.keys(FURNITURE).filter(id =>
+    (state.items.includes(id) || isFreeItem(id)) && (room === "garden" || !FURNITURE[id].outdoor));
+  const spotBox = $("spot-list");
+  spotBox.innerHTML = "";
+  ROOM_SPOTS[room].forEach((spot, i) => {
+    const row = document.createElement("div");
+    row.className = "spot-row";
+    const label = document.createElement("span");
+    label.textContent = "Spot " + (i + 1);
+    const select = document.createElement("select");
+    for (const id of ["", ...owned]) {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = id ? FURNITURE[id].name : "Nothing";
+      option.selected = (decor.spots[i] || "") === id;
+      select.append(option);
+    }
+    select.onchange = () => {
+      const spots = ROOM_SPOTS[room].map((_, j) => decor.spots[j] || null);
+      spots[i] = select.value || null;
+      save({ spots });
+    };
+    row.append(label, select);
+    spotBox.append(row);
+  });
+
+  const shop = $("furniture-list");
+  shop.innerHTML = "";
+  for (const id of Object.keys(FURNITURE)) {
+    const f = FURNITURE[id];
+    if (f.price === 0) continue;
+    const card = document.createElement("div");
+    card.className = "skin-card";
+    const small = document.createElement("canvas");
+    small.width = 40;
+    small.height = 26;
+    const c = small.getContext("2d");
+    if (f.rug) {
+      drawFurniture(c, "living", { spots: [id] }, [{ x: 20, y: 20 }]);
+    } else {
+      drawGrid(c, f.rows, 20 - Math.floor(f.rows[0].length / 2), 25 - f.rows.length, f.colors);
+    }
+    const label = document.createElement("div");
+    label.textContent = f.name;
+    const button = document.createElement("button");
+    const has = state.items.includes(id);
+    button.textContent = has ? "Owned" : "Buy " + f.price + " Sparkles";
+    button.disabled = has;
+    button.onclick = async () => {
+      const result = await act(() => backend.buyItem(id));
+      if (result) {
+        state = result;
+        refreshPanel();
+        fillRoom();
+        toast(f.name + " bought! Pick it for a spot above.");
+      }
+    };
+    card.append(small, label, button);
+    shop.append(card);
+  }
+}
+
+// ---------- fridge, soaps, visitor book and scrapbook ----------
+
+function card(drawSmall, text, buttonText, work, picked = false, locked = false, width = 28, height = 28) {
+  const el = document.createElement("div");
+  el.className = "skin-card" + (picked ? " picked" : "") + (locked ? " locked" : "");
+  const small = document.createElement("canvas");
+  small.width = width;
+  small.height = height;
+  drawSmall(small.getContext("2d"));
+  const label = document.createElement("div");
+  label.textContent = text;
+  el.append(small, label);
+  if (buttonText) {
+    const button = document.createElement("button");
+    button.textContent = buttonText;
+    button.disabled = !work;
+    button.onclick = async () => {
+      const result = await act(work);
+      if (result) {
+        state = result;
+        refreshPanel();
+        for (const id of ["fridge-box", "soap-box", "scrapbook-box"]) {
+          if (!$(id).classList.contains("hidden")) openBox(id);
+        }
+        if (!$("room-box").classList.contains("hidden")) fillRoom();
+      }
+    };
+    el.append(button);
+  }
+  return el;
+}
+
+function fillFridge() {
+  const pet = state.pet;
+  const taste = TASTES[pet.skin];
+  $("taste-text").textContent = "The " + SKINS[pet.skin].name.toLowerCase() + " loves " + taste.likes +
+    " and doesn't like " + taste.dislikes + ".";
+  const box = $("fridge-list");
+  box.innerHTML = "";
+  for (const food of Object.keys(RULES.foods)) {
+    const rule = RULES.foods[food];
+    const have = pet.pantry[food] || 0;
+    const name = food[0].toUpperCase() + food.slice(1);
+    const draw = c => {
+      drawIcon(c, food, 6, 8);
+      if (have > 1) drawIcon(c, food, 14, 12);
+    };
+    const el = card(draw, name + ", " + have + " left", "Buy 1 for " + rule.price,
+      () => backend.buyFood(food, 1), taste.likes === food);
+    const five = document.createElement("button");
+    five.className = "light";
+    five.textContent = "Buy 5 for " + rule.price * 5;
+    five.onclick = async () => {
+      const result = await act(() => backend.buyFood(food, 5));
+      if (result) {
+        state = result;
+        refreshPanel();
+        fillFridge();
+      }
+    };
+    el.append(five);
+    box.append(el);
+  }
+}
+
+function fillSoaps() {
+  $("soap-count").textContent = ownedSoaps().length + " of " + Object.keys(SOAPS).length +
+    " soaps collected. Pick one, then rub your Pal in the tub. Fancy soaps make baths more fun.";
+  soapCards($("soap-list"), fillSoaps);
+}
+
+function soapCards(box, refresh) {
+  const owned = ownedSoaps();
+  const picked = pickedSoap();
+  box.innerHTML = "";
+  for (const id of Object.keys(SOAPS)) {
+    const soap = SOAPS[id];
+    const has = owned.includes(id);
+    const draw = c => {
+      px(c, 8, 12, 12, 7, has ? soap.color : "#3a2c26");
+      px(c, 9, 12, 4, 2, "#f4ead8");
+      if (has) for (const [bx, by] of [[6, 6], [16, 4], [20, 9]]) px(c, bx, by, 2, 2, soap.color);
+    };
+    const text = has || !soap.gift ? soap.name : "??? (a present from a visitor)";
+    if (has) {
+      const el = card(draw, text, id === picked ? "Using" : "Use", null, id === picked);
+      const button = el.querySelector("button");
+      button.disabled = id === picked;
+      button.onclick = () => {
+        localStorage.setItem(SOAP_KEY, id);
+        refresh();
+      };
+      box.append(el);
+    } else if (soap.gift) {
+      box.append(card(draw, text, null, null, false, true));
+    } else {
+      box.append(card(draw, text, "Buy " + soap.price + " Sparkles", () => backend.buyItem(id)));
+    }
+  }
+}
+
+function fillVisitors() {
+  const met = state.pet.visitors;
+  const ids = Object.keys(VISITORS);
+  $("visitor-count").textContent = Object.keys(met).length + " / " + ids.length +
+    " met. Visitors come to the garden while you're away. After " + VISITS_FOR_GIFT +
+    " visits most of them bring a present that brings new visitors.";
+  const box = $("visitor-list");
+  box.innerHTML = "";
+  for (const id of ids) {
+    const v = VISITORS[id];
+    const visits = met[id] || 0;
+    const tier = VISITOR_TIERS[v.tier];
+    const row = document.createElement("div");
+    row.className = "visitor-row" + (visits ? "" : " unmet");
+    const small = document.createElement("canvas");
+    small.width = 12;
+    small.height = 8;
+    drawVisitor(small.getContext("2d"), id, 6 - Math.floor(v.rows[0].length / 2), 8 - v.rows.length, !visits);
+    const text = document.createElement("div");
+    const title = document.createElement("b");
+    title.textContent = (visits ? v.name : "???") + "  " + tier.name + " " + "*".repeat(tier.stars);
+    const info = document.createElement("p");
+    if (!visits) {
+      info.textContent = "Hint: " + v.hint;
+    } else {
+      info.textContent = "Visits: " + visits + ". Left you " + v.souvenir + ".";
+      if (v.gift) {
+        const gift = ITEMS[v.gift].name;
+        info.textContent += visits >= VISITS_FOR_GIFT ? " Gave you: " + gift + "." : " Brings a present after " + VISITS_FOR_GIFT + " visits.";
+      }
+    }
+    text.append(title, info);
+    row.append(small, text);
+    box.append(row);
+  }
+}
+
+function drawBigBook(c, coverId, bookmarkId) {
+  const cover = BOOK_STYLES[coverId];
+  c.clearRect(0, 0, 48, 24);
+  px(c, 12, 2, 24, 20, "#241a18");
+  px(c, 13, 2, 22, 19, cover.color);
+  px(c, 13, 21, 22, 1, "#d8cfc4");
+  px(c, 15, 4, 18, 1, "#241a18");
+  px(c, 15, 18, 18, 1, "#241a18");
+  if (cover.sticker) {
+    px(c, 22, 9, 4, 4, cover.sticker);
+    px(c, 15, 6, 2, 2, cover.sticker);
+    px(c, 31, 15, 2, 2, cover.sticker);
+  }
+  px(c, 31, 18, 2, 6, BOOK_STYLES[bookmarkId].color);
+}
+
+let bookDream = null;
+
+// plays a dream again inside the scrapbook
+function watchDream(animal) {
+  const c = $("scrapbook-canvas").getContext("2d");
+  const started = performance.now();
+  bookDream = started;
+  function frame(now) {
+    if (bookDream !== started || $("scrapbook-box").classList.contains("hidden")) return;
+    const t = (now - started) / 1000;
+    if (t > 6) {
+      drawBigBook(c, state.pet.book.cover, state.pet.book.bookmark);
+      return;
+    }
+    c.clearRect(0, 0, 48, 24);
+    px(c, 11, 3, 26, 18, "#efe4d0");
+    drawDreamScene(c, 12, 4, animal, false, t);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function fillScrapbook() {
+  const pet = state.pet;
+  bookDream = null;
+  $("scrapbook-title").textContent = pet.name + "'s scrapbook";
+  drawBigBook($("scrapbook-canvas").getContext("2d"), pet.book.cover, pet.book.bookmark);
+  const pages = Object.values(pet.pages).reduce((a, b) => a + b, 0);
+  $("scrapbook-intro").textContent = "Far away is the Hollow Wood, where the lanterns used to glow all night." +
+    " One by one they went dark, and the animals followed the warm windows of your house." +
+    " When your Pal sleeps it sometimes dreams of the past. Play as an animal, reach its level and put it to bed" +
+    " to find its next page (one new page a day). Pages found: " + pages + ".";
+
+  const list = $("story-list");
+  list.innerHTML = "";
+  const level = levelFromXp(pet.xp);
+  for (const animal of Object.keys(STORIES)) {
+    if (!state.skins.includes(animal)) continue;
+    const found = pet.pages[animal] || 0;
+    const heading = document.createElement("h3");
+    heading.textContent = "The " + SKINS[animal].name.toLowerCase() + "'s story (" + found + " / " + STORY_LEVELS.length + ")";
+    list.append(heading);
+    STORIES[animal].forEach((text, i) => {
+      const p = document.createElement("p");
+      p.className = "story-page" + (i < found ? "" : " locked");
+      if (i < found) {
+        p.textContent = (i + 1) + ". " + text + " ";
+        const watch = document.createElement("button");
+        watch.className = "light";
+        watch.textContent = "Watch the dream";
+        watch.onclick = () => watchDream(animal);
+        p.append(watch);
+      } else {
+        const need = STORY_LEVELS[i];
+        p.textContent = (i + 1) + ". ??? " + (level >= need && i === found
+          ? "Put the " + SKINS[animal].name.toLowerCase() + " to bed to dream it."
+          : "Dream it as the " + SKINS[animal].name.toLowerCase() + " at level " + need + ".");
+      }
+      list.append(p);
+    });
+  }
+
+  bookStyleCards($("book-style-list"));
+}
+
+function bookStyleCards(box) {
+  const pet = state.pet;
+  box.innerHTML = "";
+  for (const id of Object.keys(BOOK_STYLES)) {
+    const style = BOOK_STYLES[id];
+    const has = isFreeItem(id) || state.items.includes(id);
+    const using = pet.book[style.slot] === id;
+    const draw = c => {
+      if (style.slot === "cover") drawBookIcon(c, 10, 8, style.color, "#d8cfc4", style.sticker);
+      else px(c, 13, 4, 3, 18, style.color);
+    };
+    let label, work = null;
+    if (using) label = "Using";
+    else if (has) {
+      label = "Use";
+      const next = { ...pet.book, [style.slot]: id };
+      work = () => backend.setBook(next.cover, next.bookmark);
+    } else {
+      label = "Buy " + style.price + " Sparkles";
+      work = () => backend.buyItem(id);
+    }
+    box.append(card(draw, style.name, label, work, using));
+  }
+}
+
+$("redeem-btn").onclick = async () => {
+  const result = await act(() => backend.redeemCode($("code-input").value));
+  if (!result) return;
+  if (!result.ok) {
+    $("code-msg").textContent = result.message;
+    return;
+  }
+  state = result.state;
+  refreshPanel();
+  $("code-input").value = "";
+  $("code-msg").textContent = "";
+  const animal = SKINS[result.skin].name;
+  if (result.kind === "skin") {
+    const rare = SKINS[result.skin].secret ? " It's a super rare one!" : "";
+    showPopup("New animal!", "You unlocked the " + animal + "." + rare + " Find it in Skins.", result.skin);
+  } else {
+    const money = currencyName(result.skin);
+    showPopup("+" + result.amount + " " + money + "!",
+      "You already have the " + animal + ", so this code turned into " + money +
+      ". Spend them in the " + animal + " shop (Special shops button).",
+      result.skin, SPECIAL_SHOPS[result.skin].icon);
+  }
+  pal.hop = 0.4;
+};
+
+function showPopup(title, text, skinId, icon = null) {
+  $("popup-title").textContent = title;
+  $("popup-text").textContent = text;
+  const c = $("popup-canvas").getContext("2d");
+  c.clearRect(0, 0, 40, 34);
+  drawPal(c, skinId, 10, 12, "happy");
+  if (icon) {
+    drawIcon(c, icon, 2, 2);
+    drawIcon(c, icon, 33, 6);
+  }
+  $("popup").classList.remove("hidden");
+}
+
+$("popup-ok").onclick = () => $("popup").classList.add("hidden");
+
+function showLevelUp(from, to) {
+  let sparkles = 0;
+  for (let level = from + 1; level <= to; level++) sparkles += levelReward(level);
+  const text = state.pet.name + " is now level " + to + "! You got " + sparkles + " Sparkles." +
+    " Next level gives " + levelReward(to + 1) + " Sparkles.";
+  showPopup("Level up!", text, state.pet.skin);
+  pal.hop = 0.4;
+}
+
+function itemPrice(item) {
+  return item.price + " " + (item.animal ? currencyName(item.animal) : "Sparkles");
+}
+
+// skinId: which animal to draw the item on
+function itemCard(id, skinId, refresh) {
+  const item = ITEMS[id];
+  const pet = state.pet;
+  const has = state.items.includes(id);
+  const wearing = pet.outfit[item.slot] === id;
+  const canWear = !item.animal || item.animal === pet.skin;
+
+  const card = document.createElement("div");
+  card.className = "skin-card" + (wearing ? " picked" : "");
+  const small = document.createElement("canvas");
+  small.width = 28;
+  small.height = 28;
+  const outfit = skinId === pet.skin ? { ...pet.outfit, [item.slot]: id } : { [item.slot]: id };
+  drawPal(small.getContext("2d"), skinId, 4, 10, "happy", false, outfit);
+  const label = document.createElement("div");
+  label.textContent = item.name;
+  const button = document.createElement("button");
+  let work = null;
+  if (wearing) {
+    button.textContent = "Take off";
+    work = () => backend.takeOff(item.slot);
+  } else if (has && canWear) {
+    button.textContent = "Wear";
+    work = () => backend.wearItem(id);
+  } else if (has) {
+    button.textContent = "Owned";
+    button.disabled = true;
+  } else if (item.price === 0) {
+    const a = achievementFor(id);
+    button.textContent = "Score " + a.score + " in " + GAMES[a.game].name;
+    button.disabled = true;
+  } else {
+    button.textContent = "Buy " + itemPrice(item);
+    work = () => backend.buyItem(id);
+  }
+  button.onclick = async () => {
+    const result = await act(work);
+    if (result) {
+      state = result;
+      refreshPanel();
+      refresh();
+    }
+  };
+  card.append(small, label, button);
+  return card;
+}
+
+function fillWardrobe() {
+  const pet = state.pet;
+  const box = $("wardrobe-list");
+  box.innerHTML = "";
+  for (const slot of Object.keys(SLOTS)) {
+    // Sparkle items, plus the special items this animal owns
+    const ids = Object.keys(ITEMS).filter(id => {
+      const item = ITEMS[id];
+      if (item.slot !== slot) return false;
+      if (item.price === 0) return achievementFor(id) !== undefined;
+      return !item.animal || (item.animal === pet.skin && state.items.includes(id));
+    });
+    const heading = document.createElement("h3");
+    heading.textContent = SLOTS[slot];
+    const row = document.createElement("div");
+    row.className = "skin-grid";
+    for (const id of ids) row.append(itemCard(id, pet.skin, fillWardrobe));
+    box.append(heading, row);
+  }
+}
+
+// one shop for every code animal you have
+function fillSpecialShops() {
+  const box = $("special-list");
+  box.innerHTML = "";
+  const animals = Object.keys(SPECIAL_SHOPS).filter(a => state.skins.includes(a));
+  if (animals.length === 0) {
+    box.textContent = "Unlock an animal with a secret code first. A second code for the same animal gives you its own special money.";
+    return;
+  }
+  for (const animal of animals) {
+    const heading = document.createElement("h3");
+    heading.textContent = SKINS[animal].name + " shop: you have " + (state.wallets[animal] || 0) + " " + currencyName(animal);
+    const row = document.createElement("div");
+    row.className = "skin-grid";
+    for (const id of Object.keys(ITEMS)) {
+      if (ITEMS[id].animal === animal) row.append(itemCard(id, animal, fillSpecialShops));
+    }
+    box.append(heading, row);
+  }
+}
+
+$("signout-btn").onclick = async () => {
+  await backend.signOut();
+  state = null;
+  shownLevel = null;
+  closeBoxes();
+  start();
+};
+
+
+// ---------- main loop ----------
+
+let lastTime = performance.now();
+let barTimer = 0;
+
+function loop(now) {
+  const dt = Math.min(0.1, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (minigame) {
+    minigame.update(dt);
+    minigame.draw(ctx);
+    if (!minigame.over) $("hud").textContent = minigame.hudText();
+  } else if (state && state.pet) {
+    updateHome(dt);
+    drawHome();
+    barTimer -= dt;
+    if (barTimer <= 0) {
+      barTimer = 1;
+      refreshBars();
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+// ---------- loading screen ----------
+// a little Pal walks along the bar and lights a lantern every few steps
+
+const LOADING_TEXTS = ["Lighting the lanterns...", "Fluffing the pillows...", "Baking waffles...", "Waking up your Pal..."];
+
+function showLoading(work) {
+  const c = $("loading-canvas").getContext("2d");
+  const started = performance.now();
+  const seconds = 1.8;
+  let finished = false;
+  work.finally(() => (finished = true));
+
+  function frame(now) {
+    const t = Math.min(1, (now - started) / 1000 / seconds);
+    const progress = finished ? t : Math.min(t, 0.9);
+    c.clearRect(0, 0, 128, 40);
+
+    // lanterns light up when the Pal walks past
+    for (let i = 0; i < 5; i++) {
+      const x = 14 + i * 25;
+      const lit = progress * 108 + 8 > x;
+      px(c, x, 4, 1, 4, "#4a3220");
+      px(c, x - 2, 8, 5, 6, "#3e2818");
+      px(c, x - 1, 9, 3, 4, lit ? "#e8c860" : "#5a4a30");
+      if (lit) {
+        c.fillStyle = "rgba(232, 200, 96, 0.18)";
+        c.fillRect(x - 5, 5, 11, 12);
+      }
+    }
+
+    // the bar
+    px(c, 8, 32, 112, 6, "#6e5440");
+    px(c, 9, 33, 110, 4, "#3a2c26");
+    px(c, 9, 33, Math.round(110 * progress), 4, "#d8b060");
+
+    const walkX = 2 + progress * 100;
+    const step = Math.floor(now / 150) % 2;
+    drawPal(c, "dog", walkX, 15 + step, "happy");
+
+    $("loading-text").textContent = LOADING_TEXTS[Math.min(LOADING_TEXTS.length - 1, Math.floor(progress * LOADING_TEXTS.length))];
+    if (progress >= 1) {
+      $("loading").classList.add("fade");
+      setTimeout(() => $("loading").classList.add("hidden"), 400);
+      return;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+showLoading(start());
+requestAnimationFrame(loop);

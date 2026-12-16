@@ -1,0 +1,118 @@
+// Talks to Supabase with plain fetch, no supabase-js library.
+// Sign in uses Supabase Auth, everything else calls SQL functions from sql/001_schema.sql
+
+const SESSION_KEY = "pocket-pals-session";
+
+class SupabaseBackend {
+  constructor(url, anonKey) {
+    this.url = url.replace(/\/$/, "");
+    this.anonKey = anonKey;
+    this.session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  }
+
+  needsSignIn() { return !this.session; }
+
+  keepSession(data) {
+    this.session = {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token,
+      expiresAt: Date.now() + data.expires_in * 1000,
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(this.session));
+  }
+
+  async auth(path, body) {
+    const res = await fetch(this.url + "/auth/v1/" + path, {
+      method: "POST",
+      headers: { apikey: this.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.msg || data.error_description || data.message || "Sign in failed");
+    return data;
+  }
+
+  async signUp(email, password) {
+    const data = await this.auth("signup", { email, password });
+    if (!data.access_token) {
+      throw new Error("Account made! Check your email to confirm it, then sign in.");
+    }
+    this.keepSession(data);
+  }
+
+  async signIn(email, password) {
+    this.keepSession(await this.auth("token?grant_type=password", { email, password }));
+  }
+
+  async signOut() {
+    this.session = null;
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  async freshToken() {
+    if (Date.now() > this.session.expiresAt - 60000) {
+      try {
+        this.keepSession(await this.auth("token?grant_type=refresh_token", {
+          refresh_token: this.session.refreshToken,
+        }));
+      } catch (e) {
+        await this.signOut();
+        throw new Error("Please sign in again");
+      }
+    }
+    return this.session.accessToken;
+  }
+
+  // calls a SQL function, for example rpc("care", { action: "feed" })
+  async rpc(name, args = {}) {
+    const token = await this.freshToken();
+    const res = await fetch(this.url + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: {
+        apikey: this.anonKey,
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(args),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Something went wrong");
+    return data;
+  }
+
+  getState() { return this.rpc("get_state"); }
+
+  createPal(playerName, palName, skinId) {
+    return this.rpc("create_pal", { player: playerName, pal: palName, skin: skinId });
+  }
+
+  care(action, soap = null) { return this.rpc("care", { action, soap }); }
+
+  feed(food) { return this.rpc("feed", { food }); }
+
+  buyFood(food, count) { return this.rpc("buy_food", { food, amount: count }); }
+
+  setBook(cover, bookmark) { return this.rpc("set_book", { cover, bookmark }); }
+
+  checkVisitors(night) { return this.rpc("check_visitors", { night: !!night }); }
+
+  greetVisitor(id) { return this.rpc("greet_visitor", { visitor: id }); }
+
+  finishGame(game, score) { return this.rpc("finish_game", { game, score: Math.floor(score) }); }
+
+  setSkin(skinId) { return this.rpc("set_skin", { skin: skinId }); }
+
+  setDecor(roomId, wall, floor, spots, curtain = "none") {
+    return this.rpc("set_decor", { room: roomId, wall, floor, spots, curtain });
+  }
+
+  buyItem(itemId) { return this.rpc("buy_item", { item: itemId }); }
+
+  wearItem(itemId) { return this.rpc("wear_item", { item: itemId }); }
+
+  takeOff(slot) { return this.rpc("take_off", { slot }); }
+
+  claimDailyGift() { return this.rpc("claim_daily_gift"); }
+
+  redeemCode(text) { return this.rpc("redeem_code", { code: cleanCode(text) }); }
+}

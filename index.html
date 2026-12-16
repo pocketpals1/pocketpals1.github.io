@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Pals</title>
+  <link rel="stylesheet" href="style.css?v=1d66913ad2">
+</head>
+<body>
+  <div id="loading">
+    <h1>Pocket Pals</h1>
+    <canvas id="loading-canvas" width="128" height="40"></canvas>
+    <p id="loading-text">Lighting the lanterns...</p>
+  </div>
+
+  <h1>Pocket Pals</h1>
+
+  <section id="signin" class="screen hidden">
+    <h2>Sign in</h2>
+    <label>Email <input id="email" type="email" autocomplete="email"></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password"></label>
+    <div class="row">
+      <button id="signin-btn">Sign in</button>
+      <button id="signup-btn" class="light">Make an account</button>
+    </div>
+    <p id="signin-msg" class="msg"></p>
+  </section>
+
+  <section id="create" class="screen hidden">
+    <h2>Choose your Pal</h2>
+    <div id="skin-pick" class="skin-grid"></div>
+    <label id="player-name-label">Username (not your real name!)
+      <input id="player-name" maxlength="20">
+    </label>
+    <label>Name your Pal <input id="pal-name" maxlength="16"></label>
+    <button id="create-btn">Let's go!</button>
+    <p id="create-msg" class="msg"></p>
+  </section>
+
+  <section id="game" class="screen hidden">
+    <div class="topbar">
+      <span id="pal-title"></span>
+      <span id="level-box" title="Earn XP by feeding, washing, putting your Pal to bed and playing Snack Catch. Every new level gives you a reward!">
+        <span id="level"></span>
+        <span class="xp-bar"><i id="xp-fill"></i></span>
+        <span id="xp-text"></span>
+      </span>
+      <span id="sparkles"></span>
+      <span id="special-money"></span>
+    </div>
+
+    <div class="stage">
+      <canvas id="canvas" width="128" height="72"></canvas>
+      <div id="hud" class="hidden"></div>
+
+    <div id="fridge-box" class="box popup-box hidden">
+      <button class="light close-x" data-close>Close</button>
+      <h2>Fridge</h2>
+      <p>Buy food with Sparkles to fill the fridge. In the kitchen, drag food from the counter onto your Pal. Every animal has a favourite food and one it doesn't like.</p>
+      <p id="taste-text"></p>
+      <div id="fridge-list" class="skin-grid"></div>
+      
+    </div>
+
+    <div id="soap-box" class="box popup-box hidden">
+      <button class="light close-x" data-close>Close</button>
+      <h2>Soap collection</h2>
+      <p id="soap-count"></p>
+      <div id="soap-list" class="skin-grid"></div>
+      
+    </div>
+
+    <div id="visitors-box" class="box popup-box hidden">
+      <button class="light close-x" data-close>Close</button>
+      <h2>Visitor book</h2>
+      <p id="visitor-count"></p>
+      <div id="visitor-list"></div>
+      
+    </div>
+
+    <div id="scrapbook-box" class="box popup-box hidden">
+      <button class="light close-x" data-close>Close</button>
+      <h2 id="scrapbook-title">Scrapbook</h2>
+      <canvas id="scrapbook-canvas" width="48" height="24"></canvas>
+      <p id="scrapbook-intro"></p>
+      <div id="story-list"></div>
+      <h3>Covers and ribbons</h3>
+      <div id="book-style-list" class="skin-grid"></div>
+      
+    </div>
+
+    <div id="talk" class="hidden">
+        <div id="talk-name"></div>
+        <p id="talk-text"></p>
+        <div id="talk-choices" class="row"></div>
+      </div>
+    </div>
+
+    <div id="home-panel">
+      <div class="bars">
+        <div class="bar"><span>Hunger</span><div><i id="bar-hunger"></i></div></div>
+        <div class="bar"><span>Energy</span><div><i id="bar-energy"></i></div></div>
+        <div class="bar"><span>Fun</span><div><i id="bar-fun"></i></div></div>
+        <div class="bar"><span>Clean</span><div><i id="bar-clean"></i></div></div>
+      </div>
+      <div class="row">
+        <button id="prev-room" class="light">&lt;</button>
+        <span id="room-name"></span>
+        <button id="next-room" class="light">&gt;</button>
+        <button class="big" data-open="games-box">Games</button>
+        <button class="light" data-open="achievements-box">Achievements</button>
+      </div>
+      <p id="hint"></p>
+      <div class="row">
+        <button class="light" data-open="skins-box">Skins</button>
+        <button class="light" data-open="wardrobe-box">Wardrobe</button>
+        <button class="light" data-open="special-box">Special shops</button>
+        <button class="big" data-open="room-box">Shop</button>
+        <button class="light" data-open="code-box">Secret code</button>
+        <button class="light" id="mute-btn">Music: on</button>
+        <button class="light" id="signout-btn">Sign out</button>
+      </div>
+    </div>
+
+    <div id="games-box" class="box hidden">
+      <h2>Games</h2>
+      <p>Every game lasts 45 seconds. You get 1 Sparkle for every 10 points (up to 50) and XP for your level.</p>
+      <div id="games-list"></div>
+      <button class="light" data-close>Close</button>
+    </div>
+
+    <div id="achievements-box" class="box hidden">
+      <h2>Achievements</h2>
+      <p id="achievement-count"></p>
+      <div id="achievement-list" class="skin-grid"></div>
+      <button class="light" data-close>Close</button>
+    </div>
+
+    <div id="skins-box" class="box hidden">
+      <h2>Skins</h2>
+      <div id="skin-list" class="skin-grid"></div>
+      <button class="light" data-close>Close</button>
+    </div>
+
+    <div id="wardrobe-box" class="box hidden">
+      <h2>Wardrobe</h2>
+      <p>Buy clothes with Sparkles, they fit every animal. Special items from the Special shops show up here too, on their own animal.</p>
+      <div id="wardrobe-list"></div>
+      <button class="light" data-close>Close</button>
+    </div>
+
+    <div id="special-box" class="box hidden">
+      <h2>Special shops</h2>
+      <p>Every code animal has its own money and its own 5 items. You get 100 of that money for every extra code of an animal you already have. Only that animal can wear its items.</p>
+      <div id="special-list"></div>
+      <button class="light" data-close>Close</button>
+    </div>
+
+    <aside id="room-box" class="box shop-panel hidden">
+      <button class="light" data-close>Close shop</button>
+      <h2 id="decor-title">Shop</h2>
+      <p class="small">Changes show up right away. Walk to another room and the shop follows you.</p>
+      <div id="decor-walls">
+        <h3>Wallpaper</h3>
+        <div id="wall-list" class="row"></div>
+        <h3>Floor</h3>
+        <div id="floor-list" class="row"></div>
+      </div>
+      <div id="decor-curtains">
+        <h3>Curtains</h3>
+        <div id="curtain-list" class="row"></div>
+      </div>
+      <h3>Furniture spots in this room</h3>
+      <div id="spot-list"></div>
+      <h3>Furniture</h3>
+      <div id="furniture-list" class="skin-grid"></div>
+      <h3>Soaps</h3>
+      <div id="shop-soap-list" class="skin-grid"></div>
+      <h3>Scrapbook covers and ribbons</h3>
+      <div id="shop-book-list" class="skin-grid"></div>
+    </aside>
+
+    <div id="code-box" class="box hidden">
+      <h2>Secret code</h2>
+      <input id="code-input" placeholder="PAL-XXXX-XXXX-XXXX" maxlength="24">
+      <button id="redeem-btn">Unlock</button>
+      <p id="code-msg" class="msg"></p>
+      <button class="light" data-close>Close</button>
+    </div>
+
+    <p id="toast" class="msg"></p>
+  </section>
+
+  <div id="popup" class="hidden">
+    <div class="popup-card">
+      <h2 id="popup-title"></h2>
+      <canvas id="popup-canvas" width="40" height="34"></canvas>
+      <p id="popup-text"></p>
+      <button id="popup-ok">Yay!</button>
+    </div>
+  </div>
+
+  <script src="js/config.js?v=1d66913ad2"></script>
+  <script src="js/rules.js?v=1d66913ad2"></script>
+  <script src="js/skins.js?v=1d66913ad2"></script>
+  <script src="js/wardrobe.js?v=1d66913ad2"></script>
+  <script src="js/art.js?v=1d66913ad2"></script>
+  <script src="js/decor.js?v=1d66913ad2"></script>
+  <script src="js/world.js?v=1d66913ad2"></script>
+  <script src="js/props.js?v=1d66913ad2"></script>
+  <script src="js/talk.js?v=1d66913ad2"></script>
+  <script src="js/rooms.js?v=1d66913ad2"></script>
+  <script src="js/music.js?v=1d66913ad2"></script>
+  <script src="js/backend-local.js?v=1d66913ad2"></script>
+  <script src="js/backend-supabase.js?v=1d66913ad2"></script>
+  <script src="js/snack-catch.js?v=1d66913ad2"></script>
+  <script src="js/bubble-pop.js?v=1d66913ad2"></script>
+  <script src="js/fishing.js?v=1d66913ad2"></script>
+  <script src="js/games.js?v=1d66913ad2"></script>
+  <script src="js/game.js?v=1d66913ad2"></script>
+</body>
+</html>
