@@ -626,11 +626,12 @@ function roomPointerDown(x, y) {
   }
   if (tapCouch(x, y)) return;
   if (!(room === "bathroom" && overPal(x, y)) && tapProp(room, x, y)) return;
-  if (room === "garden" && Math.abs(x - (roomState.ballX + 2)) < 5 && y > 54) {
+  if (room === "garden" && Math.abs(x - (roomState.ballX + 2)) < 5 && y > 54 && y < 64) {
     roomState.ballSpeed = (x < pal.x + 10 ? -1 : 1) * (50 + Math.random() * 30);
     if (Math.abs(x - (pal.x + 10)) < 12) roomState.ballSpeed *= -1;
     return;
   }
+  if (room === "garden" && tapGarden(x, y)) return;
   if (room === "living" || room === "garden" || room === "hallway") {
     if (overPal(x, y)) tickle();
   } else if (room === "kitchen") {
@@ -768,7 +769,10 @@ function drawHome() {
   const stats = currentStats();
 
   const decor = decorFor(pet, room);
-  if (room === "garden") drawGarden(ctx, roomState.ballX);
+  if (room === "garden") {
+    drawGarden(ctx, roomState.ballX);
+    drawWeatherGround(ctx);
+  }
   if (room === "hallway") drawHallway(ctx, decor);
   if (room === "living") {
     const book = pet.book;
@@ -813,6 +817,11 @@ function drawHome() {
   }
   if (room === "bathroom") drawTubFront(ctx);
   if (room === "bedroom" && roomState.inBed) drawBlanket(ctx);
+  if (room === "garden") {
+    pet.garden.forEach((plot, i) => drawPlot(ctx, i, plot));
+    drawCan(ctx, bestCan(state), CAN_SPOT.x, CAN_SPOT.y);
+    drawWeather(ctx, { x: 0, y: 0, w: 128, h: 72 });
+  }
 
   drawDarkness(ctx, room, roomLights(room, decor, room === "bedroom" && !roomState.lightsOff));
   if (room === "garden") {
@@ -1147,6 +1156,7 @@ function openBox(id) {
   if (id === "visitors-box") fillVisitors();
   if (id === "scrapbook-box") fillScrapbook();
   if (id === "room-box") fillRoom();
+  if (id === "garden-box") fillGardenBox();
 }
 
 document.querySelectorAll("[data-open]").forEach(button => {
@@ -1298,7 +1308,7 @@ function card(drawSmall, text, buttonText, work, picked = false, locked = false,
       if (result) {
         state = result;
         refreshPanel();
-        for (const id of ["fridge-box", "soap-box", "scrapbook-box"]) {
+        for (const id of ["fridge-box", "soap-box", "scrapbook-box", "garden-box"]) {
           if (!$(id).classList.contains("hidden")) openBox(id);
         }
         if (!$("room-box").classList.contains("hidden")) fillRoom();
@@ -1307,6 +1317,107 @@ function card(drawSmall, text, buttonText, work, picked = false, locked = false,
     el.append(button);
   }
   return el;
+}
+
+// ---------- garden patch ----------
+
+let gardenPlot = 0;
+
+function plotAt(x, y) {
+  const s = hitSlop();
+  return PLOTS.findIndex(p => x >= p.x - s && x < p.x + p.w + s && y >= p.y - 6 && y < 72);
+}
+
+function tapGarden(x, y) {
+  if (inBox(x, y, CAN_SPOT)) {
+    gardenPlot = state.pet.garden.findIndex(p => !p);
+    openBox("garden-box");
+    return true;
+  }
+  const i = plotAt(x, y);
+  if (i < 0) return false;
+  const plot = state.pet.garden[i];
+  const now = plotNow(plot);
+  if (!now) {
+    gardenPlot = i;
+    openBox("garden-box");
+  } else if (now.grown >= 1) {
+    gardenWork(() => backend.harvest(i), () => {
+      const seed = SEEDS[plot.seed];
+      toast(seed.food ? "You picked " + seed.amount + " " + seed.food + ". They're in the fridge!"
+        : "You picked a " + seed.name.toLowerCase() + " and got " + seed.sparkles + " Sparkles!");
+      music.sfx("chime");
+      pal.floaters.push({ icon: "heart", x: PLOTS[i].x + 5, y: PLOTS[i].y - 8, life: 1 });
+    });
+  } else if (!now.wet) {
+    gardenWork(() => backend.water(i), () => {
+      for (let k = 0; k < 8; k++) {
+        pal.floaters.push({ icon: "drop", x: PLOTS[i].x + 2 + Math.random() * 10, y: PLOTS[i].y - 12 + Math.random() * 4, life: 0.3, fall: true });
+      }
+      music.sfx("pop");
+      toast("Watered! The soil stays wet for " + hoursText(waterHours(bestCan(state)) * 3600) + ".");
+    });
+  } else {
+    const left = (1 - now.grown) * now.seed.hours * 3600;
+    toast(now.seed.name + ": about " + hoursText(left) + " to go while the soil is wet." +
+      (weatherNow() === "snow" ? " It's too cold today though!" : ""));
+  }
+  return true;
+}
+
+async function gardenWork(work, done) {
+  const result = await act(work);
+  if (!result) return;
+  state = result;
+  refreshPanel();
+  done();
+}
+
+function hoursText(seconds) {
+  const m = Math.max(1, Math.ceil(seconds / 60));
+  if (m < 60) return m + " min";
+  const h = Math.floor(m / 60);
+  return h + " h" + (m % 60 ? " " + (m % 60) + " min" : "");
+}
+
+function fillGardenBox() {
+  const w = WEATHER[weatherNow()];
+  $("weather-text").textContent = "Today's weather: " + w.name + ". " + w.note;
+  const level = levelFromXp(state.pet.xp);
+  const free = state.pet.garden.some(p => !p);
+  const seeds = $("seed-list");
+  seeds.innerHTML = "";
+  for (const id of Object.keys(SEEDS)) {
+    const seed = SEEDS[id];
+    const locked = seed.minLevel && level < seed.minLevel;
+    const gives = seed.food ? seed.amount + " " + seed.food : seed.sparkles + " Sparkles";
+    const text = seed.name + ": grows in " + seed.hours + " h, gives " + gives +
+      (locked ? ". Unlocks at level " + seed.minLevel : "");
+    const plant = () => {
+      const i = state.pet.garden[gardenPlot] ? state.pet.garden.findIndex(p => !p) : gardenPlot;
+      return backend.plant(i, id).then(r => {
+        closeBoxes();
+        toast(weatherNow() === "rain" ? "Planted! The rain waters it today." : "Planted! Tap the patch to water it.");
+        return r;
+      });
+    };
+    seeds.append(card(c => drawSeedBag(c, id, 10, 8), text, "Plant for " + seed.price,
+      locked || !free ? null : plant, false, locked));
+  }
+  if (!free) $("weather-text").textContent += " All 4 patches are full right now.";
+
+  const cans = $("can-list");
+  cans.innerHTML = "";
+  const using = bestCan(state);
+  for (const id of Object.keys(CANS)) {
+    const can = CANS[id];
+    const has = owns(state, id);
+    const locked = can.minLevel && level < can.minLevel;
+    const text = can.name + ": wet for " + can.hours + " h" + (locked ? ". Unlocks at level " + can.minLevel : "") +
+      (id === using ? ". Using this one" : "");
+    cans.append(card(c => drawCan(c, id, 9, 10), text, has ? "Yours" : "Buy for " + can.price,
+      has || locked ? null : () => backend.buyItem(id), id === using, locked));
+  }
 }
 
 function fillFridge() {

@@ -322,7 +322,7 @@ function drawBookIcon(ctx, x, y, cover, ribbon, sticker) {
 // things you can't buy and that don't show up as free either
 function isFreeItem(id) {
   const item = ITEMS[id];
-  return !!item && item.price === 0 && !item.gift && ["furniture", "soap", "cover", "bookmark"].includes(item.slot);
+  return !!item && item.price === 0 && !item.gift && ["furniture", "soap", "cover", "bookmark", "can"].includes(item.slot);
 }
 
 function owns(save, id) {

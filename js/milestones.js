@@ -58,6 +58,29 @@ for (const [game, goals] of Object.entries(SCORE_TIERS)) {
   });
 }
 
+// growing things in the garden. Same rows in sql/009_garden.sql
+COUNTERS.harvest = "Plants picked";
+COUNTERS.water = "Waterings";
+MILESTONES.push(
+  milestone("harvest_5",   "Green thumb",     "harvest", 5,   30,  "Garden"),
+  milestone("harvest_25",  "Garden keeper",   "harvest", 25,  100, "Garden"),
+  milestone("harvest_100", "Master gardener", "harvest", 100, 300, "Garden"),
+  milestone("water_20",    "Splish splash",   "water", 20,  20, "Garden"),
+  milestone("water_100",   "Rain maker",      "water", 100, 80, "Garden"),
+);
+const GARDEN_MILESTONES = [
+  ["daisy", "Daisies", "Daisy chain", 10, 20],
+  ["tulip", "Tulips", "Tulip time", 10, 30],
+  ["sunflower", "Sunflowers", "Sunflower smile", 10, 50],
+  ["moonflower", "Moonflowers", "Moon gardener", 5, 80],
+  ["carrot", "Carrot patches", "Carrot patch", 10, 20],
+  ["berries", "Berry bushes", "Berry picker", 10, 20],
+];
+for (const [seed, label, name, goal, sparkles] of GARDEN_MILESTONES) {
+  COUNTERS["harvest_" + seed] = label + " picked";
+  MILESTONES.push(milestone("harvest_" + seed + "_" + goal, name, "harvest_" + seed, goal, sparkles, "Garden"));
+}
+
 // milestones you reach with these counters, that you don't have yet
 function newMilestones(counters, done) {
   return MILESTONES.filter(m => (counters[m.counter] || 0) >= m.goal && !done.includes(m.id));

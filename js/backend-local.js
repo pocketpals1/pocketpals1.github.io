@@ -22,6 +22,7 @@ function newPet(palName, skinId) {
     // friendship with each visitor, and up to which visit you already said goodbye
     friends: {},
     answered: {},
+    garden: emptyGarden(),
     waiting: ["sparrow"],
     lastVisitAt: Date.now(),
   };
@@ -45,7 +46,7 @@ function upgradeSave(save) {
     fillMissing(save, { skins: [...FREE_SKINS], items: [], bestScores: {}, wallets: {}, wrongCodes: [] });
   }
   if (save.pet) {
-    fillMissing(save.pet, { friends: {}, answered: {} });
+    fillMissing(save.pet, { friends: {}, answered: {}, garden: emptyGarden() });
     fillMissing(save, { counters: {}, milestones: [] });
     save.version = SAVE_VERSION;
   }
@@ -189,6 +190,61 @@ class LocalBackend {
     this.giveXp(5);
     this.bump("eat");
     this.bump("eat_" + food);
+    this.award();
+    this.write();
+    return this.state();
+  }
+
+  // ---------- garden ----------
+
+  plot(i) {
+    if (!Number.isInteger(i) || i < 0 || i >= PLOT_COUNT) throw new Error("No such patch");
+    return this.save.pet.garden[i];
+  }
+
+  async plant(i, seedId) {
+    const seed = SEEDS[seedId];
+    if (!seed) throw new Error("Unknown seed");
+    if (this.plot(i)) throw new Error("Something is already growing there");
+    const pet = this.save.pet;
+    if (seed.minLevel && levelFromXp(pet.xp) < seed.minLevel) throw new Error("That seed unlocks at level " + seed.minLevel);
+    if (pet.sparkles < seed.price) throw new Error("Not enough Sparkles");
+    pet.sparkles -= seed.price;
+    pet.garden[i] = { seed: seedId, growth: 0, updatedAt: Date.now(), wetUntil: 0 };
+    this.write();
+    return this.state();
+  }
+
+  async water(i) {
+    const plot = this.plot(i);
+    if (!plot) throw new Error("Plant a seed first");
+    const now = Date.now();
+    if (weatherNow() === "rain") throw new Error("It's raining, the rain waters your plants today");
+    if (plot.wetUntil > now) throw new Error("The soil is still wet");
+    plot.growth += growSeconds(plot.updatedAt, now, plot.wetUntil);
+    if (plot.growth >= SEEDS[plot.seed].hours * 3600) throw new Error("It's ready, pick it!");
+    plot.updatedAt = now;
+    plot.wetUntil = now + waterHours(bestCan(this.save)) * 3600000;
+    this.giveXp(2);
+    this.bump("water");
+    this.award();
+    this.write();
+    return this.state();
+  }
+
+  async harvest(i) {
+    const plot = this.plot(i);
+    if (!plot) throw new Error("Nothing grows there yet");
+    const seed = SEEDS[plot.seed];
+    const grown = plot.growth + growSeconds(plot.updatedAt, Date.now(), plot.wetUntil);
+    if (grown < seed.hours * 3600) throw new Error("It's not ready yet");
+    const pet = this.save.pet;
+    if (seed.food) pet.pantry[seed.food] = (pet.pantry[seed.food] || 0) + seed.amount;
+    else pet.sparkles += seed.sparkles;
+    pet.garden[i] = null;
+    this.giveXp(harvestXp(plot.seed));
+    this.bump("harvest");
+    this.bump("harvest_" + plot.seed);
     this.award();
     this.write();
     return this.state();

@@ -4,7 +4,7 @@
 const ROOM_ORDER = ["garden", "hallway", "living", "kitchen", "bathroom", "bedroom"];
 
 const ROOMS = {
-  garden:   { name: "Garden",      hint: "Tap a visitor to say hi. Tap the ball to play fetch." },
+  garden:   { name: "Garden",      hint: "Tap a visitor to say hi. Tap the ball to play fetch. Tap the soil at the bottom to grow flowers and veggies." },
   hallway:  { name: "Hallway",     hint: "Tap the visitor book on the table to see who came to the garden. Tap the light to switch it." },
   living:   { name: "Living room", hint: "Tap your Pal to tickle it. Tap the scrapbook on the shelf to read your Pal's dreams." },
   kitchen:  { name: "Kitchen",     hint: "Drag food from the counter onto your Pal. Tap the fridge to buy more food." },

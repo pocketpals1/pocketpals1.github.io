@@ -44,6 +44,8 @@ function thingCanvas(t) {
     px(c, 8, 12, 12, 7, item.color);
     px(c, 9, 12, 4, 2, "#f4ead8");
     for (const [bx, by] of [[6, 6], [16, 4], [20, 9]]) px(c, bx, by, 2, 2, item.color);
+  } else if (item.slot === "can") {
+    drawCan(c, t.id, 9, 10);
   } else if (item.slot === "cover") {
     drawBookIcon(c, 10, 8, item.color, "#d8cfc4", item.sticker);
   } else {
@@ -59,6 +61,7 @@ function thingNote(t) {
   if (SLOTS[item.slot]) return "Fits every animal";
   if (item.slot === "furniture") return "Furniture for a room";
   if (item.slot === "soap") return "Soap for the bath";
+  if (item.slot === "can") return "Watering can for the garden";
   return "For the scrapbook";
 }
 
