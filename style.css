@@ -431,3 +431,5 @@ select { font: inherit; padding: 4px; }
 .password-row { display: flex; gap: 6px; align-items: center; max-width: 320px; margin: 4px 0 10px; }
 .password-row input { margin: 0; flex: 1; min-width: 0; }
 .password-row button { flex: none; padding: 6px 10px; }
+
+.sp-icon { height: 1.1em; width: auto; image-rendering: pixelated; vertical-align: -0.2em; margin-right: 0.2em; }
