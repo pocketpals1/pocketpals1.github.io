@@ -4,6 +4,8 @@
 
 // newest first. Add a line here when something new comes to the game
 const MAIL_NEWS = [
+  { on: "2026-12-16", title: "Go out and about", text: "Tap Map to walk to the play park or the supermarket. The park has swings, a slide and ducks, and the supermarket has two foods at half price every day." },
+  { on: "2026-12-16", title: "Show off your profile", text: "Pick a picture, a frame, a title and a motto in Profile. Other players see it in the Market." },
   { on: "2026-12-16", title: "Mail is here!", text: "The house has a mailbox now. A new Pocket Post comes every day, so come and check it." },
   { on: "2026-12-16", title: "Potions from friends", text: "Visitors sometimes leave a potion when you say a nice goodbye. Find them on the shelf in the bedroom." },
   { on: "2026-12-16", title: "Green thumbs wanted", text: "Plant seeds in the garden patch and keep the soil wet. Rain helps, snow makes plants sleep." },
