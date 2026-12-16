@@ -47,6 +47,8 @@ const SCORE_TIERS = {
   snack:  [600, 900, 1200],
   bubble: [450, 700, 1000],
   fish:   [400, 650, 900],
+  pairs:  [600, 850, 1100],
+  dash:   [450, 700, 950],
 };
 for (const [game, goals] of Object.entries(SCORE_TIERS)) {
   COUNTERS["best_" + game] = "Best in " + GAMES[game].name;
@@ -70,6 +72,8 @@ const GAME_LEVELS = {
     snack:  [0, 150, 300, 450, 600],
     bubble: [0, 100, 200, 300, 420],
     fish:   [0, 80, 160, 250, 350],
+    pairs:  [0, 150, 300, 450, 600],
+    dash:   [0, 120, 240, 360, 480],
   },
   speed:  [1, 1.2, 1.4, 1.6, 1.85],
   points: [1, 1.25, 1.5, 1.75, 2],

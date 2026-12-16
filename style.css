@@ -442,3 +442,34 @@ select { font: inherit; padding: 4px; }
 .milestone-bar i { display: block; height: 100%; background: #d8b060; }
 .milestone.done .milestone-bar i { background: #8a9a52; }
 .level-row button { flex: 1 1 auto; }
+
+/* messages like "Splash!" pop up in a bright bubble over the game */
+#toast {
+  position: fixed;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  z-index: 9;
+  max-width: min(90vw, 520px);
+  margin: 0;
+  padding: 10px 16px;
+  background: #f4e4a0;
+  color: #2a1e18;
+  border: 3px solid #241a18;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #8a6a2a, 0 8px 24px rgba(0, 0, 0, 0.5);
+  font-weight: bold;
+  text-align: center;
+  pointer-events: none;
+  min-height: 0;
+}
+#toast:empty { display: none; }
+#toast.show { animation: toast-pop 0.35s ease-out; }
+@keyframes toast-pop {
+  0% { transform: translateX(-50%) scale(0.6); opacity: 0; }
+  70% { transform: translateX(-50%) scale(1.08); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #toast { grid-column: auto; grid-row: auto; top: 14%; font-size: 14px; }
+}

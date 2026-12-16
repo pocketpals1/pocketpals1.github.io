@@ -31,10 +31,18 @@ function showScreen(id) {
   $(id).classList.remove("hidden");
 }
 
+// a bright little bubble that pops up over the game, so you don't miss it
 function toast(text) {
-  $("toast").textContent = text;
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => ($("toast").textContent = ""), 4000);
+  toast.timer = setTimeout(() => {
+    el.classList.remove("show");
+    el.textContent = "";
+  }, 4500);
 }
 
 // runs a backend call, stops double clicks and shows errors nicely
@@ -844,9 +852,12 @@ function startGame(id, level = 1) {
   $("hud").classList.remove("hidden");
   goToRoom("living");
   currentGame = id;
+  clearTimeout(toast.timer);
+  $("toast").textContent = "";
   currentLevel = level;
   minigame = GAMES[id].make(state.pet.skin, state.pet.outfit, endMinigame, level);
   music.start("game");
+  if (!localStorage.getItem(gameGuideKey(id))) startGameGuide(id, null);
 }
 
 // the Games page: how to play, your best score and the achievements of each game
@@ -898,7 +909,14 @@ function fillGames() {
     levelInfo.className = "small";
     levelInfo.textContent = "Higher levels are faster and trickier, but every point counts more (up to x" +
       GAME_LEVELS.points[GAME_LEVELS.count - 1] + "). Reach the high score shown to unlock the next level.";
-    card.append(title, how, score, goals, levelInfo, levels);
+    const guide = document.createElement("button");
+    guide.className = "light";
+    guide.textContent = "How to play";
+    guide.onclick = () => {
+      localStorage.removeItem(gameGuideKey(id));
+      startGame(id, 1);
+    };
+    card.append(title, how, score, goals, levelInfo, levels, guide);
     box.append(card);
   }
 }
@@ -1677,8 +1695,10 @@ function loop(now) {
   lastTime = now;
 
   if (minigame) {
-    minigame.update(dt);
+    // the game waits while its how-to-play cards are open
+    if (!tourActive()) minigame.update(dt);
     minigame.draw(ctx);
+    drawTourHighlight(ctx);
     if (!minigame.over) $("hud").textContent = minigame.hudText();
   } else if (state && state.pet) {
     updateHome(dt);

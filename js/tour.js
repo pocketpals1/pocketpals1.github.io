@@ -77,28 +77,43 @@ function tourActive() {
   return tour !== null;
 }
 
-function startTour() {
+// steps: the cards to show, key: remembered in this browser once done, onDone: runs at the end
+function runGuide(steps, key, onDone) {
   closeBoxes();
-  tour = { step: 0 };
+  tour = { steps, step: 0, key, onDone };
   $("tour").classList.remove("hidden");
   showTourStep();
+}
+
+function startTour() {
+  runGuide(TOUR_STEPS, TOUR_KEY, () => goToRoom("living"));
 }
 
 function maybeStartTour() {
   if (!localStorage.getItem(TOUR_KEY)) startTour();
 }
 
+// how to play a minigame, the first time you play it. The game waits until you're done
+function gameGuideKey(game) {
+  return "pocket-pals-howto-" + game;
+}
+
+function startGameGuide(game, onDone) {
+  runGuide(GAMES[game].guide, gameGuideKey(game), onDone);
+}
+
 function endTour() {
+  const done = tour;
   tour = null;
-  localStorage.setItem(TOUR_KEY, "yes");
+  localStorage.setItem(done.key, "yes");
   $("tour").classList.add("hidden");
   document.querySelectorAll(".tour-glow").forEach(el => el.classList.remove("tour-glow"));
-  goToRoom("living");
+  if (done.onDone) done.onDone();
 }
 
 function showTourStep() {
-  const step = TOUR_STEPS[tour.step];
-  if (room !== step.room) goToRoom(step.room);
+  const step = tour.steps[tour.step];
+  if (step.room && room !== step.room) goToRoom(step.room);
   document.querySelectorAll(".tour-glow").forEach(el => el.classList.remove("tour-glow"));
   const glowing = (step.glow || []).map(sel => document.querySelector(sel)).filter(Boolean);
   glowing.forEach(el => el.classList.add("tour-glow"));
@@ -106,9 +121,9 @@ function showTourStep() {
   if (glowing.length) glowing[0].scrollIntoView({ block: "nearest", behavior: "smooth" });
   $("tour-title").textContent = step.title;
   $("tour-text").textContent = step.text;
-  $("tour-count").textContent = (tour.step + 1) + " / " + TOUR_STEPS.length;
+  $("tour-count").textContent = (tour.step + 1) + " / " + tour.steps.length;
   $("tour-back").disabled = tour.step === 0;
-  $("tour-next").textContent = tour.step === TOUR_STEPS.length - 1 ? "Let's play!" : "Next";
+  $("tour-next").textContent = tour.step === tour.steps.length - 1 ? "Let's play!" : "Next";
   // keep the card away from the thing it points at
   const low = step.box && step.box.y + step.box.h / 2 > 36;
   $("tour").classList.toggle("tour-top", !!low);
@@ -116,7 +131,7 @@ function showTourStep() {
 
 function tourMove(by) {
   const next = tour.step + by;
-  if (next >= TOUR_STEPS.length) return endTour();
+  if (next >= tour.steps.length) return endTour();
   if (next < 0) return;
   tour.step = next;
   showTourStep();
@@ -125,7 +140,7 @@ function tourMove(by) {
 // a blinking frame around the thing the tour talks about
 function drawTourHighlight(ctx) {
   if (!tour) return;
-  const box = TOUR_STEPS[tour.step].box;
+  const box = tour.steps[tour.step].box;
   if (!box || Math.floor(performance.now() / 400) % 2) return;
   const color = "#f0d070";
   px(ctx, box.x - 2, box.y - 2, box.w + 4, 1, color);
