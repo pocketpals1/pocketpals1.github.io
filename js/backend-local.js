@@ -234,6 +234,12 @@ class LocalBackend {
     pet.sparkles += sparkles;
     for (const need of NEEDS) this.change(pet, need, g[need]);
     this.save.bestScores[game] = Math.max(this.save.bestScores[game] || 0, score);
+    const m = this.market();
+    if (m.week !== weekStart()) {
+      m.week = weekStart();
+      m.weekBest = {};
+    }
+    m.weekBest[game] = Math.max(m.weekBest[game] || 0, score);
     this.giveXp(xp);
 
     const unlocked = newAchievements(this.save.bestScores, this.save.items);
@@ -345,4 +351,163 @@ class LocalBackend {
   }
 
   async signOut() {}
+
+  // ---------- market ----------
+  // Local mode has no other players, so a few pretend traders sell things to practice with.
+  // Your own listings just wait there until you cancel them
+
+  market() {
+    if (!this.save.market) {
+      const at = Date.now();
+      this.save.market = {
+        nextId: 5, pot: 0, week: weekStart(), weekBest: {},
+        listings: [
+          { id: 1, kind: "sell", thing: { kind: "item", id: "cap" }, price: 45, seller: "Hazel", createdAt: at },
+          { id: 2, kind: "sell", thing: { kind: "skin", id: "raccoon" }, price: 400, seller: "Juniper", createdAt: at },
+          { id: 3, kind: "swap", thing: { kind: "item", id: "shades" }, want: { kind: "item", id: "flower" }, seller: "Moss", createdAt: at },
+          { id: 4, kind: "sell", thing: { kind: "item", id: "armchair" }, price: 70, seller: "Bramble", createdAt: at },
+        ],
+      };
+    }
+    return this.save.market;
+  }
+
+  has(t) {
+    return t.kind === "skin" ? this.save.skins.includes(t.id) : this.save.items.includes(t.id);
+  }
+
+  give(t) {
+    if (this.has(t)) return false;
+    (t.kind === "skin" ? this.save.skins : this.save.items).push(t.id);
+    return true;
+  }
+
+  take(t) {
+    const pet = this.save.pet;
+    if (t.kind === "skin" && pet.skin === t.id) {
+      throw new Error("That's your Pal right now. Switch to another animal in Skins first");
+    }
+    if (!this.has(t)) throw new Error("You don't have that one");
+    if (t.kind === "skin") {
+      this.save.skins = this.save.skins.filter(id => id !== t.id);
+      return;
+    }
+    this.save.items = this.save.items.filter(id => id !== t.id);
+    for (const slot of Object.keys(pet.outfit)) if (pet.outfit[slot] === t.id) pet.outfit[slot] = null;
+    if (pet.book.cover === t.id) pet.book.cover = "cover_leather";
+    if (pet.book.bookmark === t.id) pet.book.bookmark = "mark_red";
+    for (const decor of Object.values(pet.decor)) {
+      if (Array.isArray(decor.spots)) decor.spots = decor.spots.map(id => (id === t.id ? null : id));
+    }
+  }
+
+  marketReply(message = null) {
+    const m = this.market();
+    const today = Date.parse(todayString() + "T00:00:00Z");
+    const mine = l => l.seller === "you";
+    const named = l => ({ ...l, mine: mine(l), seller: mine(l) ? "you" : l.seller });
+    const myPoints = m.week === weekStart() ? Object.values(m.weekBest).reduce((a, b) => a + b, 0) : 0;
+    const leaders = [
+      { name: "Hazel", points: 420, me: false },
+      { name: "Juniper", points: 260, me: false },
+      { name: "Moss", points: 150, me: false },
+    ];
+    if (myPoints > 0) leaders.push({ name: this.save.pet.name + "'s owner", points: myPoints, me: true });
+    leaders.sort((a, b) => b.points - a.points);
+    const market = {
+      open: m.listings.filter(l => l.status === undefined && !mine(l)).map(named),
+      mine: m.listings.filter(l => l.status === undefined && mine(l)).map(named),
+      history: m.listings.filter(l => l.status === "sold" || l.status === "swapped")
+        .sort((a, b) => b.closedAt - a.closedAt).slice(0, 20).map(named),
+      listedToday: m.listings.filter(l => mine(l) && l.createdAt >= today).length,
+      tradedToday: m.listings.filter(l => l.buyer === "you" && l.closedAt >= today).length,
+      prizes: {
+        pot: m.pot, weekEndsAt: weekStart() + 7 * 86400000, leaders, myPoints,
+        lastWinners: [],
+      },
+    };
+    return JSON.parse(JSON.stringify({ state: this.state(), market, message }));
+  }
+
+  async marketView() {
+    return this.marketReply();
+  }
+
+  async marketList(thing, price, want) {
+    const r = RULES.market;
+    const m = this.market();
+    if (!marketTradeable(thing)) throw new Error("That one can't go on the market");
+    if (want) {
+      if (!marketTradeable(want)) throw new Error("You can't ask for that one");
+      if (want.kind === thing.kind && want.id === thing.id) throw new Error("Ask for something different");
+      if (this.has(want)) throw new Error("You already have that one");
+    } else if (!(price >= r.minPrice && price <= r.maxPrice)) {
+      throw new Error("The price must be from " + r.minPrice + " to " + r.maxPrice + " Sparkles");
+    }
+    const view = this.marketReply().market;
+    if (view.mine.length >= r.maxOpen) throw new Error("You can have " + r.maxOpen + " things on the market at once. Cancel one first");
+    if (view.listedToday >= r.listsPerDay) throw new Error("That's " + r.listsPerDay + " for today. Come back tomorrow!");
+    this.take(thing);
+    m.listings.push({
+      id: m.nextId++, kind: want ? "swap" : "sell", thing, price: want ? null : Math.floor(price),
+      want: want || null, seller: "you", createdAt: Date.now(),
+    });
+    this.write();
+    return this.marketReply();
+  }
+
+  async marketCancel(id) {
+    const m = this.market();
+    const l = m.listings.find(x => x.id === id && x.seller === "you" && x.status === undefined);
+    if (!l) throw new Error("That one is already gone");
+    m.listings = m.listings.filter(x => x !== l);
+    let message = null;
+    if (!this.give(l.thing)) {
+      // you got another one meanwhile, so you get what it's worth
+      if (l.thing.kind === "skin") {
+        this.save.wallets[l.thing.id] = (this.save.wallets[l.thing.id] || 0) + RULES.extraCodeCurrency;
+        message = "You already have a " + SKINS[l.thing.id].name + " again, so you got 100 of its money instead";
+      } else {
+        const item = ITEMS[l.thing.id];
+        if (item.animal) this.save.wallets[item.animal] = (this.save.wallets[item.animal] || 0) + item.price;
+        else this.save.pet.sparkles += item.price;
+        message = "You already have the " + item.name + " again, so you got its shop price back";
+      }
+    }
+    this.write();
+    return this.marketReply(message);
+  }
+
+  openListing(id, kind) {
+    const l = this.market().listings.find(x => x.id === id && x.status === undefined && x.kind === kind);
+    if (!l) throw new Error("Someone was faster, that one is gone");
+    if (l.seller === "you") throw new Error("That one is yours");
+    if (this.marketReply().market.tradedToday >= RULES.market.tradesPerDay) {
+      throw new Error("That's " + RULES.market.tradesPerDay + " trades for today. Come back tomorrow!");
+    }
+    if (this.has(l.thing)) throw new Error("You already have that one");
+    return l;
+  }
+
+  async marketBuy(id) {
+    const l = this.openListing(id, "sell");
+    if (this.save.pet.sparkles < l.price) throw new Error("Not enough Sparkles, play a game!");
+    this.save.pet.sparkles -= l.price;
+    l.fee = marketFee(l.price);
+    this.market().pot += l.fee;
+    this.give(l.thing);
+    Object.assign(l, { status: "sold", buyer: "you", closedAt: Date.now() });
+    this.write();
+    return this.marketReply();
+  }
+
+  async marketSwap(id) {
+    const l = this.openListing(id, "swap");
+    if (!this.has(l.want)) throw new Error("You need the " + thingName(l.want) + " for this swap");
+    this.take(l.want);
+    this.give(l.thing);
+    Object.assign(l, { status: "swapped", buyer: "you", closedAt: Date.now() });
+    this.write();
+    return this.marketReply();
+  }
 }

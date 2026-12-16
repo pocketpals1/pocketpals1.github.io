@@ -947,6 +947,7 @@ document.querySelectorAll("[data-open]").forEach(button => {
     if (id === "games-box") fillGames();
     if (id === "achievements-box") fillAchievements();
     if (id === "wardrobe-box") fillWardrobe();
+    if (id === "market-box") openMarket();
     if (id === "code-box") $("code-msg").textContent = "";
   };
 });

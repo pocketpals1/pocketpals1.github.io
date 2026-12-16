@@ -256,6 +256,23 @@ select { font: inherit; padding: 4px; }
 .shop-panel .skin-card { width: 110px; }
 .small { font-size: 13px; opacity: 0.8; }
 
+/* market */
+#market-tabs button.picked { background: #d8b060; outline: none; }
+.market-card { cursor: default; display: flex; flex-direction: column; gap: 3px; }
+.market-card button { margin-top: auto; }
+.market-name { font-weight: bold; }
+.market-wants { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 4px; font-size: 12px; border-top: 1px dashed #b09a7a; padding-top: 3px; }
+.market-wants div:first-child { flex-basis: 100%; }
+.market-wants canvas { width: 32px !important; margin: 0 !important; }
+.market-form { background: #4a3a30; border: 2px solid #d8b060; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+.market-form input { max-width: 160px; }
+.market-form select { max-width: 100%; display: block; margin: 4px 0 8px; }
+.market-history { border-bottom: 1px solid #5a4636; padding: 5px 0; font-size: 14px; }
+.market-pot { font-size: 22px; font-weight: bold; color: #d8b060; margin: 4px 0 8px; }
+.leaderboard { padding-left: 24px; margin: 4px 0; }
+.leaderboard li { padding: 2px 0; }
+.leaderboard .me, .market-history.me { color: #d8b060; font-weight: bold; }
+
 /* ---------- phones and small screens ---------- */
 
 .stage, #home-panel, .skin-card { -webkit-user-select: none; user-select: none; }
@@ -297,6 +314,8 @@ select { font: inherit; padding: 4px; }
   .shop-panel .skin-card { width: calc(33% - 6px); max-width: 120px; }
   .popup-card { max-width: 90vw; padding: 14px; }
   .spot-row { flex-wrap: wrap; }
+  #market-tabs { position: sticky; top: -12px; z-index: 1; background: #3a2c26; padding: 4px 0; }
+  #market-tabs button { flex: 1 1 auto; padding: 8px 6px; }
   #room-box > button[data-close] { position: sticky; top: 0; z-index: 2; float: right; }
 }
 

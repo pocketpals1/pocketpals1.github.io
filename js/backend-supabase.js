@@ -115,4 +115,21 @@ class SupabaseBackend {
   claimDailyGift() { return this.rpc("claim_daily_gift"); }
 
   redeemCode(text) { return this.rpc("redeem_code", { code: cleanCode(text) }); }
+
+  marketView() { return this.rpc("market_view"); }
+
+  // price for Sparkles, or want = { kind, id } for a swap
+  marketList(thing, price, want) {
+    return this.rpc("market_list", {
+      what_kind: thing.kind, what: thing.id,
+      ask_price: want ? null : price,
+      swap_kind: want ? want.kind : null, swap_for: want ? want.id : null,
+    });
+  }
+
+  marketCancel(id) { return this.rpc("market_cancel", { listing: id }); }
+
+  marketBuy(id) { return this.rpc("market_buy", { listing: id }); }
+
+  marketSwap(id) { return this.rpc("market_swap", { listing: id }); }
 }

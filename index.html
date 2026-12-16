@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Pocket Pals">
   <title>Pocket Pals</title>
-  <link rel="stylesheet" href="style.css?v=db94d8796d">
+  <link rel="stylesheet" href="style.css?v=3c28278c40">
 </head>
 <body>
   <div id="loading">
@@ -120,6 +120,7 @@
         <button class="light" data-open="skins-box">Skins</button>
         <button class="light" data-open="wardrobe-box">Wardrobe</button>
         <button class="light" data-open="special-box">Special shops</button>
+        <button class="light" data-open="market-box">Market</button>
         <button class="big" data-open="room-box">Shop</button>
         <button class="light" data-open="code-box">Secret code</button>
         <button class="light" id="mute-btn">Music: on</button>
@@ -190,6 +191,22 @@
       <div id="shop-book-list" class="skin-grid"></div>
     </aside>
 
+    <div id="market-box" class="box hidden">
+      <button class="light close-x" data-close>Close</button>
+      <h2>Market</h2>
+      <p class="small">Trade with other players. Sell animals from secret codes and things you bought for Sparkles, or swap them.</p>
+      <div id="market-tabs" class="row">
+        <button class="light" data-tab="buy">Buy</button>
+        <button class="light" data-tab="swap">Swaps</button>
+        <button class="light" data-tab="sell">Sell</button>
+        <button class="light" data-tab="mine">Mine</button>
+        <button class="light" data-tab="prizes">Prizes</button>
+      </div>
+      <p id="market-today" class="small"></p>
+      <div id="market-list"></div>
+      <button class="light close-bottom" data-close>Close</button>
+    </div>
+
     <div id="code-box" class="box hidden">
       <button class="light close-x" data-close>Close</button>
       <h2>Secret code</h2>
@@ -211,23 +228,24 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=db94d8796d"></script>
-  <script src="js/rules.js?v=db94d8796d"></script>
-  <script src="js/skins.js?v=db94d8796d"></script>
-  <script src="js/wardrobe.js?v=db94d8796d"></script>
-  <script src="js/art.js?v=db94d8796d"></script>
-  <script src="js/decor.js?v=db94d8796d"></script>
-  <script src="js/world.js?v=db94d8796d"></script>
-  <script src="js/props.js?v=db94d8796d"></script>
-  <script src="js/talk.js?v=db94d8796d"></script>
-  <script src="js/rooms.js?v=db94d8796d"></script>
-  <script src="js/music.js?v=db94d8796d"></script>
-  <script src="js/backend-local.js?v=db94d8796d"></script>
-  <script src="js/backend-supabase.js?v=db94d8796d"></script>
-  <script src="js/snack-catch.js?v=db94d8796d"></script>
-  <script src="js/bubble-pop.js?v=db94d8796d"></script>
-  <script src="js/fishing.js?v=db94d8796d"></script>
-  <script src="js/games.js?v=db94d8796d"></script>
-  <script src="js/game.js?v=db94d8796d"></script>
+  <script src="js/config.js?v=3c28278c40"></script>
+  <script src="js/rules.js?v=3c28278c40"></script>
+  <script src="js/skins.js?v=3c28278c40"></script>
+  <script src="js/wardrobe.js?v=3c28278c40"></script>
+  <script src="js/art.js?v=3c28278c40"></script>
+  <script src="js/decor.js?v=3c28278c40"></script>
+  <script src="js/world.js?v=3c28278c40"></script>
+  <script src="js/props.js?v=3c28278c40"></script>
+  <script src="js/talk.js?v=3c28278c40"></script>
+  <script src="js/rooms.js?v=3c28278c40"></script>
+  <script src="js/music.js?v=3c28278c40"></script>
+  <script src="js/backend-local.js?v=3c28278c40"></script>
+  <script src="js/backend-supabase.js?v=3c28278c40"></script>
+  <script src="js/snack-catch.js?v=3c28278c40"></script>
+  <script src="js/bubble-pop.js?v=3c28278c40"></script>
+  <script src="js/fishing.js?v=3c28278c40"></script>
+  <script src="js/games.js?v=3c28278c40"></script>
+  <script src="js/game.js?v=3c28278c40"></script>
+  <script src="js/market.js?v=3c28278c40"></script>
 </body>
 </html>

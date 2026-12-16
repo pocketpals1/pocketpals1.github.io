@@ -43,7 +43,30 @@ const RULES = {
 
   // a code for an animal you already have gives that animal's own currency instead
   extraCodeCurrency: 100,
+
+  // player market, same numbers as sql/004_market.sql
+  market: {
+    minPrice: 5,
+    maxPrice: 2000,
+    // 10% of every sale, rounded up, goes into the weekly prize pot
+    feePercent: 10,
+    maxOpen: 6,
+    listsPerDay: 10,
+    tradesPerDay: 10,
+    // top 3 of the weekly leaderboard share the pot
+    prizeShares: [50, 30, 20],
+  },
 };
+
+function marketFee(price) {
+  return Math.ceil(price * RULES.market.feePercent / 100);
+}
+
+// weeks start on Monday, UTC
+function weekStart(now = Date.now()) {
+  const d = new Date(now);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - (d.getUTCDay() + 6) % 7);
+}
 
 const NEEDS = ["hunger", "energy", "fun", "clean"];
 
