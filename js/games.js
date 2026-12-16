@@ -4,20 +4,20 @@
 const GAMES = {
   snack: {
     name: "Snack Catch",
-    tutorial: "Treats fall from the sky. Move your Pal with the arrow keys (or A and D), or hold the mouse on the side you want to go. " +
+    tutorial: "Treats fall from the sky. Move your Pal with the arrow keys (or A and D), or hold your finger (or the mouse) on the side you want to go. " +
       "Apples are 10 points, cookies 15 and candy stars 30. Watch out for burnt toast, it takes 15 points and makes your Pal dizzy!",
     make: (skin, outfit, onEnd) => new SnackCatch(skin, outfit, onEnd),
   },
   bubble: {
     name: "Bubble Pop",
     tutorial: "Soap bubbles float up from the bathtub. The box at the top shows which colour to pop. " +
-      "Click bubbles of that colour for 10 points. A wrong colour costs 5 points. The colour changes every 8 seconds!",
+      "Tap bubbles of that colour for 10 points. A wrong colour costs 5 points. The colour changes every 8 seconds!",
     make: (skin, outfit, onEnd) => new BubblePop(skin, outfit, onEnd),
   },
   fish: {
     name: "Fishing Pond",
-    tutorial: "Click the water near a dark fish shadow to cast your float. Wait for the fish to nibble, and when the float dips and a yellow ! shows up, click to hook it. " +
-      "Then hold the mouse button (or space) to reel it in. Watch the top bar: if it gets red, let go or the line snaps! " +
+    tutorial: "Tap the water near a dark fish shadow to cast your float. Wait for the fish to nibble, and when the float dips and a yellow ! shows up, tap to hook it. " +
+      "Then hold your finger on the screen (or the mouse button, or space) to reel it in. Watch the top bar: if it gets red, let go or the line snaps! " +
       "Little fish 10, big fish 25, golden fish 50 (they shine), and sometimes a treasure chest for 80. Catch fish in a row for a streak bonus.",
     make: (skin, outfit, onEnd) => new FishingPond(skin, outfit, onEnd),
   },

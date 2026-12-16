@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#241a18">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pocket Pals">
   <title>Pocket Pals</title>
-  <link rel="stylesheet" href="style.css?v=1d66913ad2">
+  <link rel="stylesheet" href="style.css?v=db94d8796d">
 </head>
 <body>
   <div id="loading">
@@ -123,37 +128,42 @@
     </div>
 
     <div id="games-box" class="box hidden">
+      <button class="light close-x" data-close>Close</button>
       <h2>Games</h2>
       <p>Every game lasts 45 seconds. You get 1 Sparkle for every 10 points (up to 50) and XP for your level.</p>
       <div id="games-list"></div>
-      <button class="light" data-close>Close</button>
+      <button class="light close-bottom" data-close>Close</button>
     </div>
 
     <div id="achievements-box" class="box hidden">
+      <button class="light close-x" data-close>Close</button>
       <h2>Achievements</h2>
       <p id="achievement-count"></p>
       <div id="achievement-list" class="skin-grid"></div>
-      <button class="light" data-close>Close</button>
+      <button class="light close-bottom" data-close>Close</button>
     </div>
 
     <div id="skins-box" class="box hidden">
+      <button class="light close-x" data-close>Close</button>
       <h2>Skins</h2>
       <div id="skin-list" class="skin-grid"></div>
-      <button class="light" data-close>Close</button>
+      <button class="light close-bottom" data-close>Close</button>
     </div>
 
     <div id="wardrobe-box" class="box hidden">
+      <button class="light close-x" data-close>Close</button>
       <h2>Wardrobe</h2>
       <p>Buy clothes with Sparkles, they fit every animal. Special items from the Special shops show up here too, on their own animal.</p>
       <div id="wardrobe-list"></div>
-      <button class="light" data-close>Close</button>
+      <button class="light close-bottom" data-close>Close</button>
     </div>
 
     <div id="special-box" class="box hidden">
+      <button class="light close-x" data-close>Close</button>
       <h2>Special shops</h2>
       <p>Every code animal has its own money and its own 5 items. You get 100 of that money for every extra code of an animal you already have. Only that animal can wear its items.</p>
       <div id="special-list"></div>
-      <button class="light" data-close>Close</button>
+      <button class="light close-bottom" data-close>Close</button>
     </div>
 
     <aside id="room-box" class="box shop-panel hidden">
@@ -181,11 +191,12 @@
     </aside>
 
     <div id="code-box" class="box hidden">
+      <button class="light close-x" data-close>Close</button>
       <h2>Secret code</h2>
       <input id="code-input" placeholder="PAL-XXXX-XXXX-XXXX" maxlength="24">
       <button id="redeem-btn">Unlock</button>
       <p id="code-msg" class="msg"></p>
-      <button class="light" data-close>Close</button>
+      <button class="light close-bottom" data-close>Close</button>
     </div>
 
     <p id="toast" class="msg"></p>
@@ -200,23 +211,23 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=1d66913ad2"></script>
-  <script src="js/rules.js?v=1d66913ad2"></script>
-  <script src="js/skins.js?v=1d66913ad2"></script>
-  <script src="js/wardrobe.js?v=1d66913ad2"></script>
-  <script src="js/art.js?v=1d66913ad2"></script>
-  <script src="js/decor.js?v=1d66913ad2"></script>
-  <script src="js/world.js?v=1d66913ad2"></script>
-  <script src="js/props.js?v=1d66913ad2"></script>
-  <script src="js/talk.js?v=1d66913ad2"></script>
-  <script src="js/rooms.js?v=1d66913ad2"></script>
-  <script src="js/music.js?v=1d66913ad2"></script>
-  <script src="js/backend-local.js?v=1d66913ad2"></script>
-  <script src="js/backend-supabase.js?v=1d66913ad2"></script>
-  <script src="js/snack-catch.js?v=1d66913ad2"></script>
-  <script src="js/bubble-pop.js?v=1d66913ad2"></script>
-  <script src="js/fishing.js?v=1d66913ad2"></script>
-  <script src="js/games.js?v=1d66913ad2"></script>
-  <script src="js/game.js?v=1d66913ad2"></script>
+  <script src="js/config.js?v=db94d8796d"></script>
+  <script src="js/rules.js?v=db94d8796d"></script>
+  <script src="js/skins.js?v=db94d8796d"></script>
+  <script src="js/wardrobe.js?v=db94d8796d"></script>
+  <script src="js/art.js?v=db94d8796d"></script>
+  <script src="js/decor.js?v=db94d8796d"></script>
+  <script src="js/world.js?v=db94d8796d"></script>
+  <script src="js/props.js?v=db94d8796d"></script>
+  <script src="js/talk.js?v=db94d8796d"></script>
+  <script src="js/rooms.js?v=db94d8796d"></script>
+  <script src="js/music.js?v=db94d8796d"></script>
+  <script src="js/backend-local.js?v=db94d8796d"></script>
+  <script src="js/backend-supabase.js?v=db94d8796d"></script>
+  <script src="js/snack-catch.js?v=db94d8796d"></script>
+  <script src="js/bubble-pop.js?v=db94d8796d"></script>
+  <script src="js/fishing.js?v=db94d8796d"></script>
+  <script src="js/games.js?v=db94d8796d"></script>
+  <script src="js/game.js?v=db94d8796d"></script>
 </body>
 </html>

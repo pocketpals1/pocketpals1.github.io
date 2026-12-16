@@ -33,8 +33,22 @@ const BED = { x: 74, y: 40, w: 46, h: 18 };
 const LAMP = { x: 10, y: 28, w: 16, h: 28 };
 const PAL_IN_BED = { x: 86, y: 28 };
 
+// true while the last press came from a finger, not a mouse
+let touching = false;
+
+// extra canvas pixels around things you can tap, only for fingers
+function hitSlop() {
+  return touching ? 2 : 0;
+}
+
+// food you drag sits a bit above the finger, so you can still see it
+function dragLift() {
+  return touching ? 5 : 0;
+}
+
 function inBox(x, y, box) {
-  return x >= box.x && x < box.x + box.w && y >= box.y && y < box.y + box.h;
+  const s = hitSlop();
+  return x >= box.x - s && x < box.x + box.w + s && y >= box.y - s && y < box.y + box.h + s;
 }
 
 function drawTiles(ctx, color, line, size, bottom) {

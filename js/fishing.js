@@ -1,5 +1,5 @@
-// Minigame: click the water to cast near a fish shadow. When the float dips and the ! shows up,
-// click to hook it. Then hold the mouse (or space) to reel it in, but let go when the line
+// Minigame: tap the water to cast near a fish shadow. When the float dips and the ! shows up,
+// tap to hook it. Then hold your finger or the mouse (or space) to reel it in, but let go when the line
 // gets too tight or it snaps.
 
 const FISH = {
@@ -47,7 +47,7 @@ class FishingPond {
     this.score = 0;
     this.timeLeft = RULES.minigame.seconds;
     this.over = false;
-    this.message = "Click the water near a fish shadow to cast";
+    this.message = "Tap the water near a fish shadow to cast";
     this.streak = 0;
 
     // "ready", "waiting" (float in the water), "bite", "reel", "show"
@@ -125,7 +125,7 @@ class FishingPond {
       if (d < 26 && (!best || d < best.d)) best = { f, d };
     }
     this.hooked = best ? best.f : null;
-    this.message = this.hooked ? "Something is coming..." : "No fish there. Click to pull the line back";
+    this.message = this.hooked ? "Something is coming..." : "No fish there. Tap to pull the line back";
   }
 
   scare() {

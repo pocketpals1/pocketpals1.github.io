@@ -261,7 +261,8 @@ $("prev-room").onclick = () => walk(-1);
 $("next-room").onclick = () => walk(1);
 
 function overPal(x, y) {
-  return x > pal.x && x < pal.x + 20 && y > pal.y - 6 && y < pal.y + 16;
+  const s = hitSlop();
+  return x > pal.x - s && x < pal.x + 20 + s && y > pal.y - 6 - s && y < pal.y + 16 + s;
 }
 
 async function tickle() {
@@ -417,7 +418,7 @@ function showTalkLine() {
   $("talk-text").textContent = talkText(line.v || line.p);
   const more = document.createElement("span");
   more.className = "small";
-  more.textContent = "click to go on";
+  more.textContent = "tap to go on";
   choices.append(more);
   music.sfx("tick");
 }
@@ -495,12 +496,17 @@ function roomPointerDown(x, y) {
     if (overPal(x, y)) tickle();
   } else if (room === "kitchen") {
     if (pal.anim) return;
+    // with a finger the spots overlap a bit, so take the closest food
+    const s = hitSlop();
+    let best = null;
     for (const f of KITCHEN_FOODS) {
       if (!(state.pet.pantry[f.food] > 0)) continue;
-      if (x >= f.x - 1 && x < f.x + 6 && y >= f.y - 1 && y < f.y + 6) {
-        roomState.dragging = { food: f.food, x: x - 2, y: y - 2 };
+      if (x >= f.x - 1 - s && x < f.x + 6 + s && y >= f.y - 1 - s && y < f.y + 6 + s) {
+        const d = Math.abs(x - (f.x + 2.5));
+        if (!best || d < best.d) best = { f, d };
       }
     }
+    if (best) roomState.dragging = { food: best.f.food, x: x - 2, y: y - 2 - dragLift() };
   } else if (room === "bathroom") {
     roomPointerMove(x, y, true);
   } else if (room === "bedroom") {
@@ -520,7 +526,7 @@ function roomPointerDown(x, y) {
 function roomPointerMove(x, y, pressed) {
   if (room === "kitchen" && roomState.dragging) {
     roomState.dragging.x = x - 2;
-    roomState.dragging.y = y - 2;
+    roomState.dragging.y = y - 2 - dragLift();
   }
   if (room === "bathroom" && pressed && roomState.rinse <= 0 && overPal(x, y) && !busy) {
     const last = roomState.lastRub;
@@ -538,7 +544,7 @@ function roomPointerUp(x, y) {
   const d = roomState.dragging;
   if (room === "kitchen" && d) {
     roomState.dragging = null;
-    if (overPal(x, y)) feed(d.food);
+    if (overPal(d.x + 2, d.y + 2)) feed(d.food);
   }
 }
 
@@ -806,8 +812,23 @@ $("mute-btn").onclick = () => {
 };
 $("mute-btn").textContent = music.muted ? "Music: off" : "Music: on";
 
-// browsers only allow sound after the first click, so the house music starts then
-document.addEventListener("pointerdown", () => music.start(minigame ? "game" : "home"), { once: true });
+// browsers only allow sound after the first tap or click, so the house music starts then.
+// phones (iPhone mostly) only count the end of a tap, so we listen to a few events
+// and stop once the sound is really running
+const UNLOCK_EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
+function unlockAudio() {
+  music.start(minigame ? "game" : "home");
+  if (music.ctx && music.ctx.state !== "running") music.ctx.resume();
+  if (music.muted || (music.ctx && music.ctx.state === "running")) {
+    UNLOCK_EVENTS.forEach(name => document.removeEventListener(name, unlockAudio, true));
+  }
+}
+UNLOCK_EVENTS.forEach(name => document.addEventListener(name, unlockAudio, true));
+
+// phones pause the sound when you switch apps, so wake it up again when you come back
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && music.ctx && !music.muted) music.ctx.resume();
+});
 
 async function endMinigame(score) {
   music.start("home");
@@ -849,6 +870,8 @@ function canvasY(event) {
 
 canvas.addEventListener("pointerdown", e => {
   canvas.setPointerCapture(e.pointerId);
+  // fingers are fatter than a mouse, so things are a bit easier to hit with touch
+  touching = e.pointerType !== "mouse";
   if (minigame) {
     minigame.pointer(canvasX(e));
     if (minigame.tap) minigame.tap(canvasX(e), canvasY(e));
@@ -871,6 +894,13 @@ canvas.addEventListener("pointerup", e => {
   if (minigame) minigame.pointer(null);
   else if (state && state.pet) roomPointerUp(canvasX(e), canvasY(e));
 });
+// the phone can take the finger away from us (a call, a swipe from the edge)
+canvas.addEventListener("pointercancel", () => {
+  if (minigame) minigame.pointer(null);
+  roomState.lastRub = null;
+  roomState.dragging = null;
+});
+canvas.addEventListener("contextmenu", e => e.preventDefault());
 
 window.addEventListener("keydown", e => {
   if (!minigame) {

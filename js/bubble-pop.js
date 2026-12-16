@@ -38,10 +38,11 @@ class BubblePop {
   keyUp() {}
   pointer() {}
 
-  // a click, in canvas pixels
+  // a tap or click, in canvas pixels
   tap(x, y) {
+    const reach = 5 + hitSlop();
     for (const b of this.bubbles) {
-      if (Math.abs(x - (b.x + 3)) < 5 && Math.abs(y - (b.y + 3)) < 5 && !b.gone) {
+      if (Math.abs(x - (b.x + 3)) < reach && Math.abs(y - (b.y + 3)) < reach && !b.gone) {
         b.gone = true;
         const good = b.color === this.target;
         this.score = Math.max(0, this.score + (good ? 10 : -5));
