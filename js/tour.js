@@ -1,0 +1,141 @@
+// A short guided tour the first time you play. It walks your Pal through the house and
+// points at the things you can tap. Shown once per browser, Help starts it again
+
+const TOUR_KEY = "pocket-pals-tour-done";
+
+const TOUR_STEPS = [
+  {
+    room: "living",
+    title: "Welcome home!",
+    text: "This is your Pal's house. Keep the four bars up: Hunger, Energy, Fun and Clean. They go down slowly, even when you're away.",
+    glow: [".bars"],
+  },
+  {
+    room: "living",
+    title: "Walking around",
+    text: "Use the arrows to walk from room to room. Every room has things to tap and play with, try tapping everything!",
+    glow: ["#prev-room", "#next-room"],
+  },
+  {
+    room: "living",
+    title: "The scrapbook",
+    text: "The book on the shelf is your Pal's scrapbook. When your Pal sleeps it sometimes dreams of the Hollow Wood, where it used to live. New dreams add pages to the book as your Pal levels up.",
+    box: SCRAPBOOK_SHELF,
+  },
+  {
+    room: "kitchen",
+    title: "Food",
+    text: "Tap the fridge to buy food with Sparkles. Then drag food from the counter onto your Pal. Every animal has a favourite food and one it doesn't like.",
+    box: FRIDGE,
+  },
+  {
+    room: "bathroom",
+    title: "Bath time",
+    text: "Tap a soap on the shelf to pick it, then hold and rub your Pal until it's all soapy. The shower rinses it clean.",
+    box: { x: SOAP_SHELF.x - 2, y: SOAP_SHELF.y - 3, w: 24, h: 9 },
+  },
+  {
+    room: "bedroom",
+    title: "Sleep and dreams",
+    text: "Tap the bed to tuck your Pal in, then tap the lamp to turn off the light. Sleeping gives Energy, and that's when the dreams come.",
+    box: BED,
+  },
+  {
+    room: "hallway",
+    title: "The visitor book",
+    text: "Animals from the Hollow Wood visit your garden. The book on this table shows who came, and gives hints about who is still missing.",
+    box: VISITOR_BOOK,
+  },
+  {
+    room: "garden",
+    title: "Visitors",
+    text: "Visitors wait in the garden. Tap one to chat. Visit with a friend 5 times and they bring you a present!",
+  },
+  {
+    room: "garden",
+    title: "Games",
+    text: "Play minigames to earn Sparkles and XP. Reach the high scores in Achievements to win free clothes.",
+    glow: ['[data-open="games-box"]', '[data-open="achievements-box"]'],
+  },
+  {
+    room: "living",
+    title: "Shopping",
+    text: "Spend Sparkles in the Shop (rooms and furniture) and the Wardrobe (clothes). Trade with other players at the Market. A Secret code from a card unlocks a new animal.",
+    glow: ['[data-open="room-box"]', '[data-open="wardrobe-box"]', '[data-open="market-box"]', '[data-open="code-box"]'],
+  },
+  {
+    room: "living",
+    title: "Have fun!",
+    text: "That's it. Tap Help any time to see this again.",
+    glow: ["#help-btn"],
+  },
+];
+
+let tour = null;
+
+function tourActive() {
+  return tour !== null;
+}
+
+function startTour() {
+  closeBoxes();
+  tour = { step: 0 };
+  $("tour").classList.remove("hidden");
+  showTourStep();
+}
+
+function maybeStartTour() {
+  if (!localStorage.getItem(TOUR_KEY)) startTour();
+}
+
+function endTour() {
+  tour = null;
+  localStorage.setItem(TOUR_KEY, "yes");
+  $("tour").classList.add("hidden");
+  document.querySelectorAll(".tour-glow").forEach(el => el.classList.remove("tour-glow"));
+  goToRoom("living");
+}
+
+function showTourStep() {
+  const step = TOUR_STEPS[tour.step];
+  if (room !== step.room) goToRoom(step.room);
+  document.querySelectorAll(".tour-glow").forEach(el => el.classList.remove("tour-glow"));
+  const glowing = (step.glow || []).map(sel => document.querySelector(sel)).filter(Boolean);
+  glowing.forEach(el => el.classList.add("tour-glow"));
+  // on big screens the buttons can be below the game, bring them into view
+  if (glowing.length) glowing[0].scrollIntoView({ block: "nearest", behavior: "smooth" });
+  $("tour-title").textContent = step.title;
+  $("tour-text").textContent = step.text;
+  $("tour-count").textContent = (tour.step + 1) + " / " + TOUR_STEPS.length;
+  $("tour-back").disabled = tour.step === 0;
+  $("tour-next").textContent = tour.step === TOUR_STEPS.length - 1 ? "Let's play!" : "Next";
+  // keep the card away from the thing it points at
+  const low = step.box && step.box.y + step.box.h / 2 > 36;
+  $("tour").classList.toggle("tour-top", !!low);
+}
+
+function tourMove(by) {
+  const next = tour.step + by;
+  if (next >= TOUR_STEPS.length) return endTour();
+  if (next < 0) return;
+  tour.step = next;
+  showTourStep();
+}
+
+// a blinking frame around the thing the tour talks about
+function drawTourHighlight(ctx) {
+  if (!tour) return;
+  const box = TOUR_STEPS[tour.step].box;
+  if (!box || Math.floor(performance.now() / 400) % 2) return;
+  const color = "#f0d070";
+  px(ctx, box.x - 2, box.y - 2, box.w + 4, 1, color);
+  px(ctx, box.x - 2, box.y + box.h + 1, box.w + 4, 1, color);
+  px(ctx, box.x - 2, box.y - 2, 1, box.h + 4, color);
+  px(ctx, box.x + box.w + 1, box.y - 2, 1, box.h + 4, color);
+}
+
+// this file loads before game.js, so no $ here yet
+document.getElementById("tour-next").onclick = () => tourMove(1);
+document.getElementById("tour-back").onclick = () => tourMove(-1);
+document.getElementById("tour-skip").onclick = endTour;
+document.getElementById("help-btn").onclick = startTour;

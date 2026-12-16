@@ -107,13 +107,24 @@ function drawKitchen(ctx, decor, draggedFood, pantry) {
   px(ctx, 89 + wobble, 8, 4, 1, "#5e4430");
 
   for (const f of KITCHEN_FOODS) {
-    const left = (pantry[f.food] || 0) - (f.food === draggedFood ? 1 : 0);
-    if (left > 0) {
-      drawIcon(ctx, f.food, f.x, f.y);
-      drawNumber(ctx, left, f.x + 1, 43, "#e6cfa8");
-    }
+    if (foodLeft(f.food, draggedFood, pantry) > 0) drawIcon(ctx, f.food, f.x, f.y);
   }
   drawShade(ctx);
+}
+
+function foodLeft(food, draggedFood, pantry) {
+  return (pantry[food] || 0) - (food === draggedFood ? 1 : 0);
+}
+
+// how many of each food is left, drawn after the Pal so it never hides them
+function drawKitchenCounts(ctx, draggedFood, pantry) {
+  for (const f of KITCHEN_FOODS) {
+    const left = foodLeft(f.food, draggedFood, pantry);
+    if (left <= 0) continue;
+    const width = String(left).length * 4 - 1;
+    px(ctx, f.x, 42, width + 2, 7, "#2a1e16");
+    drawNumber(ctx, left, f.x + 1, 43, "#e6cfa8");
+  }
 }
 
 // soaps: the ones you own, picked: the one you use

@@ -383,3 +383,41 @@ select { font: inherit; padding: 4px; }
   #talk-choices button { font-size: 13px; min-height: 36px; padding: 4px 8px; }
   .shop-panel { width: min(380px, 45vw); }
 }
+
+/* ---------- first-time tour ---------- */
+#tour {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 4%;
+  background: #efe4d0;
+  color: #2a1e18;
+  border: 3px solid #d8b060;
+  border-radius: 6px;
+  padding: 10px 14px;
+  z-index: 6;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+#tour.tour-top { bottom: auto; top: 4%; }
+.tour-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#tour-title { color: #8a3a30; font-size: 17px; }
+#tour-text { margin: 6px 0; font-size: 16px; }
+#tour .row { margin: 4px 0 0; justify-content: flex-end; }
+#tour-skip { margin-right: auto; }
+
+.tour-glow { animation: tour-glow 0.9s ease-in-out infinite alternate; }
+@keyframes tour-glow {
+  from { box-shadow: 0 0 0 2px #d8b060; }
+  to { box-shadow: 0 0 0 5px #f0d070, 0 0 14px #f0d070; }
+}
+
+@media (max-width: 700px) {
+  #tour { position: static; margin-top: 6px; padding: 8px 10px; }
+  #tour-text { font-size: 14px; }
+  #tour .row button { flex: 0 1 auto; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #tour { padding: 6px 10px; }
+  #tour-text { font-size: 13px; margin: 3px 0; }
+  #tour .row button { min-height: 34px; padding: 4px 10px; }
+}

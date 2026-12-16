@@ -93,6 +93,7 @@ async function start() {
   } catch (e) {
     toast(e.message);
   }
+  maybeStartTour();
 }
 
 async function signInOrUp(isNew) {
@@ -662,6 +663,7 @@ function drawHome() {
   drawPal(ctx, pet.skin, pal.x, y, face, pal.facingLeft, pet.outfit);
 
   if (pal.anim === "feed" && pal.animTime > 0.5) drawIcon(ctx, pal.food, pal.x + 8, y + 12);
+  if (room === "kitchen") drawKitchenCounts(ctx, roomState.dragging && roomState.dragging.food, pet.pantry);
   const soapColor = SOAPS[pickedSoap()].color;
   for (const s of roomState.suds) {
     px(ctx, pal.x + s.x, y + s.y, 3, 3, soapColor);
@@ -705,6 +707,7 @@ function drawHome() {
     return;
   }
   drawRoomArrows(ctx, ROOM_ORDER.indexOf(room));
+  drawTourHighlight(ctx);
 
   const need = needBubbleIcon(stats);
   if (need && !pal.anim && !roomState.inBed && Math.floor(performance.now() / 1500) % 2 === 0) {
@@ -872,6 +875,7 @@ canvas.addEventListener("pointerdown", e => {
   canvas.setPointerCapture(e.pointerId);
   // fingers are fatter than a mouse, so things are a bit easier to hit with touch
   touching = e.pointerType !== "mouse";
+  if (tourActive()) return;
   if (minigame) {
     minigame.pointer(canvasX(e));
     if (minigame.tap) minigame.tap(canvasX(e), canvasY(e));
@@ -904,7 +908,7 @@ canvas.addEventListener("contextmenu", e => e.preventDefault());
 
 window.addEventListener("keydown", e => {
   if (!minigame) {
-    if (e.target.tagName === "INPUT" || !state || !state.pet) return;
+    if (e.target.tagName === "INPUT" || !state || !state.pet || tourActive()) return;
     if (talk && (e.key === " " || e.key === "Enter")) {
       e.preventDefault();
       nextTalk();
