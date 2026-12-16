@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Pocket Pals">
   <title>Pocket Pals</title>
-  <link rel="stylesheet" href="style.css?v=dababcdb48">
+  <link rel="stylesheet" href="style.css?v=3fe2caadda">
 </head>
 <body>
   <div id="loading">
@@ -114,6 +114,25 @@
       <div id="mail-paper" class="mail-paper"></div>
     </div>
 
+    <div id="map-box" class="box popup-box hidden">
+      <button class="light close-x" data-close>Close</button>
+      <h2>Map</h2>
+      <p>Tap a place to walk there with your Pal. Each place has its own music and things to do.</p>
+      <canvas id="map-canvas" width="128" height="72"></canvas>
+      <div class="map-buttons">
+        <button data-go="garden">Home</button>
+        <button data-go="market">Supermarket</button>
+        <button data-go="park">Play park</button>
+      </div>
+    </div>
+
+    <div id="supermarket-box" class="box popup-box hidden">
+      <button class="light close-x" data-close>Close</button>
+      <h2>Supermarket shelves</h2>
+      <p id="deals-text"></p>
+      <div id="supermarket-list" class="skin-grid"></div>
+    </div>
+
     <div id="scrapbook-box" class="box popup-box hidden">
       <button class="light close-x" data-close>Close</button>
       <h2 id="scrapbook-title">Scrapbook</h2>
@@ -154,6 +173,7 @@
         <span id="room-name"></span>
         <button id="next-room" class="light">&gt;</button>
         <button class="big" data-open="games-box">Games</button>
+        <button class="big" data-open="map-box">Map</button>
         <button class="light" data-open="achievements-box">Achievements</button>
         <button class="light" data-open="profile-box">Profile</button>
       </div>
@@ -289,33 +309,34 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=dababcdb48"></script>
-  <script src="js/rules.js?v=dababcdb48"></script>
-  <script src="js/skins.js?v=dababcdb48"></script>
-  <script src="js/wardrobe.js?v=dababcdb48"></script>
-  <script src="js/art.js?v=dababcdb48"></script>
-  <script src="js/decor.js?v=dababcdb48"></script>
-  <script src="js/world.js?v=dababcdb48"></script>
-  <script src="js/props.js?v=dababcdb48"></script>
-  <script src="js/garden.js?v=dababcdb48"></script>
-  <script src="js/potions.js?v=dababcdb48"></script>
-  <script src="js/mail.js?v=dababcdb48"></script>
-  <script src="js/talk.js?v=dababcdb48"></script>
-  <script src="js/rooms.js?v=dababcdb48"></script>
-  <script src="js/music.js?v=dababcdb48"></script>
-  <script src="js/backend-local.js?v=dababcdb48"></script>
-  <script src="js/backend-supabase.js?v=dababcdb48"></script>
-  <script src="js/snack-catch.js?v=dababcdb48"></script>
-  <script src="js/bubble-pop.js?v=dababcdb48"></script>
-  <script src="js/fishing.js?v=dababcdb48"></script>
-  <script src="js/lantern-pairs.js?v=dababcdb48"></script>
-  <script src="js/garden-dash.js?v=dababcdb48"></script>
-  <script src="js/games.js?v=dababcdb48"></script>
-  <script src="js/milestones.js?v=dababcdb48"></script>
-  <script src="js/profile.js?v=dababcdb48"></script>
-  <script src="js/sparkle-icon.js?v=dababcdb48"></script>
-  <script src="js/tour.js?v=dababcdb48"></script>
-  <script src="js/game.js?v=dababcdb48"></script>
-  <script src="js/market.js?v=dababcdb48"></script>
+  <script src="js/config.js?v=3fe2caadda"></script>
+  <script src="js/rules.js?v=3fe2caadda"></script>
+  <script src="js/skins.js?v=3fe2caadda"></script>
+  <script src="js/wardrobe.js?v=3fe2caadda"></script>
+  <script src="js/art.js?v=3fe2caadda"></script>
+  <script src="js/decor.js?v=3fe2caadda"></script>
+  <script src="js/world.js?v=3fe2caadda"></script>
+  <script src="js/props.js?v=3fe2caadda"></script>
+  <script src="js/garden.js?v=3fe2caadda"></script>
+  <script src="js/potions.js?v=3fe2caadda"></script>
+  <script src="js/mail.js?v=3fe2caadda"></script>
+  <script src="js/talk.js?v=3fe2caadda"></script>
+  <script src="js/rooms.js?v=3fe2caadda"></script>
+  <script src="js/music.js?v=3fe2caadda"></script>
+  <script src="js/places.js?v=3fe2caadda"></script>
+  <script src="js/backend-local.js?v=3fe2caadda"></script>
+  <script src="js/backend-supabase.js?v=3fe2caadda"></script>
+  <script src="js/snack-catch.js?v=3fe2caadda"></script>
+  <script src="js/bubble-pop.js?v=3fe2caadda"></script>
+  <script src="js/fishing.js?v=3fe2caadda"></script>
+  <script src="js/lantern-pairs.js?v=3fe2caadda"></script>
+  <script src="js/garden-dash.js?v=3fe2caadda"></script>
+  <script src="js/games.js?v=3fe2caadda"></script>
+  <script src="js/milestones.js?v=3fe2caadda"></script>
+  <script src="js/profile.js?v=3fe2caadda"></script>
+  <script src="js/sparkle-icon.js?v=3fe2caadda"></script>
+  <script src="js/tour.js?v=3fe2caadda"></script>
+  <script src="js/game.js?v=3fe2caadda"></script>
+  <script src="js/market.js?v=3fe2caadda"></script>
 </body>
 </html>

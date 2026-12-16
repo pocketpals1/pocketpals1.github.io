@@ -535,3 +535,22 @@ select { font: inherit; padding: 4px; }
   max-width: 100%;
 }
 .skin-card .profile-card { flex-direction: column; text-align: center; padding: 6px; }
+
+#map-canvas {
+  width: 100%;
+  max-width: 640px;
+  image-rendering: pixelated;
+  border: 3px solid #6e5438;
+  display: block;
+  cursor: pointer;
+}
+.map-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.deal-tag {
+  color: #8a3a30;
+  font-weight: bold;
+}

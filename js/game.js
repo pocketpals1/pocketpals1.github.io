@@ -277,15 +277,18 @@ function goToRoom(id) {
     dragging: null, scrub: 0, rinse: 0, suds: [], inBed: false, inTub: false, onCouch: false, lightsOff: false, ballX: 30, ballSpeed: 0, dream: null,
   });
   if (id === "garden") checkVisitors();
+  outsideAct = null;
+  if (music.ctx) music.start(placeTune());
   const index = ROOM_ORDER.indexOf(id);
   $("room-name").textContent = ROOMS[id].name;
-  $("prev-room").disabled = index === 0;
-  $("next-room").disabled = index === ROOM_ORDER.length - 1;
+  $("prev-room").disabled = index <= 0;
+  $("next-room").disabled = index < 0 || index === ROOM_ORDER.length - 1;
   $("hint").textContent = ROOMS[id].hint;
   if (!$("room-box").classList.contains("hidden")) fillRoom();
 }
 
 function walk(step) {
+  if (!ROOM_ORDER.includes(room)) return;
   const index = ROOM_ORDER.indexOf(room) + step;
   if (index >= 0 && index < ROOM_ORDER.length) goToRoom(ROOM_ORDER[index]);
 }
@@ -603,6 +606,7 @@ function showVisitorPopup(title, text, id) {
 
 function roomPointerDown(x, y) {
   pal.idleTime = 0;
+  if (PLACES[room]) return placePointerDown(x, y);
   if (y > 28 && y < 44 && (x < 8 || x > 120)) {
     walk(x < 8 ? -1 : 1);
     return;
@@ -706,6 +710,7 @@ function updateHome(dt) {
   if (pal.yuck > 0) pal.yuck -= dt;
   updateProps(dt);
   if (room === "garden" && !busy && performance.now() - (checkVisitors.last || 0) > 60000) checkVisitors();
+  if (PLACES[room]) updatePlace(dt);
 
   if (pal.anim) {
     pal.animTime -= dt;
@@ -775,6 +780,9 @@ function drawHome() {
   const stats = currentStats();
 
   const decor = decorFor(pet, room);
+  const place = PLACES[room];
+  if (room === "park") drawPark(ctx);
+  if (room === "market") drawMarket(ctx);
   if (room === "garden") {
     drawGarden(ctx, roomState.ballX);
     drawWeatherGround(ctx);
@@ -791,10 +799,12 @@ function drawHome() {
     drawBedroom(ctx, decor, roomState.lightsOff);
     drawPotionShelf(ctx, pet.potions || {});
   }
-  drawCurtains(ctx, room, decor);
-  drawProps(ctx, room);
-  drawCeilingLamp(ctx, room);
-  drawFurniture(ctx, room, decor);
+  if (!place) {
+    drawCurtains(ctx, room, decor);
+    drawProps(ctx, room);
+    drawCeilingLamp(ctx, room);
+    drawFurniture(ctx, room, decor);
+  }
 
   const t = performance.now() / 1000;
   if (room === "garden") {
@@ -833,7 +843,11 @@ function drawHome() {
     drawWeather(ctx, { x: 0, y: 0, w: 128, h: 72 });
   }
 
-  drawDarkness(ctx, room, roomLights(room, decor, room === "bedroom" && !roomState.lightsOff));
+  if (room === "park") drawParkFront(ctx);
+  if (room === "market") drawMarketFront(ctx);
+  // the park gets dark at night like the garden, the supermarket always has its lights on
+  if (room === "park") drawDarkness(ctx, "garden", []);
+  else if (!place) drawDarkness(ctx, room, roomLights(room, decor, room === "bedroom" && !roomState.lightsOff));
   if (room === "garden") {
     drawGardenStars(ctx);
     // fireflies glow in the dark
@@ -867,7 +881,7 @@ function drawHome() {
     drawTalkScene();
     return;
   }
-  drawRoomArrows(ctx, ROOM_ORDER.indexOf(room));
+  if (ROOM_ORDER.includes(room)) drawRoomArrows(ctx, ROOM_ORDER.indexOf(room));
   drawTourHighlight(ctx);
 
   const need = needBubbleIcon(stats);
@@ -1037,7 +1051,7 @@ $("mute-btn").onclick = () => {
   const muted = music.toggle();
   $("mute-btn").textContent = muted ? "Music: off" : "Music: on";
   if (muted) music.stop();
-  else music.start(minigame ? "game" : "home");
+  else music.start(placeTune());
 };
 $("mute-btn").textContent = music.muted ? "Music: off" : "Music: on";
 
@@ -1046,7 +1060,7 @@ $("mute-btn").textContent = music.muted ? "Music: off" : "Music: on";
 // and stop once the sound is really running
 const UNLOCK_EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
 function unlockAudio() {
-  music.start(minigame ? "game" : "home");
+  music.start(placeTune());
   if (music.ctx && music.ctx.state !== "running") music.ctx.resume();
   if (music.muted || (music.ctx && music.ctx.state === "running")) {
     UNLOCK_EVENTS.forEach(name => document.removeEventListener(name, unlockAudio, true));
@@ -1060,7 +1074,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 async function endMinigame(score) {
-  music.start("home");
+  music.start(PLACES[room] ? PLACES[room].tune : "home");
   $("hud").textContent = "Score " + score + "! Saving...";
   const oldBest = state.bestScores[currentGame] || 0;
   const result = await act(() => backend.finishGame(currentGame, score, currentLevel));
@@ -1159,6 +1173,10 @@ function closeBoxes() {
 document.querySelectorAll("[data-close]").forEach(b => (b.onclick = closeBoxes));
 
 function openBox(id) {
+  if (id === "room-box" && PLACES[room]) {
+    toast("The Shop is for your house. Use the Map to go home first.");
+    return;
+  }
   closeBoxes();
   $(id).classList.remove("hidden");
   if (id === "fridge-box") fillFridge();
@@ -1169,6 +1187,8 @@ function openBox(id) {
   if (id === "garden-box") fillGardenBox();
   if (id === "potion-box") fillPotions();
   if (id === "mail-box") fillMail();
+  if (id === "map-box") fillMap();
+  if (id === "supermarket-box") fillSupermarket();
 }
 
 document.querySelectorAll("[data-open]").forEach(button => {
@@ -1321,7 +1341,7 @@ function card(drawSmall, text, buttonText, work, picked = false, locked = false,
       if (result) {
         state = result;
         refreshPanel();
-        for (const id of ["fridge-box", "soap-box", "scrapbook-box", "garden-box", "potion-box"]) {
+        for (const id of ["fridge-box", "soap-box", "scrapbook-box", "garden-box", "potion-box", "supermarket-box"]) {
           if (!$(id).classList.contains("hidden")) openBox(id);
         }
         if (!$("room-box").classList.contains("hidden")) fillRoom();
@@ -1434,6 +1454,111 @@ function fillGardenBox() {
       (id === using ? ". Using this one" : "");
     cans.append(card(c => drawCan(c, id, 9, 10), text, has ? "Yours" : "Buy for " + can.price,
       has || locked ? null : () => backend.buyItem(id), id === using, locked));
+  }
+}
+
+// ---------- map and places outside ----------
+
+function fillMap() {
+  const canvas = $("map-canvas");
+  const c = canvas.getContext("2d");
+  const draw = () => {
+    if ($("map-box").classList.contains("hidden")) return;
+    drawMapPicture(c);
+    requestAnimationFrame(draw);
+  };
+  draw();
+  canvas.onclick = e => {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 128;
+    const y = (e.clientY - r.top) / r.height * 72;
+    for (const [id, box] of Object.entries(MAP_SPOTS)) {
+      if (inBox(x, y, box)) travel(id === "home" ? "garden" : id);
+    }
+  };
+  document.querySelectorAll("[data-go]").forEach(b => (b.onclick = () => travel(b.dataset.go)));
+}
+
+const TRAVEL_TEXTS = {
+  garden: ["Walking home...", "Almost there...", "Home sweet home!"],
+  park:   ["Walking to the park...", "Hearing the ducks...", "Here we are!"],
+  market: ["Walking to the supermarket...", "Grabbing a trolley...", "Here we are!"],
+};
+
+// the lantern walk from the loading screen, then the new place
+function travel(id) {
+  closeBoxes();
+  const home = ROOM_ORDER.includes(room);
+  if (id === room || (id === "garden" && home)) {
+    if (id === "garden" && room !== "garden") goToRoom("garden");
+    return;
+  }
+  if (busy || talk || pal.anim || outsideBusy()) return;
+  $("loading").classList.remove("hidden", "fade");
+  showLoading(new Promise(done => setTimeout(done, 900)), TRAVEL_TEXTS[id], state.pet.skin, () => goToRoom(id));
+}
+
+function placePointerDown(x, y) {
+  if (outsideBusy()) return;
+  const doIt = kind => outsideWork(kind);
+  if (room === "park") {
+    for (const kind of ["swing", "slide", "icecream", "bench", "sandbox", "ducks"]) {
+      if (inBox(x, y, PARK[kind])) return doIt(kind);
+    }
+  } else if (room === "market") {
+    if (inBox(x, y, MARKET.shelves)) return openBox("supermarket-box");
+    if (inBox(x, y, MARKET.trolley)) return doIt("trolley");
+    if (inBox(x, y, MARKET.gumball)) return doIt("gumball");
+    if (inBox(x, y, MARKET.cashier)) {
+      toast("Cashier: " + CASHIER_LINES[Math.floor(Math.random() * CASHIER_LINES.length)]);
+      music.sfx("pop");
+      return;
+    }
+  }
+  if (overPal(x, y)) tickle();
+}
+
+async function outsideWork(kind) {
+  const result = await act(() => backend.outside(kind));
+  if (!result) return;
+  state = result;
+  refreshPanel();
+  startOutsideAct(kind);
+  music.sfx("pop");
+  if (kind === "gumball") {
+    const colors = ["#c0504a", "#e8c860", "#6e8aa0", "#7aa060"];
+    gumballs.push({ x: MARKET.gumball.x + 5, y: MARKET.gumball.y + 20, life: 1.5, color: colors[Math.floor(Math.random() * 4)] });
+    toast("A gumball! It's a candy for the fridge.");
+  }
+  if (kind === "icecream") toast("Yum, ice cream!");
+}
+
+function fillSupermarket() {
+  const deals = todaysDeals();
+  const name = f => RULES.foods[f].label || f[0].toUpperCase() + f.slice(1);
+  $("deals-text").textContent = "Today's deals: " + deals.map(name).join(" and ") +
+    " are half price today. Everything goes straight into your fridge.";
+  const box = $("supermarket-list");
+  box.innerHTML = "";
+  for (const food of Object.keys(RULES.foods)) {
+    const price = marketPrice(food);
+    const deal = deals.includes(food);
+    const have = state.pet.pantry[food] || 0;
+    const el = card(c => drawIcon(c, food, 10, 10), name(food) + (deal ? ", deal!" : "") + " You have " + have,
+      "Buy 1 for " + price, () => backend.shopFood(food, 1), deal);
+    const five = document.createElement("button");
+    five.className = "light";
+    five.textContent = "Buy 5 for " + price * 5;
+    five.onclick = async () => {
+      const result = await act(() => backend.shopFood(food, 5));
+      if (result) {
+        state = result;
+        refreshPanel();
+        fillSupermarket();
+      }
+    };
+    el.append(five);
+    box.append(el);
   }
 }
 
@@ -2021,7 +2146,7 @@ function loop(now) {
 
 const LOADING_TEXTS = ["Lighting the lanterns...", "Fluffing the pillows...", "Baking waffles...", "Waking up your Pal..."];
 
-function showLoading(work) {
+function showLoading(work, texts = LOADING_TEXTS, skin = "dog", onDone = null) {
   const c = $("loading-canvas").getContext("2d");
   const started = performance.now();
   const seconds = 1.8;
@@ -2053,10 +2178,11 @@ function showLoading(work) {
 
     const walkX = 2 + progress * 100;
     const step = Math.floor(now / 150) % 2;
-    drawPal(c, "dog", walkX, 15 + step, "happy");
+    drawPal(c, skin, walkX, 15 + step, "happy");
 
-    $("loading-text").textContent = LOADING_TEXTS[Math.min(LOADING_TEXTS.length - 1, Math.floor(progress * LOADING_TEXTS.length))];
+    $("loading-text").textContent = texts[Math.min(texts.length - 1, Math.floor(progress * texts.length))];
     if (progress >= 1) {
+      if (onDone) onDone();
       $("loading").classList.add("fade");
       setTimeout(() => $("loading").classList.add("hidden"), 400);
       return;

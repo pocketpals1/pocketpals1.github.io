@@ -27,6 +27,7 @@ function newPet(palName, skinId) {
     potionDay: null,
     potionsToday: 0,
     luckyUntil: 0,
+    outsideAt: {},
     waiting: ["sparrow"],
     lastVisitAt: Date.now(),
   };
@@ -50,7 +51,7 @@ function upgradeSave(save) {
     fillMissing(save, { skins: [...FREE_SKINS], items: [], bestScores: {}, wallets: {}, wrongCodes: [] });
   }
   if (save.pet) {
-    fillMissing(save.pet, { friends: {}, answered: {}, garden: emptyGarden(), potions: {}, potionDay: null, potionsToday: 0, luckyUntil: 0 });
+    fillMissing(save.pet, { friends: {}, answered: {}, garden: emptyGarden(), potions: {}, potionDay: null, potionsToday: 0, luckyUntil: 0, outsideAt: {} });
     fillMissing(save, { counters: {}, milestones: [], profile: emptyProfile() });
     save.version = SAVE_VERSION;
   }
@@ -538,6 +539,45 @@ class LocalBackend {
   }
 
   async signOut() {}
+
+  // ---------- places outside ----------
+
+  async outside(kind) {
+    const rule = OUTSIDE[kind];
+    if (!rule) throw new Error("Unknown thing to do");
+    this.settle();
+    const pet = this.save.pet;
+    const now = Date.now();
+    const last = pet.outsideAt[kind] || 0;
+    if (now - last < rule.wait * 1000) {
+      throw new Error("Your Pal wants to try something else first. Again in " + Math.ceil((rule.wait * 1000 - (now - last)) / 1000) + " s");
+    }
+    if (rule.price) {
+      if (pet.sparkles < rule.price) throw new Error("Not enough Sparkles");
+      pet.sparkles -= rule.price;
+    }
+    for (const need of NEEDS) if (rule[need]) this.change(pet, need, rule[need]);
+    if (rule.candy) pet.pantry.candy = (pet.pantry.candy || 0) + rule.candy;
+    pet.outsideAt[kind] = now;
+    this.giveXp(rule.xp || 0);
+    this.bump("outside");
+    this.bump(kind);
+    this.award();
+    this.write();
+    return this.state();
+  }
+
+  async shopFood(food, count) {
+    if (!RULES.foods[food]) throw new Error("Unknown food " + food);
+    if (![1, 5].includes(count)) throw new Error("Buy 1 or 5");
+    const pet = this.save.pet;
+    const cost = marketPrice(food) * count;
+    if (pet.sparkles < cost) throw new Error("Not enough Sparkles, play a game!");
+    pet.sparkles -= cost;
+    pet.pantry[food] = (pet.pantry[food] || 0) + count;
+    this.write();
+    return this.state();
+  }
 
   // ---------- profile ----------
 

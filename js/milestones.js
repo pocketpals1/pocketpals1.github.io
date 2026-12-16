@@ -87,6 +87,23 @@ MILESTONES.push(
   milestone("potion_25", "Potion master", "potion", 25, 100, "Potions"),
 );
 
+// the play park and the supermarket. Same rows in sql/012_outside.sql
+Object.assign(COUNTERS, {
+  outside: "Things done outside", swing: "Swings", slide: "Slides", sandbox: "Sandcastles",
+  bench: "Bench rests", ducks: "Duck visits", icecream: "Ice creams", trolley: "Trolley rides", gumball: "Gumballs",
+});
+MILESTONES.push(
+  milestone("outside_25",  "Explorer",          "outside", 25, 50,  "Outside"),
+  milestone("outside_100", "Town adventurer",   "outside", 100, 150, "Outside"),
+  milestone("swing_20",    "Swing high",        "swing", 20, 30, "Outside"),
+  milestone("slide_20",    "Slide star",        "slide", 20, 30, "Outside"),
+  milestone("sandbox_20",  "Sandcastle builder", "sandbox", 20, 30, "Outside"),
+  milestone("ducks_20",    "Duck friend",       "ducks", 20, 30, "Outside"),
+  milestone("icecream_10", "Brain freeze",      "icecream", 10, 30, "Outside"),
+  milestone("trolley_10",  "Trolley racer",     "trolley", 10, 25, "Outside"),
+  milestone("gumball_10",  "Gumball fan",       "gumball", 10, 20, "Outside"),
+);
+
 // milestones you reach with these counters, that you don't have yet
 function newMilestones(counters, done) {
   return MILESTONES.filter(m => (counters[m.counter] || 0) >= m.goal && !done.includes(m.id));
