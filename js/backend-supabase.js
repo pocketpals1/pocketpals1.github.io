@@ -91,6 +91,7 @@ class SupabaseBackend {
   feed(food) { return this.rpc("feed", { food }); }
   plant(i, seedId) { return this.rpc("plant", { plot_no: i, seed_id: seedId }); }
   water(i) { return this.rpc("water", { plot_no: i }); }
+  setProfile(avatar, frame, title, motto) { return this.rpc("set_profile", { avatar, frame, title, motto }); }
   drinkPotion(id) { return this.rpc("drink_potion", { potion: id }); }
   harvest(i) { return this.rpc("harvest", { plot_no: i }); }
 

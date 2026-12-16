@@ -1179,6 +1179,7 @@ document.querySelectorAll("[data-open]").forEach(button => {
     if (id === "special-box") fillSpecialShops();
     if (id === "games-box") fillGames();
     if (id === "achievements-box") fillAchievements();
+    if (id === "profile-box") fillProfile();
     if (id === "wardrobe-box") fillWardrobe();
     if (id === "market-box") openMarket();
     if (id === "code-box") $("code-msg").textContent = "";
@@ -1434,6 +1435,80 @@ function fillGardenBox() {
     cans.append(card(c => drawCan(c, id, 9, 10), text, has ? "Yours" : "Buy for " + can.price,
       has || locked ? null : () => backend.buyItem(id), id === using, locked));
   }
+}
+
+// ---------- profile ----------
+
+function myProfile() {
+  return { ...emptyProfile(), ...(state.profile || {}) };
+}
+
+async function saveProfile(change) {
+  const p = { ...myProfile(), ...change };
+  const result = await act(() => backend.setProfile(p.avatar, p.frame, p.title, p.motto));
+  if (result) {
+    state = result;
+    refreshPanel();
+  }
+  fillProfile();
+}
+
+function fillProfile() {
+  const p = myProfile();
+  const pet = state.pet;
+  const titles = titleChoices(state);
+  const card = {
+    name: "You", petName: pet.name, avatar: p.avatar || pet.skin, frame: p.frame, motto: p.motto,
+    titleName: (titles.find(t => t.id === p.title) || STARTER_TITLE).name,
+    level: levelFromXp(pet.xp), animals: state.skins.length,
+    visitors: Object.keys(pet.visitors).length, achievements: (state.milestones || []).length,
+  };
+  $("profile-preview").replaceChildren(profileCard(card));
+
+  const avatars = $("avatar-list");
+  avatars.innerHTML = "";
+  for (const id of state.skins) {
+    const picked = card.avatar === id;
+    avatars.append(card_(c => drawPal(c, id, 4, 10, "happy"), SKINS[id].name, picked ? "Picked" : "Pick",
+      picked ? null : () => saveProfile({ avatar: id }), picked));
+  }
+
+  const frames = $("frame-list");
+  frames.innerHTML = "";
+  const level = levelFromXp(pet.xp);
+  for (const id of Object.keys(FRAMES)) {
+    const f = FRAMES[id];
+    const locked = level < f.level;
+    const picked = p.frame === id;
+    const el = card_(c => {
+      px(c, 4, 4, 20, 20, f.color);
+      px(c, 7, 7, 14, 14, "#e8dcc4");
+    }, f.name + (locked ? ". Unlocks at level " + f.level : ""), picked ? "Picked" : "Pick",
+    picked || locked ? null : () => saveProfile({ frame: id }), picked, locked);
+    frames.append(el);
+  }
+
+  const titlePick = $("title-pick");
+  titlePick.innerHTML = "";
+  for (const t of titles) titlePick.append(new Option(t.name, t.id, false, t.id === p.title));
+  titlePick.onchange = () => saveProfile({ title: titlePick.value });
+
+  const mottoPick = $("motto-pick");
+  mottoPick.innerHTML = "";
+  mottoPick.append(new Option("No motto", "", false, !p.motto));
+  for (const [id, text] of Object.entries(MOTTOS)) mottoPick.append(new Option(text, id, false, id === p.motto));
+  mottoPick.onchange = () => saveProfile({ motto: mottoPick.value || null });
+}
+
+// a card whose button runs a function itself, it doesn't go through act()
+function card_(draw, text, buttonText, onClick, picked = false, locked = false) {
+  const el = card(draw, text, null, null, picked, locked);
+  const button = document.createElement("button");
+  button.textContent = buttonText;
+  button.disabled = !onClick;
+  if (onClick) button.onclick = onClick;
+  el.append(button);
+  return el;
 }
 
 function fillMail() {

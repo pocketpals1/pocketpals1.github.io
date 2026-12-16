@@ -51,7 +51,7 @@ function upgradeSave(save) {
   }
   if (save.pet) {
     fillMissing(save.pet, { friends: {}, answered: {}, garden: emptyGarden(), potions: {}, potionDay: null, potionsToday: 0, luckyUntil: 0 });
-    fillMissing(save, { counters: {}, milestones: [] });
+    fillMissing(save, { counters: {}, milestones: [], profile: emptyProfile() });
     save.version = SAVE_VERSION;
   }
   return save;
@@ -64,6 +64,14 @@ const LOCAL_TEST_CODES = {
   "TESTREDFAAAA": "redfox",
   "TESTMNKYAAAA": "monkey",
   "TESTWAFFAAAA": "waffledeer",
+};
+
+// the pretend traders of local mode
+const PRETEND_CARDS = {
+  Hazel:   { petName: "Biscuit", avatar: "dog", frame: "gold", title: "snack_400", titleName: "Snack master", motto: "snacks", level: 12, animals: 3, visitors: 9, achievements: 21 },
+  Juniper: { petName: "Clover", avatar: "cat", frame: "moss", title: "harvest_25", titleName: "Garden keeper", motto: "garden", level: 7, animals: 2, visitors: 6, achievements: 11 },
+  Moss:    { petName: "Pebble", avatar: "raccoon", frame: "plum", title: "newfriend", titleName: "New friend", motto: "swaps", level: 4, animals: 3, visitors: 4, achievements: 5 },
+  Bramble: { petName: "Sunny", avatar: "redfox", frame: "silver", title: "bath_25", titleName: "Squeaky clean", motto: "bubbles", level: 6, animals: 2, visitors: 7, achievements: 9 },
 };
 
 class LocalBackend {
@@ -121,6 +129,7 @@ class LocalBackend {
       wrongCodes: [],
       counters: {},
       milestones: [],
+      profile: emptyProfile(),
     };
     this.write();
     return this.state();
@@ -530,6 +539,37 @@ class LocalBackend {
 
   async signOut() {}
 
+  // ---------- profile ----------
+
+  async setProfile(avatar, frame, title, motto) {
+    const level = levelFromXp(this.save.pet.xp);
+    if (avatar !== null && !this.save.skins.includes(avatar)) throw new Error("You don't have that animal");
+    if (!FRAMES[frame]) throw new Error("Unknown frame");
+    if (level < FRAMES[frame].level) throw new Error("That frame unlocks at level " + FRAMES[frame].level);
+    if (!titleChoices(this.save).some(t => t.id === title)) throw new Error("You haven't earned that title yet");
+    if (motto !== null && !MOTTOS[motto]) throw new Error("Unknown motto");
+    this.save.profile = { avatar, frame, title, motto };
+    this.write();
+    return this.state();
+  }
+
+  myCard() {
+    const p = this.save.profile;
+    const pet = this.save.pet;
+    return {
+      name: pet.name + "'s owner", petName: pet.name,
+      avatar: p.avatar || pet.skin, frame: p.frame, title: p.title, motto: p.motto,
+      titleName: (titleChoices(this.save).find(t => t.id === p.title) || STARTER_TITLE).name,
+      level: levelFromXp(pet.xp), animals: this.save.skins.length,
+      visitors: Object.keys(pet.visitors).length, achievements: this.save.milestones.length,
+    };
+  }
+
+  cardFor(name) {
+    if (name === "you" || name === this.save.pet.name + "'s owner") return this.myCard();
+    return { name, ...(PRETEND_CARDS[name] || PRETEND_CARDS.Hazel) };
+  }
+
   // ---------- market ----------
   // Local mode has no other players, so a few pretend traders sell things to practice with.
   // Your own listings just wait there until you cancel them
@@ -583,7 +623,7 @@ class LocalBackend {
     const m = this.market();
     const today = Date.parse(todayString() + "T00:00:00Z");
     const mine = l => l.seller === "you";
-    const named = l => ({ ...l, mine: mine(l), seller: mine(l) ? "you" : l.seller });
+    const named = l => ({ ...l, mine: mine(l), seller: mine(l) ? "you" : l.seller, sellerCard: this.cardFor(l.seller) });
     const myPoints = m.week === weekStart() ? Object.values(m.weekBest).reduce((a, b) => a + b, 0) : 0;
     const leaders = [
       { name: "Hazel", points: 420, me: false },
@@ -592,6 +632,7 @@ class LocalBackend {
     ];
     if (myPoints > 0) leaders.push({ name: this.save.pet.name + "'s owner", points: myPoints, me: true });
     leaders.sort((a, b) => b.points - a.points);
+    for (const x of leaders) x.card = this.cardFor(x.name);
     const market = {
       open: m.listings.filter(l => l.status === undefined && !mine(l)).map(named),
       mine: m.listings.filter(l => l.status === undefined && mine(l)).map(named),

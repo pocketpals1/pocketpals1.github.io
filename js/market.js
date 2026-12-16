@@ -148,6 +148,19 @@ function line(text, className = "") {
   return el;
 }
 
+// a name you can tap to see that player's profile card
+function whoLine(text, card, className = "small") {
+  const el = line(text, className);
+  if (!card) return el;
+  el.classList.add("who");
+  el.onclick = () => {
+    const open = el.nextElementSibling;
+    if (open && open.classList.contains("profile-card")) open.remove();
+    else el.after(profileCard(card));
+  };
+  return el;
+}
+
 function marketButton(text, work, disabled = false) {
   const b = document.createElement("button");
   b.textContent = text;
@@ -182,7 +195,7 @@ function fillMarketBuy(box) {
   grid.className = "skin-grid";
   for (const l of list) {
     const el = marketCard(l.thing);
-    el.append(line("from " + l.seller, "small"));
+    el.append(whoLine("from " + l.seller, l.sellerCard));
     const has = ownsThing(l.thing);
     const poor = state.pet.sparkles < l.price;
     const text = has ? "You have it" : "Buy " + l.price + " Sparkles";
@@ -202,7 +215,7 @@ function fillMarketSwaps(box) {
   grid.className = "skin-grid";
   for (const l of list) {
     const el = marketCard(l.thing);
-    el.append(line("from " + l.seller, "small"));
+    el.append(whoLine("from " + l.seller, l.sellerCard));
     const wants = document.createElement("div");
     wants.className = "market-wants";
     const pic = thingCanvas(l.want);
@@ -395,8 +408,9 @@ function fillMarketPrizes(box) {
   list.className = "leaderboard";
   p.leaders.forEach((x, i) => {
     const li = document.createElement("li");
-    li.textContent = x.name + ": " + x.points + " points";
-    if (i < 3 && p.pot > 0) li.textContent += " (" + Math.floor(p.pot * shares[i] / 100) + " Sparkles now)";
+    let text = x.name + ": " + x.points + " points";
+    if (i < 3 && p.pot > 0) text += " (" + Math.floor(p.pot * shares[i] / 100) + " Sparkles now)";
+    li.append(whoLine(text, x.card, ""));
     if (x.me) li.className = "me";
     list.append(li);
   });
