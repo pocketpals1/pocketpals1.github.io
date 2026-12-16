@@ -81,6 +81,12 @@ for (const [seed, label, name, goal, sparkles] of GARDEN_MILESTONES) {
   MILESTONES.push(milestone("harvest_" + seed + "_" + goal, name, "harvest_" + seed, goal, sparkles, "Garden"));
 }
 
+COUNTERS.potion = "Potions drunk";
+MILESTONES.push(
+  milestone("potion_5",  "Potion taster", "potion", 5,  30,  "Potions"),
+  milestone("potion_25", "Potion master", "potion", 25, 100, "Potions"),
+);
+
 // milestones you reach with these counters, that you don't have yet
 function newMilestones(counters, done) {
   return MILESTONES.filter(m => (counters[m.counter] || 0) >= m.goal && !done.includes(m.id));

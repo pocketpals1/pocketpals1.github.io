@@ -23,6 +23,10 @@ function newPet(palName, skinId) {
     friends: {},
     answered: {},
     garden: emptyGarden(),
+    potions: {},
+    potionDay: null,
+    potionsToday: 0,
+    luckyUntil: 0,
     waiting: ["sparrow"],
     lastVisitAt: Date.now(),
   };
@@ -46,7 +50,7 @@ function upgradeSave(save) {
     fillMissing(save, { skins: [...FREE_SKINS], items: [], bestScores: {}, wallets: {}, wrongCodes: [] });
   }
   if (save.pet) {
-    fillMissing(save.pet, { friends: {}, answered: {}, garden: emptyGarden() });
+    fillMissing(save.pet, { friends: {}, answered: {}, garden: emptyGarden(), potions: {}, potionDay: null, potionsToday: 0, luckyUntil: 0 });
     fillMissing(save, { counters: {}, milestones: [] });
     save.version = SAVE_VERSION;
   }
@@ -328,12 +332,61 @@ class LocalBackend {
     pet.friends[id] = after;
     pet.answered[id] = visits;
     pet.sparkles += sparkles;
+    const potion = this.rollPotion(answer, before);
     const logs = this.save.chatLogs || (this.save.chatLogs = {});
     const clean = (Array.isArray(lines) ? lines : []).slice(0, 30)
       .map(l => ({ who: l.who === "v" ? "v" : "p", text: String(l.text).slice(0, 200) }));
     logs[id] = [...(logs[id] || []), { at: Date.now(), lines: clean }].slice(-rule.logChats);
     this.write();
-    return { state: this.state(), sparkles, friendship: after, change: after - before };
+    return { state: this.state(), sparkles, friendship: after, change: after - before, potion };
+  }
+
+  // sometimes a visitor leaves a potion when you say a nice goodbye, a few a day at most
+  rollPotion(answer, friendship) {
+    const pet = this.save.pet;
+    const r = POTION_RULES;
+    const today = todayString();
+    if (pet.potionDay !== today) {
+      pet.potionDay = today;
+      pet.potionsToday = 0;
+    }
+    if (pet.potionsToday >= r.perDay) return null;
+    const chance = (r.chance[answer] || 0) + (answer === "kind" && friendship >= RULES.visitorAnswers.friendAt ? r.friendBonus : 0);
+    if (Math.random() >= chance) return null;
+    const id = pickPotion();
+    if ((pet.potions[id] || 0) >= r.maxEach) return null;
+    pet.potions[id] = (pet.potions[id] || 0) + 1;
+    pet.potionsToday += 1;
+    return id;
+  }
+
+  async drinkPotion(id) {
+    const r = POTION_RULES;
+    if (!POTIONS[id]) throw new Error("Unknown potion");
+    this.settle();
+    const pet = this.save.pet;
+    if (!(pet.potions[id] > 0)) throw new Error("You don't have that potion");
+    const now = Date.now();
+    if (id === "sprout") {
+      const growing = pet.garden.filter(p => p && plotNow(p).grown < 1);
+      if (!growing.length) throw new Error("Plant something first, nothing is growing");
+      for (const p of growing) {
+        p.growth += growSeconds(p.updatedAt, now, p.wetUntil) + r.sproutHours * 3600;
+        p.updatedAt = now;
+      }
+    }
+    if (id === "lucky") {
+      pet.luckyUntil = Math.min(now + r.luckyMaxMinutes * 60000, Math.max(now, pet.luckyUntil || 0) + r.luckyMinutes * 60000);
+    }
+    if (id === "glow") this.giveXp(r.xp);
+    if (id === "moon") this.change(pet, "energy", r.fill);
+    if (id === "giggle") this.change(pet, "fun", r.fill);
+    if (id === "bubble") this.change(pet, "clean", r.fill);
+    pet.potions[id] -= 1;
+    this.bump("potion");
+    this.award();
+    this.write();
+    return this.state();
   }
 
   async visitorLog(id) {
@@ -349,7 +402,8 @@ class LocalBackend {
     score = clamp(Math.floor(score), 0, Math.round(g.maxScore * GAME_LEVELS.points[level - 1]));
     this.settle();
     const pet = this.save.pet;
-    const sparkles = sparklesForScore(score);
+    const lucky = luckyLeft({ pet: this.save.pet }) > 0;
+    const sparkles = sparklesForScore(score) * (lucky ? 2 : 1);
     const xp = xpForScore(score);
     pet.sparkles += sparkles;
     for (const need of NEEDS) this.change(pet, need, g[need]);
@@ -368,7 +422,7 @@ class LocalBackend {
     const unlocked = newAchievements(this.save.bestScores, this.save.items);
     for (const a of unlocked) this.save.items.push(a.item);
     this.write();
-    return { state: this.state(), sparkles, xp, achievements: unlocked.map(a => a.id) };
+    return { state: this.state(), sparkles, xp, lucky, achievements: unlocked.map(a => a.id) };
   }
 
   async setSkin(skinId) {

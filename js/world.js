@@ -538,6 +538,17 @@ function drawWindowSky(ctx, x, y, w, h) {
   } else if (dark === 0) {
     px(ctx, x + 2, y + 2, 4, 2, "#b8c4bc");
   }
+  // today's weather outside, see js/garden.js
+  const weather = weatherNow();
+  const t = performance.now() / 1000;
+  if (weather === "rain" || weather === "snow") {
+    const rain = weather === "rain";
+    for (let i = 0; i < 7; i++) {
+      const fx = Math.abs(i * 7 + (rain ? 0 : Math.round(Math.sin(t + i)))) % w;
+      const fy = Math.floor((i * 5 + t * (rain ? 18 : 5)) % (h - 1));
+      px(ctx, x + fx, y + fy, 1, rain ? 2 : 1, rain ? "#a8bccc" : "#f4f0ec");
+    }
+  }
 }
 
 // stars over the garden, drawn on top of the darkness so they shine

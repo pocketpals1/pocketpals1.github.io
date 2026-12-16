@@ -9,7 +9,7 @@ const ROOMS = {
   living:   { name: "Living room", hint: "Tap your Pal to tickle it. Tap the scrapbook on the shelf to read your Pal's dreams." },
   kitchen:  { name: "Kitchen",     hint: "Drag food from the counter onto your Pal. Tap the fridge to buy more food." },
   bathroom: { name: "Bathroom",    hint: "Tap the bathtub to put your Pal in. Pick a soap on the shelf, then hold and rub your Pal. When it's all soapy the shower rinses it." },
-  bedroom:  { name: "Bedroom",     hint: "Tap the bed to tuck your Pal in, then tap the lamp to turn off the light." },
+  bedroom:  { name: "Bedroom",     hint: "Tap the bed to tuck your Pal in, then tap the lamp to turn off the light. Potions from visitors are on the shelf." },
 };
 
 // where each room puts your Pal when you walk in

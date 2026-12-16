@@ -569,13 +569,18 @@ async function endTalk() {
   const v = VISITORS[id];
   pal.hop = 0.4;
   pal.floaters.push({ icon: "heart", x: pal.x + 14, y: pal.y - 4, life: 1 });
+  const potion = said && said.potion ? " " + v.name + " also left you a " + POTIONS[said.potion].name +
+    ". It's on the potion shelf in the bedroom." : "";
   if (result.gift) {
     const gift = ITEMS[result.gift];
     const where = gift.slot === "soap" ? "It's on the bathroom shelf now." : "Put it in the garden with the Shop button.";
-    showVisitorPopup("A present!", v.name + " came " + VISITS_FOR_GIFT + " times and gave you a " + gift.name + ". " + where, id);
+    showVisitorPopup("A present!", v.name + " came " + VISITS_FOR_GIFT + " times and gave you a " + gift.name + ". " + where + potion, id);
   } else if (result.first) {
     showVisitorPopup("New visitor!", v.name + " came to say hi and left " + v.souvenir + ". It's in the Visitor book now." +
-      (result.tierDone ? " You met every " + VISITOR_TIERS[v.tier].name.toLowerCase() + " visitor! +50 Sparkles." : ""), id);
+      (result.tierDone ? " You met every " + VISITOR_TIERS[v.tier].name.toLowerCase() + " visitor! +50 Sparkles." : "") + potion, id);
+  } else if (potion) {
+    showVisitorPopup("A potion!", v.name + " waves goodbye and leaves a " + POTIONS[said.potion].name +
+      " for you. It's on the potion shelf in the bedroom.", id);
   } else {
     const total = result.sparkles + (said ? said.sparkles : 0);
     toast(v.name + " waves goodbye. " + (total >= 0 ? "+" : "") + total + " Sparkles" + friendshipNote(said));
@@ -620,6 +625,7 @@ function roomPointerDown(x, y) {
   if (room === "kitchen" && inBox(x, y, FRIDGE)) return openBox("fridge-box");
   if (room === "hallway" && inBox(x, y, VISITOR_BOOK)) return openBox("visitors-box");
   if (room === "living" && inBox(x, y, SCRAPBOOK_SHELF)) return openBox("scrapbook-box");
+  if (room === "bedroom" && inBox(x, y, POTION_SHELF)) return openBox("potion-box");
   if (room === "bathroom" && y >= SOAP_SHELF.y - 3 && y < SOAP_SHELF.y + 6 &&
       x >= SOAP_SHELF.x - 1 && x < SOAP_SHELF.x + Object.keys(SOAPS).length * SOAP_SHELF.step) {
     return openBox("soap-box");
@@ -780,7 +786,10 @@ function drawHome() {
   }
   if (room === "kitchen") drawKitchen(ctx, decor, roomState.dragging && roomState.dragging.food, pet.pantry);
   if (room === "bathroom") drawBathroom(ctx, decor, ownedSoaps(), pickedSoap());
-  if (room === "bedroom") drawBedroom(ctx, decor, roomState.lightsOff);
+  if (room === "bedroom") {
+    drawBedroom(ctx, decor, roomState.lightsOff);
+    drawPotionShelf(ctx, pet.potions || {});
+  }
   drawCurtains(ctx, room, decor);
   drawProps(ctx, room);
   drawCeilingLamp(ctx, room);
@@ -1061,7 +1070,7 @@ async function endMinigame(score) {
     if (!result) return;
     state = result.state;
     refreshPanel();
-    let text = "You scored " + score + " and got " + result.sparkles + " Sparkles!";
+    let text = "You scored " + score + " and got " + result.sparkles + " Sparkles!" + (result.lucky ? " Lucky potion doubled them!" : "");
     if (score > oldBest) text += " New high score!";
     toast(text);
     pal.hop = 0.4;
@@ -1157,6 +1166,7 @@ function openBox(id) {
   if (id === "scrapbook-box") fillScrapbook();
   if (id === "room-box") fillRoom();
   if (id === "garden-box") fillGardenBox();
+  if (id === "potion-box") fillPotions();
 }
 
 document.querySelectorAll("[data-open]").forEach(button => {
@@ -1308,7 +1318,7 @@ function card(drawSmall, text, buttonText, work, picked = false, locked = false,
       if (result) {
         state = result;
         refreshPanel();
-        for (const id of ["fridge-box", "soap-box", "scrapbook-box", "garden-box"]) {
+        for (const id of ["fridge-box", "soap-box", "scrapbook-box", "garden-box", "potion-box"]) {
           if (!$(id).classList.contains("hidden")) openBox(id);
         }
         if (!$("room-box").classList.contains("hidden")) fillRoom();
@@ -1417,6 +1427,29 @@ function fillGardenBox() {
       (id === using ? ". Using this one" : "");
     cans.append(card(c => drawCan(c, id, 9, 10), text, has ? "Yours" : "Buy for " + can.price,
       has || locked ? null : () => backend.buyItem(id), id === using, locked));
+  }
+}
+
+function fillPotions() {
+  const left = luckyLeft(state);
+  $("lucky-text").textContent = left > 0 ? "Lucky potion: games give double Sparkles for " + hoursText(left / 1000) + " more." : "";
+  const box = $("potion-list");
+  box.innerHTML = "";
+  for (const id of Object.keys(POTIONS)) {
+    const p = POTIONS[id];
+    const have = (state.pet.potions || {})[id] || 0;
+    const draw = c => {
+      c.save();
+      c.scale(2, 2);
+      drawBottle(c, p.color, 5, 3, have > 0);
+      c.restore();
+    };
+    box.append(card(draw, p.name + ", " + have + " left. " + p.text, "Drink",
+      have > 0 ? () => backend.drinkPotion(id).then(r => {
+        toast("Gulp! Your Pal drank the " + p.name.toLowerCase() + ". " + p.text + ".");
+        pal.hop = 0.4;
+        return r;
+      }) : null, false, have === 0));
   }
 }
 
