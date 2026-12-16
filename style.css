@@ -475,3 +475,27 @@ select { font: inherit; padding: 4px; }
 @media (orientation: landscape) and (max-height: 520px) {
   #toast { grid-column: auto; grid-row: auto; font-size: 13px; }
 }
+
+.mail-paper {
+  background: #e8dcc4;
+  color: #2e2418;
+  padding: 10px 14px;
+  border: 3px solid #6e5438;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.mail-paper h3 {
+  border-bottom: 2px solid #6e5438;
+  margin: 10px 0 6px;
+  color: #2e2418;
+}
+.mail-headline {
+  font-weight: bold;
+  margin-bottom: 0;
+}
+.mail-letter {
+  font-style: italic;
+}
+.mail-date {
+  opacity: 0.8;
+  font-size: 0.9em;
+}

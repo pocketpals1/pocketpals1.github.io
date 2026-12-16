@@ -778,6 +778,7 @@ function drawHome() {
   if (room === "garden") {
     drawGarden(ctx, roomState.ballX);
     drawWeatherGround(ctx);
+    drawMailbox(ctx, hasNewMail());
   }
   if (room === "hallway") drawHallway(ctx, decor);
   if (room === "living") {
@@ -1167,6 +1168,7 @@ function openBox(id) {
   if (id === "room-box") fillRoom();
   if (id === "garden-box") fillGardenBox();
   if (id === "potion-box") fillPotions();
+  if (id === "mail-box") fillMail();
 }
 
 document.querySelectorAll("[data-open]").forEach(button => {
@@ -1339,6 +1341,10 @@ function plotAt(x, y) {
 }
 
 function tapGarden(x, y) {
+  if (inBox(x, y, MAILBOX)) {
+    openBox("mail-box");
+    return true;
+  }
   if (inBox(x, y, CAN_SPOT)) {
     gardenPlot = state.pet.garden.findIndex(p => !p);
     openBox("garden-box");
@@ -1428,6 +1434,30 @@ function fillGardenBox() {
     cans.append(card(c => drawCan(c, id, 9, 10), text, has ? "Yours" : "Buy for " + can.price,
       has || locked ? null : () => backend.buyItem(id), id === using, locked));
   }
+}
+
+function fillMail() {
+  const mail = todaysMail(Object.keys(state.pet.visitors || {}));
+  markMailRead();
+  $("mail-date").textContent = mail.date + ". Weather: " + mail.weather;
+  const paper = $("mail-paper");
+  paper.innerHTML = "";
+  const add = (tag, text, cls) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (cls) el.className = cls;
+    paper.append(el);
+  };
+  add("h3", "News");
+  for (const n of mail.news) {
+    add("p", n.title, "mail-headline");
+    add("p", n.text);
+  }
+  add("h3", mail.extra.title);
+  add("p", mail.extra.text, mail.extra.kind === "letter" ? "mail-letter" : "");
+  add("h3", "Tip of the day");
+  add("p", mail.tip);
+  add("p", "A new Pocket Post comes every day.", "mail-date");
 }
 
 function fillPotions() {
