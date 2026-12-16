@@ -127,6 +127,17 @@ function foodEffect(food, skin) {
 }
 
 // Sparkles you get when you reach a new level, with a bonus every 5th level
+// higher levels need more XP: what you earn is shrunk a bit more every level.
+// Same formula as private.give_xp in sql/008_levels_and_couches.sql
+function xpGain(amount, level) {
+  return Math.ceil((amount * 100) / (100 + 10 * (level - 1)));
+}
+
+// the item you get for reaching a level, if there is one
+function levelItem(level) {
+  return Object.keys(ITEMS).find(id => ITEMS[id].levelReward === level) || null;
+}
+
 function levelReward(level) {
   return 10 * level + (level % 5 === 0 ? 50 : 0);
 }

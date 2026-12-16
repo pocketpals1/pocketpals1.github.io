@@ -447,12 +447,14 @@ select { font: inherit; padding: 4px; }
 #toast {
   position: fixed;
   left: 50%;
-  top: 18%;
+  top: max(8px, env(safe-area-inset-top));
   transform: translateX(-50%);
   z-index: 9;
-  max-width: min(90vw, 520px);
+  width: max-content;
+  max-width: min(92vw, 560px);
   margin: 0;
-  padding: 10px 16px;
+  padding: 6px 12px;
+  font-size: 15px;
   background: #f4e4a0;
   color: #2a1e18;
   border: 3px solid #241a18;
@@ -471,5 +473,5 @@ select { font: inherit; padding: 4px; }
   100% { transform: translateX(-50%) scale(1); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  #toast { grid-column: auto; grid-row: auto; top: 14%; font-size: 14px; }
+  #toast { grid-column: auto; grid-row: auto; font-size: 13px; }
 }

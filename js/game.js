@@ -274,7 +274,7 @@ function goToRoom(id) {
   pal.idleTime = 0;
   pal.floaters = [];
   Object.assign(roomState, {
-    dragging: null, scrub: 0, rinse: 0, suds: [], inBed: false, inTub: false, lightsOff: false, ballX: 30, ballSpeed: 0, dream: null,
+    dragging: null, scrub: 0, rinse: 0, suds: [], inBed: false, inTub: false, onCouch: false, lightsOff: false, ballX: 30, ballSpeed: 0, dream: null,
   });
   if (id === "garden") checkVisitors();
   const index = ROOM_ORDER.indexOf(id);
@@ -328,6 +328,46 @@ async function feed(food) {
   }
   if (!state.pet.pantry[food]) toast("That was the last " + food + ". Tap the fridge to buy more.");
   if ($("fridge-box").classList.contains("hidden") === false) fillFridge();
+}
+
+// a couch placed in this room, with where it stands
+function couchHere() {
+  const decor = decorFor(state.pet, room);
+  const spots = ROOM_SPOTS[room] || [];
+  for (let i = 0; i < spots.length; i++) {
+    const f = FURNITURE[decor.spots[i]];
+    if (f && f.couch) {
+      const w = f.rows[0].length;
+      return { x: spots[i].x - Math.floor(w / 2), y: spots[i].y - f.rows.length, w, h: f.rows.length, spot: spots[i] };
+    }
+  }
+  return null;
+}
+
+// tap the couch to sit down, tap your Pal to hop off again
+function tapCouch(x, y) {
+  if (pal.anim || busy) return false;
+  const c = couchHere();
+  if (!c) return false;
+  if (roomState.onCouch && overPal(x, y)) {
+    roomState.onCouch = false;
+    Object.assign(pal, ROOM_START[room]);
+    pal.targetX = pal.x;
+    pal.hop = 0.4;
+    return true;
+  }
+  if (!roomState.onCouch && inBox(x, y, c) && !overPal(x, y)) {
+    roomState.onCouch = true;
+    pal.x = c.spot.x - 10;
+    pal.y = c.y - 9;
+    pal.targetX = pal.x;
+    pal.facingLeft = false;
+    pal.hop = 0.4;
+    music.sfx("pop");
+    toast(state.pet.name + " sinks into the comfy couch. Tap your Pal to hop off.");
+    return true;
+  }
+  return false;
 }
 
 function climbIntoTub() {
@@ -584,6 +624,7 @@ function roomPointerDown(x, y) {
       x >= SOAP_SHELF.x - 1 && x < SOAP_SHELF.x + Object.keys(SOAPS).length * SOAP_SHELF.step) {
     return openBox("soap-box");
   }
+  if (tapCouch(x, y)) return;
   if (!(room === "bathroom" && overPal(x, y)) && tapProp(room, x, y)) return;
   if (room === "garden" && Math.abs(x - (roomState.ballX + 2)) < 5 && y > 54) {
     roomState.ballSpeed = (x < pal.x + 10 ? -1 : 1) * (50 + Math.random() * 30);
@@ -682,7 +723,7 @@ function updateHome(dt) {
       roomState.ballSpeed *= -0.8;
       tickle();
     }
-  } else if (room === "living" && pal.idleTime < 30) {
+  } else if (room === "living" && pal.idleTime < 30 && !roomState.onCouch) {
     // wander around the room now and then
     pal.wanderTimer -= dt;
     if (pal.wanderTimer <= 0) {
@@ -1219,8 +1260,9 @@ function fillRoom() {
     label.textContent = f.name;
     const button = document.createElement("button");
     const has = state.items.includes(id);
-    button.textContent = has ? "Owned" : "Buy " + f.price + " Sparkles";
-    button.disabled = has;
+    const locked = f.minLevel && levelFromXp(state.pet.xp) < f.minLevel;
+    button.textContent = has ? "Owned" : locked ? "Unlocks at level " + f.minLevel + " (" + f.price + " Sparkles)" : "Buy " + f.price + " Sparkles";
+    button.disabled = has || locked;
     button.onclick = async () => {
       const result = await act(() => backend.buyItem(id));
       if (result) {
@@ -1576,8 +1618,14 @@ $("popup-ok").onclick = () => $("popup").classList.add("hidden");
 function showLevelUp(from, to) {
   let sparkles = 0;
   for (let level = from + 1; level <= to; level++) sparkles += levelReward(level);
-  const text = state.pet.name + " is now level " + to + "! You got " + sparkles + " Sparkles." +
-    " Next level gives " + levelReward(to + 1) + " Sparkles.";
+  let text = state.pet.name + " is now level " + to + "! You got " + sparkles + " Sparkles.";
+  for (let level = from + 1; level <= to; level++) {
+    const item = levelItem(level);
+    if (item) text += " And a present: the " + ITEMS[item].name + "! It's in the Wardrobe.";
+  }
+  const unlocked = Object.values(ITEMS).filter(i => i.minLevel > from && i.minLevel <= to);
+  if (unlocked.length) text += " New in the shops: " + unlocked.map(i => i.name).join(", ") + ".";
+  text += " Next level gives " + levelReward(to + 1) + " Sparkles.";
   showPopup("Level up!", text, state.pet.skin);
   pal.hop = 0.4;
 }
@@ -1614,9 +1662,15 @@ function itemCard(id, skinId, refresh) {
   } else if (has) {
     button.textContent = "Owned";
     button.disabled = true;
+  } else if (item.levelReward) {
+    button.textContent = "Level " + item.levelReward + " present";
+    button.disabled = true;
   } else if (item.price === 0) {
     const a = achievementFor(id);
     button.textContent = "Score " + a.score + " in " + GAMES[a.game].name;
+    button.disabled = true;
+  } else if (item.minLevel && levelFromXp(pet.xp) < item.minLevel) {
+    button.textContent = "Unlocks at level " + item.minLevel + " (" + itemPrice(item) + ")";
     button.disabled = true;
   } else {
     button.textContent = "Buy " + itemPrice(item);
@@ -1643,6 +1697,7 @@ function fillWardrobe() {
     const ids = Object.keys(ITEMS).filter(id => {
       const item = ITEMS[id];
       if (item.slot !== slot) return false;
+      if (item.levelReward) return true;
       if (item.price === 0) return achievementFor(id) !== undefined;
       return !item.animal || (item.animal === pet.skin && state.items.includes(id));
     });

@@ -92,9 +92,11 @@ class LocalBackend {
   giveXp(amount) {
     const pet = this.save.pet;
     const oldLevel = levelFromXp(pet.xp);
-    pet.xp += amount;
+    pet.xp += xpGain(amount, oldLevel);
     for (let level = oldLevel + 1; level <= levelFromXp(pet.xp); level++) {
       pet.sparkles += levelReward(level);
+      const item = levelItem(level);
+      if (item && !this.save.items.includes(item)) this.save.items.push(item);
     }
   }
 
@@ -369,6 +371,7 @@ class LocalBackend {
     const item = ITEMS[itemId];
     if (!item || item.price === 0) throw new Error("You can't buy that");
     if (this.save.items.includes(itemId)) throw new Error("You already have that one");
+    if (item.minLevel && levelFromXp(pet.xp) < item.minLevel) throw new Error("That unlocks at level " + item.minLevel);
     if (item.animal) {
       const have = this.save.wallets[item.animal] || 0;
       if (have < item.price) throw new Error("Not enough " + currencyName(item.animal));

@@ -164,6 +164,113 @@ const ITEMS = {
     ],
   },
 
+  // ---------- fancy things that unlock at higher levels ----------
+  silkbow: {
+    name: "Silk bow", minLevel: 6,
+    slot: "neck", price: 250,
+    x: 6, y: 10,
+    colors: { r: "#a8443a", R: "#7e2a22", k: "#5e1e18" },
+    rows: [
+      "rr....rr",
+      "rRr..rRr",
+      "rRRkkRRr",
+      "rRr..rRr",
+      "rr....rr",
+    ],
+  },
+  velvetcape: {
+    name: "Velvet cape", minLevel: 8,
+    slot: "top", price: 450,
+    x: 0, y: 9, onBody: "bl",
+    colors: { v: "#5a3e7a", V: "#3a2a5a", y: "#e8c860" },
+    rows: [
+      "vvvvvvvvvyyvvvvvvvvv",
+      "VvvvvvvvvvvvvvvvvvvV",
+      "VVvvvvvvvvvvvvvvvvVV",
+      "VVVvvvvvvvvvvvvvvVVV",
+      "VVVVvvvvvvvvvvvvVVVV",
+    ],
+  },
+  starglasses: {
+    name: "Star glasses", minLevel: 10,
+    slot: "eyes", price: 500,
+    x: 3, y: 3,
+    colors: { y: "#e8c860", Y: "#b08a3a" },
+    rows: [
+      "..y.......y...",
+      ".yyy.....yyy..",
+      "yyYyyyyyyyYyy.",
+      ".yyy.....yyy..",
+      ".y.y.....y.y..",
+    ],
+  },
+  crown: {
+    name: "Little crown", minLevel: 15,
+    slot: "hat", price: 900,
+    x: 5, y: -5,
+    colors: { y: "#e8c860", Y: "#b08a3a", r: "#a8443a", b: "#4a6070" },
+    rows: [
+      "y...y...y.",
+      "yy.yyy.yy.",
+      "yyyyyyyyy.",
+      "yrYYbYYry.",
+      "YYYYYYYYY.",
+    ],
+  },
+
+  // ---------- presents for reaching a level, they can't be bought ----------
+  leafcrown: {
+    name: "Leaf crown", levelReward: 5, gift: true,
+    slot: "hat", price: 0,
+    x: 4, y: -2,
+    colors: { g: "#6e8a4a", G: "#4e6a30" },
+    rows: [
+      "g.g..g..g.g.",
+      "GgGggGggGgG.",
+      "GGGGGGGGGGG.",
+    ],
+  },
+  moonpendant: {
+    name: "Moon pendant", levelReward: 10, gift: true,
+    slot: "neck", price: 0,
+    x: 6, y: 9,
+    colors: { k: "#5a4e5e", w: "#e8e0c0" },
+    rows: [
+      "k......k",
+      ".k....k.",
+      "..k..k..",
+      "...ww...",
+      "..w.....",
+      "...ww...",
+    ],
+  },
+  starrycloak: {
+    name: "Starry cloak", levelReward: 15, gift: true,
+    slot: "top", price: 0,
+    x: 0, y: 9, onBody: "bl",
+    colors: { n: "#2e2a3a", y: "#e8c860" },
+    rows: [
+      "nnnnnnnnnnnnnnnnnnnn",
+      "nnnynnnnnnnnnnnynnnn",
+      "nnnnnnnnnynnnnnnnnnn",
+      "nnnnnnynnnnnnnnnnnyn",
+      "nnnnnnnnnnnnnynnnnnn",
+    ],
+  },
+  goldmonocle: {
+    name: "Gold monocle", levelReward: 20, gift: true,
+    slot: "eyes", price: 0,
+    x: 4, y: 4,
+    colors: { y: "#e8c860", k: "#b08a3a" },
+    rows: [
+      "........yyyy",
+      "........y..y",
+      "........y..y",
+      "........yyyy",
+      ".........k..",
+    ],
+  },
+
   // ---------- Waffle deer shop (Acorns) ----------
   wd_scarf: {
     name: "Waffle scarf", animal: "waffledeer",

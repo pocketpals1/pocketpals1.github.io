@@ -240,18 +240,46 @@ for (const id of Object.keys(FURNITURE)) {
   ITEMS[id] = { ...FURNITURE[id], slot: "furniture" };
 }
 
+// couches: tap one and your Pal sits on it. Fancy ones unlock at higher levels
+const COUCH_ROWS = [
+  "..oooooooooooooooooooooooooo..",
+  ".obbbbbbbbbbbbbbbbbbbbbbbbbbo.",
+  ".obbbbbbbbbbbbbbbbbbbbbbbbbbo.",
+  ".obbbbbbbbbbbbbbbbbbbbbbbbbbo.",
+  "ooaaoccccccccccccccccccccoaaoo",
+  "oaaaoccccccccccccccccccccoaaao",
+  "oaaaossssssssssssssssssssoaaao",
+  "oaaaaaaaaaaaaaaaaaaaaaaaaaaaao",
+  "oaaaaaaaaaaaaaaaaaaaaaaaaaaaao",
+  "oooooooooooooooooooooooooooooo",
+  ".oo........................oo.",
+];
+
+function couch(name, price, colors, minLevel = 0) {
+  return { name, price, minLevel, couch: true, colors: { o: "#2e1e14", ...colors }, rows: COUCH_ROWS };
+}
+
+Object.assign(FURNITURE, {
+  couch_brown: couch("Old brown couch", 0, { b: "#6e4a30", c: "#8a5a3a", a: "#5a3a24", s: "#a0704a" }),
+  couch_plum:  couch("Plum couch", 90, { b: "#5a3a52", c: "#7a5a72", a: "#4a2e44", s: "#9a7a92" }),
+  couch_sage:  couch("Sage couch", 90, { b: "#4e5a40", c: "#6e7a5a", a: "#3e4a30", s: "#8a9a72" }),
+  couch_rust:  couch("Rust couch", 120, { b: "#7a3622", c: "#9a4a30", a: "#5e2a1a", s: "#b8684a" }),
+  couch_velvet: couch("Velvet couch", 450, { b: "#3a2a5a", c: "#5a3e7a", a: "#2a1e44", s: "#e8c860" }, 8),
+  couch_star:  couch("Starry couch", 800, { b: "#2e2a3a", c: "#3e3a5a", a: "#1e1a2a", s: "#e8c860" }, 15),
+});
+
 // where furniture can go in each room. x is the middle, y is where it stands
 const ROOM_SPOTS = {
   garden:   [{ x: 12, y: 52 }, { x: 32, y: 52 }, { x: 52, y: 52 }, { x: 72, y: 52 }, { x: 92, y: 52 }, { x: 116, y: 52 }],
   hallway:  [{ x: 62, y: 55 }, { x: 96, y: 55 }],
-  living:   [{ x: 12, y: 55 }, { x: 64, y: 64 }, { x: 118, y: 55 }],
+  living:   [{ x: 12, y: 55 }, { x: 64, y: 64 }, { x: 118, y: 55 }, { x: 40, y: 51 }],
   kitchen:  [{ x: 114, y: 62 }, { x: 122, y: 66 }],
   bathroom: [{ x: 14, y: 55 }, { x: 110, y: 55 }],
   bedroom:  [{ x: 38, y: 55 }, { x: 58, y: 55 }],
 };
 
 const DEFAULT_DECOR = {
-  living: { wall: "stripes", floor: "default", spots: [null, "rug_rust", "plant"], curtain: "rust" },
+  living: { wall: "stripes", floor: "default", spots: [null, "rug_rust", "plant", "couch_brown"], curtain: "rust" },
   bedroom: { wall: "default", floor: "default", spots: [], curtain: "plum" },
 };
 
@@ -260,7 +288,11 @@ const INDOOR = ["hallway", "living", "kitchen", "bathroom", "bedroom"];
 
 function decorFor(pet, roomId) {
   const base = DEFAULT_DECOR[roomId] || { wall: "default", floor: "default", spots: [], curtain: "cream" };
-  return { ...base, ...((pet.decor || {})[roomId] || {}) };
+  const decor = { ...base, ...((pet.decor || {})[roomId] || {}) };
+  // a new spot that an older save doesn't know yet gets its default
+  const spots = [...(decor.spots || [])];
+  base.spots.forEach((id, i) => { if (spots[i] === undefined) spots[i] = id; });
+  return { ...decor, spots };
 }
 
 function drawFurniture(ctx, roomId, decor, spots = ROOM_SPOTS[roomId]) {
