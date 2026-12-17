@@ -63,7 +63,9 @@ async function twoFactor() {
     issuer: "Pocket Pals",
   });
   factorId = made.id;
-  $("a-qr").src = made.totp.qr_code;
+  // the Auth server sends the bare <svg>, supabase-js normally adds the data: part
+  const qr = made.totp.qr_code || "";
+  $("a-qr").src = qr.startsWith("data:") ? qr : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr);
   $("a-secret").textContent = made.totp.secret;
   show("a-enroll", "a-code");
   $("a-code-input").focus();
