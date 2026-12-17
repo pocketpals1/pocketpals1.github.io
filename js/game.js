@@ -2685,6 +2685,30 @@ function loop(now) {
 // a little Pal walks along the bar and lights a lantern every few steps
 
 const LOADING_TEXTS = ["Lighting the lanterns...", "Fluffing the pillows...", "Baking waffles...", "Waking up your Pal..."];
+const XMAS_LOADING_TEXTS = ["Hanging the stockings...", "Lighting the lanterns...", "Baking gingerbread...", "Waking up your Pal..."];
+
+// at Christmas every Pal on the loading screen gets a Santa hat, the first one is the cat
+const SANTA_HAT = {
+  x: 0, y: -9,
+  colors: { k: "#4a2420", r: "#b0362c", R: "#d8584a", w: "#f4ead8", W: "#c8bcaa" },
+  rows: [
+    "..............kkk...",
+    "...........kkkwwwk..",
+    ".........kkrrkwwWk..",
+    ".......kkrrrrrkkk...",
+    ".....kkrRRrrrrrk....",
+    "...krrRRrrrrrrrrk...",
+    "..krRRrrrrrrrrrrrk..",
+    ".kwwwwwwwwwwwwwwwwk.",
+    ".kwWwwwwwWwwwwwWwwk.",
+    "..kkkkkkkkkkkkkkkk..",
+  ],
+};
+
+function drawLoadingPal(c, skin, x, y) {
+  drawPal(c, skin, x, y, "happy");
+  if (currentSeason() === "christmas") drawGrid(c, SANTA_HAT.rows, Math.round(x) + SANTA_HAT.x, Math.round(y) + SANTA_HAT.y, SANTA_HAT.colors);
+}
 
 function showLoading(work, texts = LOADING_TEXTS, skin = "dog", onDone = null) {
   const c = $("loading-canvas").getContext("2d");
@@ -2718,7 +2742,7 @@ function showLoading(work, texts = LOADING_TEXTS, skin = "dog", onDone = null) {
 
     const walkX = 2 + progress * 100;
     const step = Math.floor(now / 150) % 2;
-    drawPal(c, skin, walkX, 15 + step, "happy");
+    drawLoadingPal(c, skin, walkX, 15 + step);
 
     $("loading-text").textContent = texts[Math.min(texts.length - 1, Math.floor(progress * texts.length))];
     if (progress >= 1) {
@@ -2732,6 +2756,11 @@ function showLoading(work, texts = LOADING_TEXTS, skin = "dog", onDone = null) {
   requestAnimationFrame(frame);
 }
 
-showLoading(start());
+if (currentSeason() === "christmas") {
+  $("loading-text").textContent = XMAS_LOADING_TEXTS[0];
+  showLoading(start(), XMAS_LOADING_TEXTS, "cat");
+} else {
+  showLoading(start());
+}
 // the scripts after this one (hotspots, market, photo...) must be loaded before the first frame draws
 document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(loop));

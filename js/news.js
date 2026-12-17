@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.36",
+    on: "2026-12-17",
+    items: [
+      "Merry Christmas! The cat wears a Santa hat on the loading screen, and your Pal gets one too when you travel",
+    ],
+  },
+  {
     version: "1.35",
     on: "2026-12-17",
     items: [
