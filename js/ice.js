@@ -122,7 +122,7 @@ const PADDLE_HINT = PLACES.pond.hint;
 function iceHints() {
   const frozen = pondFrozen();
   PLACES.pond.hint = ROOMS.pond.hint = frozen
-    ? "The pond is frozen! Tap the ice to go skating, the dock to fish through the ice, the blanket for a picnic or the pebbles to look for treasure."
+    ? "The pond is frozen! Tap the ice to go skating, the dock to fish through the ice, the blanket for a picnic or the pebbles to look for treasure. Tap Lily the frog to chat."
     : PADDLE_HINT;
 }
 iceHints();

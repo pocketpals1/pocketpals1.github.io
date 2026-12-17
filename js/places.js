@@ -12,9 +12,9 @@ const PLACES = {
   park_meadow:   { group: "park", name: "Meadow",          tune: "park", outdoor: true,
                    hint: "Tap the kite, the seesaw, the roundabout or the hopscotch squares." },
   market:        { group: "market", name: "Supermarket",   tune: "market",
-                   hint: "Tap the shelves to shop, today's deals are half price. Tap the trolley, the gumball machine or the cashier. Walk right for the bakery and the gift corner." },
+                   hint: "Tap the shelves to shop, today's deals are half price. Tap the trolley, the gumball machine or Mrs. Burrow the cashier to chat. Walk right for the bakery and the gift corner." },
   market_bakery: { group: "market", name: "Bakery",        tune: "market",
-                   hint: "Tap the baker for treats you can only get here. Try a free sample, or put your Pal on the big scale. The fruit crates have the normal food." },
+                   hint: "Tap the counter for treats you can only get here, or Juniper the baker to chat. Try a free sample, or put your Pal on the big scale. The fruit crates have the normal food." },
   market_gifts:  { group: "market", name: "Gift corner",   tune: "market",
                    hint: "Tap the clothes rack for clothes only sold here. Tap the photo booth or the duck ride." },
 };
@@ -133,23 +133,6 @@ const GIFTS = {
   photo:    { x: 56, y: 6,  w: 26, h: 44 },
   duckride: { x: 90, y: 26, w: 32, h: 30 },
 };
-
-const BAKER_LINES = [
-  "Fresh croissants, still warm!",
-  "The cupcakes are my grandma's recipe. Don't tell anyone.",
-  "Hot cocoa is the best thing on a rainy day.",
-  "You won't find these treats anywhere else in town.",
-  "I taste every carrot cake myself. For safety.",
-];
-
-const CASHIER_LINES = [
-  "Hello! Lovely day for shopping.",
-  "Did you see today's deals? Half the shop is talking about them.",
-  "Your Pal is very polite. Most customers try to eat the samples.",
-  "We get fresh berries every morning. Well, most mornings.",
-  "No running with the trolley! Okay, maybe a little bit.",
-  "Have a nice day, and say hi to the ducks in the park for me.",
-];
 
 // what your Pal is doing right now outside: { kind, t, length }
 let outsideAct = null;

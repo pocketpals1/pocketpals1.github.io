@@ -55,7 +55,7 @@ function upgradeSave(save) {
     fillMissing(save, { skins: [...FREE_SKINS], items: [], bestScores: {}, wallets: {}, wrongCodes: [] });
   }
   if (save.pet) {
-    fillMissing(save.pet, { friends: {}, answered: {}, garden: emptyGarden(), potions: {}, potionDay: null, potionsToday: 0, luckyUntil: 0, outsideAt: {},
+    fillMissing(save.pet, { friends: {}, answered: {}, garden: emptyGarden(), potions: {}, potionDay: null, potionsToday: 0, luckyUntil: 0, outsideAt: {}, townFriends: {},
                                warmth: WARMTH.comfy, warmthAt: Date.now(), cozyOn: null, cozyCount: 0 });
     fillMissing(save, { counters: {}, milestones: [], profile: emptyProfile() });
     save.version = SAVE_VERSION;
@@ -744,6 +744,26 @@ class LocalBackend {
     this.award();
     this.write();
     return this.state();
+  }
+
+  // a heart once a day per townsfolk, Sparkles at 3, 6 and 10 hearts. Same as chat_with in sql/026_town_friends.sql
+  async chatWith(who) {
+    if (!FOLK[who]) throw new Error("Nobody by that name here");
+    const pet = this.save.pet;
+    const friends = pet.townFriends || (pet.townFriends = {});
+    const f = friends[who] || (friends[who] = { hearts: 0, day: null });
+    const today = new Date().toISOString().slice(0, 10);
+    let earned = false;
+    let gift = 0;
+    if (f.day !== today && f.hearts < FOLK_MAX_HEARTS) {
+      earned = true;
+      f.hearts++;
+      gift = FOLK_GIFTS[f.hearts] || 0;
+      pet.sparkles += gift;
+    }
+    f.day = today;
+    this.write();
+    return { friendship: f.hearts, earned, gift, state: this.state() };
   }
 
   async shopFood(food, count) {

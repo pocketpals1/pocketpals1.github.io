@@ -4,13 +4,13 @@
 
 Object.assign(PLACES, {
   cafe:     { name: "Crumb Café", tune: "cafe",
-              hint: "Tap the cake cabinet, the cocoa machine or the cookie jar for a treat. Tap a table to sit down or the baker to chat.",
+              hint: "Tap the cake cabinet, the cocoa machine or the cookie jar for a treat. Tap a table to sit down or Barley the baker to chat.",
               travel: ["Walking to the café...", "Smelling fresh bread...", "Here we are!"] },
   salon:    { name: "Fluff & Puff salon", tune: "salon",
               hint: "Tap the tub for a wash, the dryer for a fluff up, the brushes for a brush. The mirror lets you change your look.",
               travel: ["Walking to the salon...", "Hearing the hair dryers...", "Here we are!"] },
   library:  { name: "Library", tune: "library",
-              hint: "Tap the shelves to read a story, the beanbag for a quiet rest or the owl to chat. Shh!",
+              hint: "Tap the shelves to read a story, the beanbag for a quiet rest or Mrs. Inkwing the owl to chat. Shh!",
               travel: ["Walking to the library...", "Tiptoeing in...", "Here we are!"] },
   pond:     { name: "Willow pond", tune: "pond", outdoor: true,
               hint: "Tap the dock to go fishing, the water to paddle, the blanket for a picnic or the pebbles to look for treasure.",
@@ -163,37 +163,6 @@ const VET = {
   jar:      { x: 114, y: 22, w: 12, h: 12 },
 };
 
-const TOWN_LINES = {
-  baker: [
-    "Welcome to Crumb Café! Everything is baked this morning.",
-    "The secret is a pinch of cinnamon. Don't tell anyone.",
-    "Cocoa is best when it's too hot, so blow on it first.",
-    "A visitor from the garden asked for crumbs once. I gave them a whole roll.",
-    "I bake at night when the town is quiet. The oven keeps me warm.",
-  ],
-  owl: [
-    "Hoo. Welcome to the library. Inside voices, please.",
-    "Every book here was brought from the Hollow Wood, one by one.",
-    "Shh... someone is napping on the beanbag. Oh wait, that was you.",
-    "My favourite book? The one I haven't read yet.",
-    "You may read as much as you like. Books never run out of stories.",
-  ],
-  keeper: [
-    "Welcome, darling! Everything here is one of a kind.",
-    "I spin the silk myself. Moths are very good at that.",
-    "That outfit? Simply perfect. Turn around, let me see.",
-    "New things come in when the seasons change. Keep an eye out!",
-    "The fitting room has a very flattering lamp.",
-  ],
-  doctor: [
-    "Hello! I'm Dr. Bramble. Let's see how your Pal is doing.",
-    "Plenty of sleep, good food and a bit of play. That's my whole secret.",
-    "A tonic helps when your Pal feels poorly, but don't forget the cuddles.",
-    "Brave Pals get a lollipop from the jar.",
-    "I've been a doctor for ninety years. Tortoises take their time.",
-  ],
-};
-
 // short stories from the library shelves
 const LIBRARY_BOOKS = [
   { title: "The Lantern Keeper", text: "Deep in the Hollow Wood an old badger lit one lantern every night, so nobody would lose their way. One night a small fox asked why. \"Because someone lit one for me once,\" said the badger, and handed the fox a match." },
@@ -205,24 +174,6 @@ const LIBRARY_BOOKS = [
   { title: "The Quiet Shop", text: "In a town nobody remembers was a shop that sold only silence. People came in after loud days and bought a jar. The shopkeeper never got rich, but everybody slept very well." },
 ];
 
-function lineFor(who) {
-  if (who === "doctor") {
-    const stats = currentStats();
-    const low = NEEDS.filter(n => stats[n] < 25);
-    if (low.length) return "Oh dear, your Pal looks poorly. Low on " + low.join(" and ") + ". A checkup or a tonic will help, and some rest at home.";
-  }
-  const list = TOWN_LINES[who];
-  return list[Math.floor(Math.random() * list.length)];
-}
-
-const TOWN_NAMES = { baker: "Baker", owl: "Librarian", keeper: "Madame Moth", doctor: "Dr. Bramble" };
-
-function chat(who) {
-  toast(TOWN_NAMES[who] + ": " + lineFor(who));
-  music.sfx("pop");
-  return true;
-}
-
 // tap in a town place, true when something happened
 function townPointerDown(x, y) {
   const doIt = kind => (outsideWork(kind), true);
@@ -230,7 +181,6 @@ function townPointerDown(x, y) {
     if (inBox(x, y, CAFE.cake)) return doIt("cake");
     if (inBox(x, y, CAFE.cocoa)) return doIt("cocoa");
     if (inBox(x, y, CAFE.jar)) return doIt("biscuit");
-    if (inBox(x, y, CAFE.baker)) return chat("baker");
     if (inBox(x, y, CAFE.table)) return doIt("cafetable");
   } else if (room === "salon") {
     if (inBox(x, y, SALON.mirror)) {
@@ -242,7 +192,6 @@ function townPointerDown(x, y) {
     if (inBox(x, y, SALON.dryer)) return doIt("dryer");
     if (inBox(x, y, SALON.brush)) return doIt("brush");
   } else if (room === "library") {
-    if (inBox(x, y, LIBRARY.owl)) return chat("owl");
     if (inBox(x, y, LIBRARY.shelves)) return doIt("read");
     if (inBox(x, y, LIBRARY.nook)) return doIt("nook");
   } else if (room === "pond") {
@@ -263,14 +212,12 @@ function townPointerDown(x, y) {
       fillWardrobe();
       return true;
     }
-    if (inBox(x, y, BOUTIQUE.keeper)) return chat("keeper");
     if (inBox(x, y, BOUTIQUE.mannequin)) {
       toast("The mannequin wears this week's pick: " + ITEMS[mannequinItem()].name + ". Find it on the rack.");
       return true;
     }
     if (inBox(x, y, BOUTIQUE.spot)) return doIt("twirl");
   } else if (room === "vet") {
-    if (inBox(x, y, VET.doctor)) return chat("doctor");
     if (inBox(x, y, VET.table)) return doIt("checkup");
     if (inBox(x, y, VET.cabinet)) return doIt("tonic");
     if (inBox(x, y, VET.scale)) return doIt("vetscale");

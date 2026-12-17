@@ -14,7 +14,7 @@ function placeSpots() {
 
 // everything in the current room you can tap, as boxes in canvas pixels
 function hotspots() {
-  if (PLACES[room]) return placeSpots();
+  if (PLACES[room]) return placeSpots().concat(folkSpots());
   const spots = [];
   const lamp = CEILING_LAMPS[room];
   if (lamp) spots.push(lamp);

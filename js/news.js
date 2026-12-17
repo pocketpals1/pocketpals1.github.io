@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.21",
+    on: "2026-12-17",
+    items: [
+      "Someone to talk to in every place! Meet Gertie the goose, Otto the otter, Clover the lamb, Fennel, Coco and Lily the frog",
+      "Mrs. Burrow the cashier, the bakers, the owl, Madame Moth and Dr. Bramble have lots more to say",
+      "Pick what to ask. Chat every day for a heart, and good friends give you Sparkles",
+    ],
+  },
+  {
     version: "1.20",
     on: "2026-12-17",
     items: [

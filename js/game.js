@@ -629,6 +629,10 @@ function showTalkLine() {
     showGoodbyeChoice();
     return;
   }
+  if (line.menu) {
+    showFolkMenu();
+    return;
+  }
   if (line.choose) {
     talk.speaker = "p";
     $("talk-name").textContent = state.pet.name;
@@ -639,7 +643,7 @@ function showTalkLine() {
       b.textContent = option.p;
       b.onclick = e => {
         e.stopPropagation();
-        talk.lines.splice(talk.step + 1, 0, { p: option.p }, { v: option.v });
+        talk.lines.splice(talk.step + 1, 0, { p: option.p }, ...(option.then || [{ v: option.v }]));
         talk.step++;
         showTalkLine();
       };
@@ -649,9 +653,10 @@ function showTalkLine() {
   }
   talk.speaker = line.v ? "v" : "p";
   talk.started = performance.now();
-  $("talk-name").textContent = line.v ? VISITORS[talk.id].name : state.pet.name;
-  $("talk-text").textContent = talkText(line.v || line.p);
-  talk.log.push({ who: talk.speaker, text: talkText(line.v || line.p) });
+  const said = talk.folk ? folkText(line.v || line.p) : talkText(line.v || line.p);
+  $("talk-name").textContent = !line.v ? state.pet.name : talk.folk ? folkName(talk.id) : VISITORS[talk.id].name;
+  $("talk-text").textContent = said;
+  talk.log.push({ who: talk.speaker, text: said });
   const more = document.createElement("span");
   more.className = "small";
   more.textContent = "tap to go on";
@@ -700,6 +705,12 @@ $("talk").onclick = nextTalk;
 
 async function endTalk() {
   $("talk").classList.add("hidden");
+  if (talk.folk) {
+    const t = talk;
+    talk = null;
+    endFolkTalk(t);
+    return;
+  }
   const { id, result, answer, log } = talk;
   talk = null;
   let said = null;
@@ -1049,6 +1060,7 @@ function drawHome() {
 
 // big Pal on the left, big visitor on the right. Whoever talks bounces a little
 function drawTalkScene() {
+  grabFolkFace(ctx);
   ctx.fillStyle = "rgba(20, 14, 10, 0.72)";
   ctx.fillRect(0, 0, 128, 72);
   const bounce = Math.floor((performance.now() - talk.started) / 180) % 2;
@@ -1061,6 +1073,10 @@ function drawTalkScene() {
   drawPal(ctx, state.pet.skin, 0, 4 - palUp, talk.speaker === "p" ? "happy" : "normal", false, state.pet.outfit);
   ctx.restore();
 
+  if (talk.folk) {
+    drawFolkFace(ctx);
+    return;
+  }
   const v = VISITORS[talk.id];
   ctx.save();
   ctx.translate(100 - v.rows[0].length * 2, 38 - v.rows.length * 4 - visitorUp * 2);
@@ -1698,10 +1714,8 @@ function placePointerDown(x, y) {
   }
   const doIt = kind => outsideWork(kind);
   const tapFirst = (boxes, kinds) => kinds.find(kind => inBox(x, y, boxes[kind]));
-  const say = (who, lines) => {
-    toast(who + ": " + lines[Math.floor(Math.random() * lines.length)]);
-    music.sfx("pop");
-  };
+  const who = folkAt(x, y);
+  if (who) return talkToFolk(who);
   let kind = null;
   if (room === "park") {
     kind = tapFirst(PARK, ["swing", "slide", "icecream", "bench", "sandbox", "ducks"]);
@@ -1711,13 +1725,9 @@ function placePointerDown(x, y) {
     kind = tapFirst(MEADOW, ["kite", "seesaw", "roundabout", "hopscotch"]);
   } else if (room === "market") {
     if (inBox(x, y, MARKET.shelves)) return openShelf("food");
-    if (inBox(x, y, MARKET.cashier)) return say("Cashier", CASHIER_LINES);
     kind = tapFirst(MARKET, ["trolley", "gumball"]);
   } else if (room === "market_bakery") {
-    if (inBox(x, y, BAKERY.baker)) {
-      say("Baker", BAKER_LINES);
-      return openShelf("bakery");
-    }
+    if (inBox(x, y, BAKERY.baker)) return openShelf("bakery");
     if (inBox(x, y, BAKERY.crates)) return openShelf("food");
     kind = tapFirst(BAKERY, ["sample", "scale"]);
   } else if (room === "market_gifts") {
