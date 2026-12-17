@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Pocket Pals">
   <title>Pocket Pals</title>
-  <link rel="stylesheet" href="style.css?v=dea3821954">
+  <link rel="stylesheet" href="style.css?v=d20fcbda73">
 </head>
 <body>
   <div id="loading">
@@ -158,6 +158,19 @@
       <canvas id="scrapbook-canvas" width="48" height="24"></canvas>
       <p id="scrapbook-intro"></p>
       <div id="story-list"></div>
+      <h3 id="album-title">Photo album</h3>
+      <p id="album-count" class="small"></p>
+      <button id="album-take" class="big">Take a photo</button>
+      <div id="album-view" class="album-view hidden">
+        <img id="album-big" alt="Your photo">
+        <p id="album-date" class="small"></p>
+        <div class="row">
+          <button id="album-save" class="big">Save to my device</button>
+          <button id="album-delete" class="light">Delete</button>
+          <button id="album-close" class="light">Close photo</button>
+        </div>
+      </div>
+      <div id="album-list" class="album-grid"></div>
       <h3>Covers and ribbons</h3>
       <div id="book-style-list" class="skin-grid"></div>
       
@@ -194,6 +207,7 @@
         <button id="next-room" class="light">&gt;</button>
         <button class="big" data-open="games-box">Games</button>
         <button class="big" data-open="map-box">Map</button>
+        <button class="big" id="photo-btn">Photo</button>
         <button class="light" data-open="achievements-box">Achievements</button>
         <button class="light" data-open="profile-box">Profile</button>
       </div>
@@ -309,6 +323,47 @@
       <button class="light close-bottom" data-close>Close</button>
     </div>
 
+    <div id="photo-box" class="box photo-box hidden">
+      <button class="light close-x" data-close>Close</button>
+      <h2>Photo mode</h2>
+      <div class="photo-stage">
+        <canvas id="photo-canvas" width="1024" height="576"></canvas>
+        <div id="photo-flash"></div>
+      </div>
+      <video id="photo-video" playsinline muted autoplay hidden></video>
+      <p class="small">Drag your Pal and the stickers around. Drag a sticker off the photo to throw it away.</p>
+      <div class="row">
+        <button id="photo-room" class="light">In the room</button>
+        <button id="photo-camera" class="light">Use camera</button>
+        <button id="photo-switch" class="light hidden">Switch camera</button>
+      </div>
+      <div id="photo-done" class="photo-done hidden">
+        <p id="photo-done-text"></p>
+        <div class="row">
+          <button id="photo-download" class="big">Save to my device</button>
+          <button id="photo-album" class="light">See the album</button>
+        </div>
+      </div>
+      <div class="row"><button id="photo-snap" class="big photo-snap">Snap!</button></div>
+      <h3>Pose</h3>
+      <div id="photo-poses" class="row"></div>
+      <div class="row">
+        <button id="photo-turn" class="light">Turn around</button>
+        <button id="photo-smaller" class="light">Smaller</button>
+        <button id="photo-bigger" class="light">Bigger</button>
+      </div>
+      <h3>Stickers</h3>
+      <div id="photo-stickers" class="row"></div>
+      <div class="row">
+        <button id="photo-undo" class="light">Undo sticker</button>
+        <button id="photo-clear" class="light">No stickers</button>
+      </div>
+      <h3>Frame</h3>
+      <div id="photo-frames" class="row"></div>
+      <p class="small">Your photos stay on this device. They are never sent anywhere, not even to us. The camera only turns on when you tap Use camera, and turns off when you close this.</p>
+      <button class="light close-bottom" data-close>Close</button>
+    </div>
+
     <div id="code-box" class="box hidden">
       <button class="light close-x" data-close>Close</button>
       <h2>Secret code</h2>
@@ -330,37 +385,38 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=dea3821954"></script>
-  <script src="js/rules.js?v=dea3821954"></script>
-  <script src="js/skins.js?v=dea3821954"></script>
-  <script src="js/wardrobe.js?v=dea3821954"></script>
-  <script src="js/art.js?v=dea3821954"></script>
-  <script src="js/decor.js?v=dea3821954"></script>
-  <script src="js/world.js?v=dea3821954"></script>
-  <script src="js/props.js?v=dea3821954"></script>
-  <script src="js/garden.js?v=dea3821954"></script>
-  <script src="js/potions.js?v=dea3821954"></script>
-  <script src="js/news.js?v=dea3821954"></script>
-  <script src="js/mail.js?v=dea3821954"></script>
-  <script src="js/talk.js?v=dea3821954"></script>
-  <script src="js/rooms.js?v=dea3821954"></script>
-  <script src="js/music.js?v=dea3821954"></script>
-  <script src="js/places.js?v=dea3821954"></script>
-  <script src="js/backend-local.js?v=dea3821954"></script>
-  <script src="js/backend-supabase.js?v=dea3821954"></script>
-  <script src="js/snack-catch.js?v=dea3821954"></script>
-  <script src="js/bubble-pop.js?v=dea3821954"></script>
-  <script src="js/fishing.js?v=dea3821954"></script>
-  <script src="js/lantern-pairs.js?v=dea3821954"></script>
-  <script src="js/garden-dash.js?v=dea3821954"></script>
-  <script src="js/games.js?v=dea3821954"></script>
-  <script src="js/milestones.js?v=dea3821954"></script>
-  <script src="js/profile.js?v=dea3821954"></script>
-  <script src="js/sparkle-icon.js?v=dea3821954"></script>
-  <script src="js/tour.js?v=dea3821954"></script>
-  <script src="js/game.js?v=dea3821954"></script>
-  <script src="js/title-screen.js?v=dea3821954"></script>
-  <script src="js/hotspots.js?v=dea3821954"></script>
-  <script src="js/market.js?v=dea3821954"></script>
+  <script src="js/config.js?v=d20fcbda73"></script>
+  <script src="js/rules.js?v=d20fcbda73"></script>
+  <script src="js/skins.js?v=d20fcbda73"></script>
+  <script src="js/wardrobe.js?v=d20fcbda73"></script>
+  <script src="js/art.js?v=d20fcbda73"></script>
+  <script src="js/decor.js?v=d20fcbda73"></script>
+  <script src="js/world.js?v=d20fcbda73"></script>
+  <script src="js/props.js?v=d20fcbda73"></script>
+  <script src="js/garden.js?v=d20fcbda73"></script>
+  <script src="js/potions.js?v=d20fcbda73"></script>
+  <script src="js/news.js?v=d20fcbda73"></script>
+  <script src="js/mail.js?v=d20fcbda73"></script>
+  <script src="js/talk.js?v=d20fcbda73"></script>
+  <script src="js/rooms.js?v=d20fcbda73"></script>
+  <script src="js/music.js?v=d20fcbda73"></script>
+  <script src="js/places.js?v=d20fcbda73"></script>
+  <script src="js/backend-local.js?v=d20fcbda73"></script>
+  <script src="js/backend-supabase.js?v=d20fcbda73"></script>
+  <script src="js/snack-catch.js?v=d20fcbda73"></script>
+  <script src="js/bubble-pop.js?v=d20fcbda73"></script>
+  <script src="js/fishing.js?v=d20fcbda73"></script>
+  <script src="js/lantern-pairs.js?v=d20fcbda73"></script>
+  <script src="js/garden-dash.js?v=d20fcbda73"></script>
+  <script src="js/games.js?v=d20fcbda73"></script>
+  <script src="js/milestones.js?v=d20fcbda73"></script>
+  <script src="js/profile.js?v=d20fcbda73"></script>
+  <script src="js/sparkle-icon.js?v=d20fcbda73"></script>
+  <script src="js/tour.js?v=d20fcbda73"></script>
+  <script src="js/game.js?v=d20fcbda73"></script>
+  <script src="js/title-screen.js?v=d20fcbda73"></script>
+  <script src="js/hotspots.js?v=d20fcbda73"></script>
+  <script src="js/market.js?v=d20fcbda73"></script>
+  <script src="js/photo.js?v=d20fcbda73"></script>
 </body>
 </html>

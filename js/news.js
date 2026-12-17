@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.5",
+    on: "2026-12-17",
+    items: [
+      "Photo mode! Tap Photo, pick a pose, add stickers and a frame, then Snap",
+      "Your Pal can pose in your real room with the camera too",
+      "Your photos go in a new photo album in the scrapbook. They stay on your device",
+    ],
+  },
+  {
     version: "1.4",
     on: "2026-12-17",
     items: [

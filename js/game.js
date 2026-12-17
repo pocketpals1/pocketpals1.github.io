@@ -18,6 +18,8 @@ const $ = id => document.getElementById(id);
 let state = null;
 let minigame = null;
 let busy = false;
+// true while photo mode copies the room without the Pal in it
+let photoSnap = false;
 
 // what the Pal is doing on the home screen
 const pal = {
@@ -866,12 +868,12 @@ function drawHome() {
   const breathe = pal.anim === "sleep" ? 0 : Math.floor(performance.now() / 600) % 2;
   const hopY = pal.hop > 0 ? Math.round(Math.sin((pal.hop / 0.4) * Math.PI) * 5) : 0;
   const y = pal.y + breathe - hopY;
-  drawPal(ctx, pet.skin, pal.x, y, face, pal.facingLeft, pet.outfit);
+  if (!photoSnap) drawPal(ctx, pet.skin, pal.x, y, face, pal.facingLeft, pet.outfit);
 
-  if (pal.anim === "feed" && pal.animTime > 0.5) drawIcon(ctx, pal.food, pal.x + 8, y + 12);
+  if (pal.anim === "feed" && pal.animTime > 0.5 && !photoSnap) drawIcon(ctx, pal.food, pal.x + 8, y + 12);
   if (room === "kitchen") drawKitchenCounts(ctx, roomState.dragging && roomState.dragging.food, pet.pantry);
   const soapColor = SOAPS[pickedSoap()].color;
-  for (const s of roomState.suds) {
+  for (const s of photoSnap ? [] : roomState.suds) {
     px(ctx, pal.x + s.x, y + s.y, 3, 3, soapColor);
     px(ctx, pal.x + s.x, y + s.y, 1, 1, "#f4ead8");
   }
@@ -896,6 +898,8 @@ function drawHome() {
       drawVisitor(ctx, "fireflies", spot.x, spot.y, false);
     }
   }
+
+  if (photoSnap) return;
 
   if (pal.anim === "sleep" && roomState.dream) {
     const d = roomState.dream;
@@ -1208,6 +1212,7 @@ window.addEventListener("keyup", e => minigame && minigame.keyUp(e.key));
 
 function closeBoxes() {
   document.querySelectorAll(".box").forEach(b => b.classList.add("hidden"));
+  photoClosed();
 }
 
 document.querySelectorAll("[data-close]").forEach(b => (b.onclick = closeBoxes));
@@ -1222,7 +1227,10 @@ function openBox(id) {
   if (id === "fridge-box") fillFridge();
   if (id === "soap-box") fillSoaps();
   if (id === "visitors-box") fillVisitors();
-  if (id === "scrapbook-box") fillScrapbook();
+  if (id === "scrapbook-box") {
+    fillScrapbook();
+    fillAlbum();
+  }
   if (id === "room-box") fillRoom();
   if (id === "garden-box") fillGardenBox();
   if (id === "potion-box") fillPotions();
