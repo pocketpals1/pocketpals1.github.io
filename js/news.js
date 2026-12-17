@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.9.1",
+    on: "2026-12-17",
+    items: [
+      "Fixed: hearts, bubbles and sleepy Zzz at the vet, salon, library and pond don't pile up anymore",
+    ],
+  },
+  {
     version: "1.9",
     on: "2026-12-17",
     items: [

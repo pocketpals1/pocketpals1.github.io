@@ -68,20 +68,27 @@ const TOWN_POSES = {
   cocoa:     a => pose(90, 48, false),
   biscuit:   a => pose(84, 48, false),
   cafetable: a => pose(12, 33, false),
-  wash:      a => { pose(6, 30, false); if (Math.random() < 0.3) bubbles.push(bubble(10 + Math.random() * 18, 40)); },
-  dryer:     a => { pose(45, 30, false); if (Math.random() < 0.2) pal.floaters.push({ icon: "heart", x: 58, y: 24, life: 0.8 }); },
+  wash:      a => { pose(6, 30, false); if (every(a, 0.12)) bubbles.push(bubble(10 + Math.random() * 18, 40)); },
+  dryer:     a => { pose(45, 30, false); if (every(a, 0.7)) pal.floaters.push({ icon: "heart", x: 54 + Math.random() * 8, y: 24, life: 0.8 }); },
   brush:     a => { pose(74, 48, Math.floor(a.t * 4) % 2 === 0); },
   read:      a => pose(44, 48, false),
-  nook:      a => { pose(98, 41, true); if (Math.random() < 0.03) pal.floaters.push({ icon: "zzz", x: 112, y: 38, life: 1.5 }); },
-  paddle:    a => { pose(78 + Math.sin(a.t * 2) * 10, 44, Math.cos(a.t * 2) < 0); if (Math.random() < 0.3) bubbles.push(splash(pal.x + 10, 60)); },
+  nook:      a => { pose(98, 41, true); if (every(a, 1.2)) pal.floaters.push({ icon: "zzz", x: 112, y: 38, life: 1.5 }); },
+  paddle:    a => { pose(78 + Math.sin(a.t * 2) * 10, 44, Math.cos(a.t * 2) < 0); if (every(a, 0.1)) bubbles.push(splash(pal.x + 10, 60)); },
   pebbles:   (a, k) => pose(8 + k * 6, 48, false),
   pondpicnic:    a => pose(22, 38, false),
   twirl:     a => pose(54, 48, Math.floor(a.t * 6) % 2 === 0),
-  checkup:   a => { pose(46, 20, false); if (Math.random() < 0.04) pal.floaters.push({ icon: "heart", x: 60, y: 18, life: 1 }); },
+  checkup:   a => { pose(46, 20, false); if (every(a, 0.9)) pal.floaters.push({ icon: "heart", x: 56 + Math.random() * 8, y: 18, life: 1 }); },
   tonic:     a => pose(80, 48, false),
   vetscale:     a => pose(6, 41, false),
   lollipop:  a => pose(94, 48, false),
 };
+
+// true once every `seconds` of the activity, the same on any screen speed
+function every(a, seconds) {
+  if (a.t < (a.next || 0)) return false;
+  a.next = a.t + seconds;
+  return true;
+}
 
 function pose(x, y, left) {
   pal.x = x;
