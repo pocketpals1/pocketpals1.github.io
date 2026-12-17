@@ -787,6 +787,37 @@ class LocalBackend {
     return { friendship: f.hearts, earned, gift, state: this.state() };
   }
 
+  // errands between townsfolk, same rules as errand_step in sql/031_town_errands.sql
+  async townErrands() {
+    return { ...(this.save.pet.errands || {}) };
+  }
+
+  async errandStep(id, step) {
+    const e = FOLK_ERRANDS.find(x => x.id === id);
+    if (!e) throw new Error("Unknown errand");
+    const pet = this.save.pet;
+    const errands = pet.errands || (pet.errands = {});
+    const now = errands[id] || null;
+    let sparkles = 0;
+    if (step === "take") {
+      if (now) throw new Error("You already did that errand");
+      if (e.needs && errands[e.needs] !== "done") throw new Error("Not yet");
+      errands[id] = "asked";
+    } else if (step === "answer") {
+      if (now !== "asked") throw new Error("Nobody asked you that yet");
+      errands[id] = "answered";
+    } else if (step === "finish") {
+      if (now !== "answered") throw new Error("Go and ask first");
+      errands[id] = "done";
+      sparkles = e.sparkles;
+      pet.sparkles += sparkles;
+    } else {
+      throw new Error("Unknown step");
+    }
+    this.write();
+    return { errands: { ...errands }, sparkles, state: this.state() };
+  }
+
   async shopFood(food, count) {
     if (!RULES.foods[food]) throw new Error("Unknown food " + food);
     if (RULES.foods[food].season && !seasonOpen(RULES.foods[food].season)) throw new Error("That one comes back next season");

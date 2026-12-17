@@ -38,7 +38,7 @@ const XMAS_SCREENS = {
   },
   xmas_lane: {
     name: "Lantern lane", start: { x: 60, y: 48 },
-    hint: "Ride the carousel, sing along with the carolers or build a snowman. Tap Juniper to chat.",
+    hint: "Ride the carousel, sing along with the carolers or build a snowman. Tap Sprig to chat.",
     lights: [{ x: 22, y: 22, r: 22 }, { x: 64, y: 12, r: 12 }, { x: 100, y: 12, r: 12 }],
     things: {
       carousel: { box: { x: 2,  y: 8,  w: 40, h: 46 }, act: "carousel" },
@@ -124,7 +124,7 @@ Object.assign(FOLK, {
         { v: "Hmm, besides my chestnuts?" },
         { choose: [
           { p: "The big tree!", v: "When the lights come on, the whole square goes 'oooh'. Every single night." },
-          { p: "The carousel!", v: "Juniper's carousel! I rode it once. Got so dizzy I rolled into a ball." },
+          { p: "The carousel!", v: "Sprig's carousel! I rode it once. Got so dizzy I rolled into a ball." },
           { p: "Your chestnuts, Hazel!", v: "Oh, stop it. Here, have an extra one. Shh." },
         ] },
       ] },
@@ -197,10 +197,10 @@ Object.assign(FOLK, {
   },
 
   reindeer: {
-    name: "Juniper", job: "who runs the carousel", room: "xmas_lane",
+    name: "Sprig", job: "who runs the carousel", room: "xmas_lane",
     box: { x: 84, y: 26, w: 14, h: 24 }, face: { x: 82, y: 21 },
     hello: [
-      "Jingle jingle! Hi! I'm Juniper. I run the carousel. Want a spin?",
+      "Jingle jingle! Hi! I'm Sprig. I run the carousel. Want a spin?",
       "You're here! The carousel's been going round all day waiting for you.",
       "My bestest friend! I polished the shiniest horse just for you. Okay, it's a reindeer. Like me!",
     ],
@@ -235,7 +235,7 @@ Object.assign(FOLK, {
       { ask: "What's your Christmas wish?", min: 10, lines: [
         { v: "To pull a real sleigh, once. Through the snow, under the stars." },
         { p: "I bet you'll do it one day." },
-        { v: "You think so? Then I'll practise. Jingle jingle! Sleigh champion Juniper!" },
+        { v: "You think so? Then I'll practise. Jingle jingle! Sleigh champion Sprig!" },
       ] },
     ],
     gift: "A present! I found these Sparkles under the carousel. They're yours.",

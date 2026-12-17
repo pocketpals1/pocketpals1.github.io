@@ -632,26 +632,26 @@ function showTalkLine() {
   $("talk").classList.remove("hidden");
   const choices = $("talk-choices");
   choices.innerHTML = "";
+  $("talk-text").className = "";
   talk.choosing = !!line.choose;
   if (line.choose === "goodbye") {
     showGoodbyeChoice();
     return;
   }
-  if (line.menu) {
-    showFolkMenu();
-    return;
-  }
+  if (talk.folk && folkLine(line)) return;
   if (line.choose) {
     talk.speaker = "p";
     $("talk-name").textContent = state.pet.name;
-    $("talk-text").textContent = "What should " + state.pet.name + " say?";
+    $("talk-text").textContent = line.ask || "What should " + state.pet.name + " say?";
     for (const option of line.choose) {
       const b = document.createElement("button");
       b.className = "light";
       b.textContent = option.p;
       b.onclick = e => {
         e.stopPropagation();
-        talk.lines.splice(talk.step + 1, 0, { p: option.p }, ...(option.then || [{ v: option.v }]));
+        if (option.do) option.do(talk);
+        const said = option.say === undefined ? option.p : option.say;
+        talk.lines.splice(talk.step + 1, 0, ...(said ? [{ p: said }] : []), ...(option.then || [{ v: option.v }]));
         talk.step++;
         showTalkLine();
       };
@@ -664,6 +664,7 @@ function showTalkLine() {
   const said = talk.folk ? folkText(line.v || line.p) : talkText(line.v || line.p);
   $("talk-name").textContent = !line.v ? state.pet.name : talk.folk ? folkName(talk.id) : VISITORS[talk.id].name;
   $("talk-text").textContent = said;
+  if (talk.folk) $("talk-text").className = folkVoice(line);
   talk.log.push({ who: talk.speaker, text: said });
   const more = document.createElement("span");
   more.className = "small";

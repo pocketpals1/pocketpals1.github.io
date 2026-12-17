@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.34",
+    on: "2026-12-17",
+    items: [
+      "Everyone in town talks their own way now. Gertie is grumpy, Mrs. Burrow never stops talking, Clover whispers, Otto asks riddles",
+      "Be gentle with shy Clover and quiet in the library, or they won't talk to you!",
+      "Errands! The townsfolk send you to ask each other things. Come back and tell them for Sparkles",
+    ],
+  },
+  {
     version: "1.33",
     on: "2026-12-17",
     items: [
@@ -26,7 +35,7 @@ const RELEASES = [
     items: [
       "The Christmas market is here! Find it on the Map in the town square",
       "Hot chestnuts, a carousel, carolers, a snowman, a wish tree and lots of townsfolk out shopping",
-      "Meet Hazel the hedgehog, Bramwell the toymaker and Juniper the reindeer",
+      "Meet Hazel the hedgehog, Bramwell the toymaker and Sprig the reindeer",
       "It's only here until 6 January, then it packs up until next Christmas",
     ],
   },

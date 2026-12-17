@@ -3,342 +3,436 @@
 // have more choices inside. Talking once a day gives a friendship heart (up to 10),
 // and at 3, 6 and 10 hearts they give you Sparkles. Same numbers in sql/026_town_friends.sql
 //
-// Each one: room, box (where you tap), face (what shows big while talking),
-// hello (by how good friends you are), topics (min: hearts you need), gift and bye.
-// Lines work like the garden visitors in js/talk.js: v is them, p is your Pal,
-// choose gives your Pal a choice, an option can have then: [more lines]
+// Each one has their own way of talking: start(hearts) makes the first lines, so Gertie can
+// refuse to talk, Mrs. Burrow never stops, Clover whispers and runs off if you're loud.
+// room, box (where you tap), face (what shows big while talking), topics (min: hearts you need),
+// after (what can happen after each answer), gift and bye. They also send you on errands
+// to each other (FOLK_ERRANDS). The line kinds are explained above talkToFolk
 
 const FOLK_MAX_HEARTS = 10;
 const FOLK_GIFTS = { 3: 10, 6: 20, 10: 40 };
+
+// little helpers for the conversations below
+const folkPick = list => list[Math.floor(Math.random() * list.length)];
+const folkChance = p => Math.random() < p;
+
+// a random one this chat hasn't used yet
+function folkPickNew(t, list) {
+  t.used = t.used || [];
+  const fresh = list.filter(x => !t.used.includes(x));
+  const one = folkPick(fresh.length ? fresh : list);
+  t.used.push(one);
+  return one;
+}
+const TALK_END = { end: true };
+const TALK_MENU = { menu: true };
+
+// Mrs. Burrow never stops. Every two lines you get a chance to say something, or to escape
+function burrowChatter(lines) {
+  const out = [];
+  lines.forEach((v, i) => {
+    out.push({ v });
+    if (i % 2 === 1 && i < lines.length - 1) {
+      out.push({ ask: "Get a word in?", choose: [
+        { p: "Mm-hm", then: [] },
+        { p: "Wow, really?", then: [{ v: "Really really! Anyway..." }] },
+        { p: "Sorry, I have to go!", then: [
+          { v: "Oh! Of course, off you pop! ...Now where was I? Ah yes, the mittens..." },
+          { n: "Mrs. Burrow keeps talking. To the till." },
+          TALK_END,
+        ] },
+      ] });
+    }
+  });
+  return out;
+}
+
+const OTTO_RIDDLES = [
+  { q: "What has a neck but no head?", right: "A bottle", wrong: ["A goose", "A sock"] },
+  { q: "What gets wetter the more it dries?", right: "A towel", wrong: ["A fish", "The lake"] },
+  { q: "What has lots of keys but can't open a single door?", right: "A piano", wrong: ["A burglar", "A key shop"] },
+  { q: "What can you catch but never throw?", right: "A cold", wrong: ["A fish", "A ball"] },
+  { q: "What has one eye but can't see?", right: "A needle", wrong: ["A pirate", "A potato"] },
+  { q: "What goes up but never comes down?", right: "Your age", wrong: ["A kite", "A balloon"] },
+  { q: "What has a bed but never sleeps?", right: "A river", wrong: ["Barley", "A cat"] },
+  { q: "What is full of holes but still holds water?", right: "A sponge", wrong: ["A bucket", "A net"] },
+];
+
+function ottoRiddle(t) {
+  t.riddles = t.riddles || [];
+  const r = folkPick(OTTO_RIDDLES.filter(x => !t.riddles.includes(x.q)));
+  t.riddles.push(r.q);
+  const answers = [r.right, ...r.wrong].sort(() => Math.random() - 0.5);
+  return [
+    { v: r.q },
+    { ask: "What's the answer?", choose: answers.map(a => a === r.right
+      ? { p: a, then: [{ v: folkPick(["YES! *splash* You're way too smart!", "Correct! I'm doing a happy flip!", "You got it! Nobody gets that one!"]) }] }
+      : { p: a, then: [{ v: "Nope! It's " + r.right.toLowerCase() + "! Hehe, got you." }] }) },
+  ];
+}
+
+// Coco's style quiz, three questions and she tells you your style
+const COCO_QUIZ = [
+  { q: "First question. A rainy day: do you stay in a blanket or jump in puddles?", a: [["Blanket!", "cozy"], ["Puddles!", "wild"], ["Watch the rain", "dreamy"]] },
+  { q: "Pick a colour, darling. Quick, don't think!", a: [["Berry red", "wild"], ["Moss green", "cozy"], ["Sky blue", "dreamy"]] },
+  { q: "Last one. Your perfect snack?", a: [["Warm cocoa", "cozy"], ["Something spicy", "wild"], ["Honey cake under the stars", "dreamy"]] },
+];
+const COCO_STYLES = {
+  cozy: "Cozy! Soft knits, warm socks, a scarf you can hide in. Very you.",
+  wild: "Wild! Big hats, bright colours, walk in like you own the place. Fabulous.",
+  dreamy: "Dreamy! Little stars, soft blues, a look that floats. Like a cloud with taste.",
+};
+
+function cocoQuiz() {
+  const lines = [];
+  for (const step of COCO_QUIZ) {
+    lines.push({ v: step.q }, { ask: "What do you say?", choose: step.a.map(([p, style]) => ({
+      p, then: [{ do: t => (t.style = t.style || {}, t.style[style] = (t.style[style] || 0) + 1) }],
+    })) });
+  }
+  lines.push({ v: "Hmm... let me look at you... yes. YES." }, { make: t => {
+    const s = t.style || {};
+    const best = Object.keys(COCO_STYLES).sort((a, b) => (s[b] || 0) - (s[a] || 0))[0];
+    return [{ v: "Your style is " + COCO_STYLES[best] }];
+  } });
+  return lines;
+}
+
+// Madame Moth loses her thread when the lamp flickers
+const MOTH_LAMP = () => folkChance(0.35) ? [
+  { v: "...ooh. The lamp. Look at it, darling. So glowy. So..." },
+  { n: "Madame Moth stares at the lamp." },
+  { ask: "Say something?", choose: [
+    { p: "Madame Moth?", then: [{ v: "Hm? Yes! Here! Where were we? Never mind, ask me something else." }] },
+    { p: "Wave a paw", say: null, then: [{ n: "Madame Moth doesn't notice. She is in love with the lamp." }, TALK_END] },
+  ] },
+] : [];
+
+// Juniper's oven goes off whenever it likes
+const JUNIPER_OVEN = () => folkChance(0.3) ? [
+  { v: "DING! Oh no, the buns! Sorry, gotta run!" },
+  { n: "Juniper hops into the kitchen in a puff of flour." },
+  TALK_END,
+] : [];
+
+// Barley nods off sometimes
+const BARLEY_NAP = () => folkChance(0.25) ? [
+  { v: "...and that's why... the honey... zzz..." },
+  { n: "Barley fell asleep in the middle of a sentence." },
+  { ask: "What now?", choose: [
+    { p: "Poke him gently", say: null, then: [{ n: "Poke." }, { v: "HM? Oh! Yes! Honey. Where was I? Ask me again." }] },
+    { p: "Let him sleep", say: null, then: [{ n: "You tiptoe away. Barley snores like a happy kettle." }, TALK_END] },
+  ] },
+] : [];
 
 const FOLK = {
   goose: {
     name: "Gertie", job: "the park keeper", room: "park",
     box: { x: 66, y: 46, w: 20, h: 24 }, face: { x: 62, y: 44 },
-    hello: [
-      "Honk! Mind the flowers, little one. Oh, hello! I'm Gertie, I look after the park.",
-      "Honk honk! Back again? The swings missed you.",
-      "My favourite visitor! Honk! The whole park is brighter when you come.",
-    ],
+    // grumpy: she doesn't want to talk to you until she knows you
+    start(h, t) {
+      if (folkErrandTopics("goose").length) {
+        return [{ v: "HONK. What. Somebody sent you, didn't they." }, TALK_MENU];
+      }
+      if (h >= 7) return [{ v: "Oh, it's you. My favourite... visitor. Don't tell the ducks I said that." }, TALK_MENU];
+      if (h >= 3) return [{ v: "Oh. You again. Well, I suppose you can stay. Wipe your feet." }, { menu: true, max: 2 }];
+      return folkPick([
+        [
+          { v: "HONK. Not now. Can't you see I'm sweeping?" },
+          { ask: "What do you say?", choose: [
+            { p: "Can I help?", then: [
+              { n: "{name} picks up three leaves and a lolly stick." },
+              { v: "...Hmph. Not terrible. Fine. ONE question." },
+              { menu: true, max: 1 },
+            ] },
+            { p: "Why so grumpy?", then: [
+              { v: "I am NOT grumpy. I am BUSY. HONK!" },
+              { n: "Gertie turns her back on you." },
+              TALK_END,
+            ] },
+            { p: "Okay, bye!", then: [{ v: "Good. Honk." }, TALK_END] },
+          ] },
+        ],
+        [
+          { v: "Hmph." },
+          { n: "Gertie pretends she can't see you." },
+          { ask: "What do you say?", choose: [
+            { p: "Hi Gertie!", then: [{ v: "...Hello. Don't step on the grass." }, TALK_END] },
+            { p: "I like your hat", then: [{ v: "...It IS a good hat. Hmph. What do you want?" }, { menu: true, max: 1 }] },
+          ] },
+        ],
+        [
+          { v: "HONK! Off the flower bed! ...Oh. You're not on the flower bed." },
+          { v: "Carry on, then. Quietly." },
+          TALK_END,
+        ],
+      ]);
+    },
+    prompt: "Ask Gertie something. Quickly.",
+    again: "Something else? Make it fast.",
+    enough: "That's all the talking Gertie does today.",
+    locks: false,
     topics: [
       { ask: "What does a park keeper do?", lines: [
         { v: "I sweep the paths, count the ducks and tell the slide to behave." },
         { p: "How do you tell a slide to behave?" },
-        { v: "Firmly. And with a little polish on Sundays." },
+        { v: "Firmly. HONK. And with a little polish on Sundays." },
       ] },
       { ask: "Are the ducks your friends?", lines: [
-        { v: "Cousins, sort of. They're very loud at breakfast." },
-        { choose: [
-          { p: "Louder than you?", v: "HONK! ...Fair point. Maybe the same." },
-          { p: "What do they eat?", v: "Crumbs, mostly. And once, a whole sandwich. Nobody knows whose." },
-        ] },
-      ] },
-      { ask: "What's the best thing in the park?", lines: [
-        { v: "Hmm. Let me think." },
-        { choose: [
-          { p: "The slide!", v: "Fast and shiny. I polish it myself, you know." },
-          { p: "The ice cream cart!", v: "Shh, don't tell anyone, but I like the berry one best." },
-          { p: "You, Gertie!", v: "Oh! Oh my. Honk. My feathers are blushing." },
-        ] },
+        { v: "They're LOUD. They're MESSY. They're... fine. I'd fight a fox for them." },
       ] },
       { ask: "Do you ever go on the swings?", min: 3, lines: [
-        { v: "Only at night, when nobody is looking." },
-        { p: "Is it fun?" },
-        { v: "I flap a little on the way up. It's the closest a park goose gets to flying." },
+        { v: "...Only at night, when nobody is looking." },
+        { v: "I flap a little on the way up. Closest a park goose gets to flying. Tell anyone and I'll honk at you." },
       ] },
       { ask: "Tell me a park secret", min: 6, lines: [
         { v: "Under the third bench there's a tiny door. Mice live there." },
-        { choose: [
+        { ask: "What do you say?", choose: [
           { p: "Can we visit?", v: "Knock twice and say 'cheese, please'. They'll know I sent you." },
-          { p: "I'll keep it secret!", v: "Good. A park needs a few secrets to stay magic." },
+          { p: "I'll keep it secret!", v: "Good. A park needs secrets to stay magic. Hmph." },
         ] },
       ] },
-      { ask: "Why do you wear a hat?", min: 10, lines: [
-        { v: "My granny gave it to me when I got this job. She was the park keeper before me." },
-        { p: "{happy}" },
-        { v: "One day you'll look after something too. Just be kind and sweep a lot." },
+      { ask: "Why do you wear that hat?", min: 10, lines: [
+        { v: "...My granny gave it to me. She was the park keeper before me." },
+        { v: "She was grumpy too. Grumpy and kind. That's the job, really." },
       ] },
     ],
-    gift: "You're a proper park friend now. Here, I found these Sparkles by the sandbox!",
-    bye: "Off you go! Stay on the path! Well, mostly.",
+    gift: "Hmph. Take these Sparkles. Found them by the sandbox. Don't make it weird.",
+    bye: "Off you go. Stay on the path.",
   },
 
   otter: {
     name: "Otto", job: "who rents out the rowboat", room: "park_lake",
     box: { x: 108, y: 54, w: 18, h: 16 }, face: { x: 104, y: 48 },
-    hello: [
-      "Splash! Oh hi! I'm Otto. I look after the rowboat. And the lake. And this shell.",
-      "Hey hey! Want to hear about the fish today? They're grumpy.",
-      "My best friend! I saved you my second favourite shell. Just kidding, I'm keeping it.",
-    ],
+    // playful: straight into a riddle, more riddles if you want
+    start(h, t) {
+      return [
+        { v: folkPick(["Splash! Hi! I'm Otto! Riddle time, ready? Here it comes!", "Hey hey! You came back! I've got a NEW riddle!", "Best friend alert! Riddle! Riddle! Riddle!"]) },
+        { make: ottoRiddle },
+        { ask: "Another riddle?", choose: [
+          { p: "Another one!", then: [{ make: ottoRiddle }, TALK_MENU] },
+          { p: "Can we just talk?", then: [{ v: "Talk? Okay! I'm good at talking. And floating. Ask me stuff!" }, TALK_MENU] },
+          { p: "Gotta go!", then: [{ v: "Bye! Think about riddles all day!" }, TALK_END] },
+        ] },
+      ];
+    },
+    prompt: "Ask Otto something?",
+    max: 3,
     topics: [
+      { ask: "One more riddle!", lines: t => ottoRiddle(t) },
       { ask: "What's that shell for?", lines: [
-        { v: "Otters keep a favourite rock or shell. I keep mine in my pocket." },
-        { p: "You have a pocket?" },
-        { v: "A fur pocket! Under my arm. Very useful. Also full of snacks." },
+        { v: "Otters keep a favourite shell. I keep mine in my fur pocket. Under my arm. Also full of snacks." },
       ] },
       { ask: "Is the lake deep?", lines: [
         { v: "In the middle it's so deep, the fish wear little scarves." },
-        { choose: [
+        { ask: "What do you say?", choose: [
           { p: "That's not true!", v: "Have you checked? No? Then it might be." },
-          { p: "What colour scarves?", v: "Blue, mostly. Fish are very fashionable." },
+          { p: "What colour scarves?", v: "Blue, mostly. Fish are very fashionable. Ask Madame Moth." },
         ] },
-      ] },
-      { ask: "Can you teach me to float?", lines: [
-        { v: "Easy! Lie on your back, look at the sky, and think fluffy thoughts." },
-        { p: "Like clouds?" },
-        { v: "Like clouds. Or marshmallows. Marshmallows float really well." },
       ] },
       { ask: "Do you have a family?", min: 3, lines: [
-        { v: "Six brothers and sisters! We hold paws when we sleep so nobody drifts away." },
-        { choose: [
-          { p: "That's so sweet!", v: "It is. Except my brother snores bubbles." },
-          { p: "Can I join?", v: "You'd have to hold paws all night. And get wet. But yes!" },
-        ] },
+        { v: "Six brothers and sisters! We hold paws when we sleep so nobody drifts away. My brother snores bubbles." },
       ] },
-      { ask: "What's under the water?", min: 6, lines: [
-        { v: "Stones, weeds, an old boot, and a sunken teapot." },
-        { p: "A teapot?" },
-        { v: "I think someone had a tea party on a boat once. It didn't go well." },
-        { choose: [
-          { p: "Let's find it!", v: "Deal! Bring a towel. And maybe some biscuits, for the fish." },
-          { p: "Poor teapot...", v: "Don't worry, a family of snails lives in it now. It's their castle." },
-        ] },
-      ] },
-      { ask: "What's your dream?", min: 10, lines: [
+      { ask: "What's your dream?", min: 8, lines: [
         { v: "To swim all the way down the river to the sea. Just once." },
         { p: "Will you come back?" },
         { v: "Of course! This lake is home. And you're here." },
       ] },
     ],
-    gift: "You're a lake friend now! I found Sparkles on the bottom, they're for you.",
-    bye: "Bye! Don't fall in the lake! Unless you want to. It's nice!",
+    gift: "You're a lake friend now! I found Sparkles on the bottom, they're for you!",
+    bye: "Bye! Don't fall in! Unless you want to. It's nice!",
   },
 
   lamb: {
     name: "Clover", job: "who lives in the meadow", room: "park_meadow",
     box: { x: 104, y: 54, w: 22, h: 17 }, face: { x: 102, y: 48 },
-    hello: [
-      "Baa... oh! Hello. I'm Clover. Sorry, I was nibbling a daisy.",
-      "Baa! You came back! I saved you a flower.",
-      "My bestest friend! Baa baa! Let's roll down the hill later!",
-    ],
+    // shy: whispers, runs away if you're loud, opens up slowly
+    voice: h => (h < 3 ? "whisper" : h < 7 ? "quiet" : ""),
+    start(h, t) {
+      if (h >= 7) return [{ v: "BAA! My bestest friend! Let's roll down the hill later!" }, TALK_MENU];
+      if (h >= 3) return [{ v: "oh... hi! hello! i saved you a flower..." }, { menu: true, max: 2 }];
+      return [
+        { n: "Clover hides behind her own wool." },
+        { ask: "How do you say hi?", choose: [
+          { p: "hi clover... (quietly)", then: [
+            { v: "...hi..." },
+            { v: "...you can ask me one thing... if you want..." },
+            { menu: true, max: 1 },
+          ] },
+          { p: "HI CLOVER!!", then: [
+            { v: "eep!" },
+            { n: "Clover runs off and hides behind the roundabout." },
+            TALK_END,
+          ] },
+          { p: "Sit quietly next to her", say: null, then: [
+            { n: "You sit in the grass together. A butterfly lands on Clover's nose." },
+            { v: "...that was nice... thank you..." },
+            TALK_END,
+          ] },
+        ] },
+      ];
+    },
+    prompt: "Ask Clover something? Softly.",
+    locks: false,
     topics: [
       { ask: "Do you like the meadow?", lines: [
-        { v: "I love it. The grass tastes different in every corner." },
-        { p: "Which corner is best?" },
-        { v: "By the kite. It tastes a bit windy." },
+        { v: "i love it... the grass tastes different in every corner..." },
+        { v: "...by the kite it tastes a bit windy." },
       ] },
       { ask: "Why are you so fluffy?", lines: [
-        { v: "I just grow like this! In summer it's a bit warm." },
-        { choose: [
-          { p: "Can I hug you?", v: "Yes! Everyone says I'm like a pillow. A pillow that baas." },
-          { p: "Do you get haircuts?", v: "Once a year at the salon. Coco says I'm her biggest job." },
-        ] },
-      ] },
-      { ask: "Can you fly the kite?", lines: [
-        { v: "I tried once. The wind took the kite AND me." },
-        { p: "Oh no!" },
-        { v: "It was okay. I landed in a hay pile. Best day ever, actually." },
+        { v: "i just grow like this... Coco cuts it once a year. she says i'm her biggest job..." },
       ] },
       { ask: "Are you ever scared?", min: 3, lines: [
-        { v: "Thunder makes me shiver. Then I count the sheep in my head." },
-        { choose: [
-          { p: "Do sheep count sheep?", v: "Of course! Who do you think counts us? Usually goats." },
+        { v: "Thunder makes me shiver. Then I count sheep in my head." },
+        { ask: "What do you say?", choose: [
+          { p: "Do sheep count sheep?", v: "Of course! Who do you think counts us? Goats, mostly." },
           { p: "I'll stay with you next time", v: "Really? Baa... that would make the thunder small." },
         ] },
       ] },
-      { ask: "What do you dream about?", min: 6, lines: [
-        { v: "Jumping over the moon. But the moon keeps moving." },
-        { p: "Maybe it wants to play" },
-        { v: "Ooh! Tag with the moon! I'll try tonight." },
-      ] },
-      { ask: "Will you always be here?", min: 10, lines: [
-        { v: "As long as the clover grows. That's what my name means, you know." },
-        { p: "{happy}" },
-        { v: "Then I'll be here forever. Clover is very stubborn. Like me!" },
+      { ask: "Will you always be here?", min: 7, lines: [
+        { v: "As long as the clover grows! That's what my name means. Clover is very stubborn. Like me!" },
       ] },
     ],
-    gift: "Baa! You're my good friend now. I found Sparkles in the grass, take them!",
-    bye: "Baa-bye! Watch out for the hopscotch, it's slippery after rain.",
+    gift: "um... i found these Sparkles in the grass... they're for you...",
+    bye: "...bye... come back soon... please...",
   },
 
   cashier: {
     name: "Mrs. Burrow", job: "the supermarket cashier", room: "market",
     box: { x: 96, y: 14, w: 30, h: 36 }, face: { x: 99, y: 10 },
-    hello: [
-      "Hello and welcome! I'm Mrs. Burrow. Beep beep, that's my till saying hi.",
-      "Oh, it's you! My favourite customer. Don't tell the others.",
-      "There you are! I was just telling the till about you. Beep!",
-    ],
+    // a chatterbox: she starts talking before you say hello and you have to get a word in
+    start(h, t) {
+      const story = folkPick([
+        ["Oh hello hello! Come in! Did you hear? The till went 'boop' instead of 'beep' this morning.",
+          "I nearly fainted! Then Gertie came in for bread and honked at it, and it went 'beep' again.",
+          "Gertie says it's because the till respects her. I think it was just cold.",
+          "Anyway, that's not even the best part, the best part is the mittens."],
+        ["There you are! I was just telling the till about you! Beep!",
+          "Otto came in this morning dripping all over the floor, bought nine snacks and paid with a shell.",
+          "A shell! I said Otto, we take Sparkles, and he said, but this is a VERY good shell.",
+          "So now the shell lives in the till. It's the till's friend. They're very happy."],
+        ["Oh my goodness, hello! You won't believe this. Seventeen lost mittens this week.",
+          "Seventeen! And not one pair. All left mittens. Every single one.",
+          "I think somebody in town has seventeen cold left paws. Or one very big left paw.",
+          "I've asked everyone. Mrs. Inkwing says it's a mystery for a book."],
+      ]);
+      return [...burrowChatter(story), { v: "Anyway! Enough about me. What can I do for you, dear?" }, { menu: true, max: 4 }];
+    },
+    prompt: "Quick, before she starts again!",
+    again: "Ask another? She's taking a breath.",
+    enough: "Mrs. Burrow has turned to tell the next customer about the mittens.",
+    after: t => (folkChance(0.4) ? [{ v: folkPickNew(t, [
+      "Oh, and that reminds me, Juniper's carrot cake today is SO good. Tell her I said so.",
+      "Speaking of which, have you met Fennel in the gift corner? Shy as a mouse, ties a bow like a wizard.",
+      "That's what Dr. Bramble always says. Well, he says it very slowly. It takes him all afternoon.",
+    ]) }] : []),
     topics: [
       { ask: "What are today's deals?", lines: [
-        { v: "Today's deals: " + "{deals}" + ". Half price, all day!" },
-        { choose: [
-          { p: "Ooh, I'll get some!", v: "Smart shopper! The shelves are right behind you." },
-          { p: "Why do deals change?", v: "So everyone gets a turn to be cheap. Even the celery." },
-        ] },
+        { v: "Today's deals: {deals}. Half price, all day! Get them before Otto buys them all." },
       ] },
-      { ask: "Do you like your job?", lines: [
-        { v: "I love it! I scan things, I say hello, I find lost mittens." },
-        { p: "Lost mittens?" },
-        { v: "Seventeen this week. I keep them in a box. Someday someone will need eleven left mittens." },
-      ] },
-      { ask: "What's the beeping thing?", lines: [
-        { v: "My till! Every food has a little code. The till reads it and goes beep." },
-        { choose: [
-          { p: "Can I scan something?", then: [
-            { v: "Here, scan this carrot. Hold it up... a bit more..." },
-            { p: "BEEP!" },
-            { v: "Perfect! You're a natural. That one's on the house." },
-          ] },
-          { p: "Does it ever not beep?", v: "Once it went 'boop'. I took the day off. Very worrying." },
-        ] },
+      { ask: "Can I scan something?", lines: [
+        { v: "Ooh yes! Here, scan this carrot. Hold it up... a bit more..." },
+        { p: "BEEP!" },
+        { v: "Perfect! You're a natural. Don't tell the till you can do its job." },
       ] },
       { ask: "What should I buy?", lines: [
         { v: "Depends! Is your Pal hungry, or just snacky?" },
-        { choose: [
+        { ask: "What do you say?", choose: [
           { p: "Really hungry!", v: "Then something big. Pasta or soup. Fills you right up." },
           { p: "Just snacky", v: "A berry or an apple. Or the gumball machine... but don't tell your teeth." },
           { p: "I don't know!", v: "Fridge first, then shop. That's my rule. Saves Sparkles." },
         ] },
       ] },
-      { ask: "Who else shops here?", lines: [
-        { v: "Oh, everyone! Gertie the goose buys bread for the ducks. Otto buys snacks for his pocket." },
-        { p: "Who's the funniest?" },
-        { v: "The owl from the library. She reads every box out loud before she buys it." },
+      { ask: "Why are badgers stripy?", min: 2, lines: [
+        { v: "So we can find each other in the dark! A stripe says 'hello, it's me'. I have a burrow with eleven rooms. One is only for jam." },
       ] },
-      { ask: "Why are badgers stripy?", min: 3, lines: [
-        { v: "So we can find each other in the dark. A stripe says 'hello, it's me'." },
-        { choose: [
-          { p: "I want a stripe!", v: "Hmm, a bit of flour on your nose. There! Very stripy." },
-          { p: "Do you live underground?", v: "I have a burrow with eleven rooms. One is only for jam." },
+      { ask: "Were you always a cashier?", min: 5, lines: [
+        { v: "No! When I was young I dug tunnels under the whole town. One goes to the bakery, very handy for warm bread." },
+        { ask: "What do you say?", choose: [
+          { p: "Where do the others go?", v: "One to the library. And one... I forgot. Maybe we find it together one day." },
+          { p: "Why did you stop?", v: "My paws got tired and I missed chatting. Tunnels are terrible listeners." },
         ] },
       ] },
-      { ask: "What's your favourite food?", min: 3, lines: [
-        { v: "Honey on toast. Every single day. I'm not even sorry." },
-        { p: "Every day?" },
-        { v: "Twice on Sundays! Once for me and once for my till. The till doesn't eat it, so I do." },
-      ] },
-      { ask: "Were you always a cashier?", min: 6, lines: [
-        { v: "No! When I was young I dug tunnels. Long ones, under the whole town." },
-        { choose: [
-          { p: "Where do they go?", then: [
-            { v: "One goes to the bakery. Very handy for warm bread." },
-            { p: "And the others?" },
-            { v: "One goes to the library. And one... I forgot. Maybe we find it together one day." },
-          ] },
-          { p: "Why did you stop?", v: "My paws got tired, and I missed chatting. Tunnels are bad listeners." },
-        ] },
-      ] },
-      { ask: "Can I help at the till?", min: 6, lines: [
-        { v: "Of course! Stand here. Say 'next please!' in your nicest voice." },
-        { p: "Next please!" },
-        { v: "Lovely! The line's empty, but it felt very official. Thank you, helper." },
-      ] },
-      { ask: "Do you have a secret?", min: 10, lines: [
-        { v: "Lean in... I'm the one who leaves the free sample at the bakery on cold days." },
-        { p: "That's you?" },
-        { v: "Shh! A warm bun makes a cold day short. That's my whole secret." },
+      { ask: "Do you have a secret?", min: 9, lines: [
+        { v: "Lean in... I'm the one who leaves the free sample at the bakery on cold days. Shh! Even Juniper doesn't know." },
       ] },
     ],
-    gift: "You've been so lovely to chat with. Here, a little thank you from the till. Beep!",
-    bye: "Have a lovely day! Say hi to the ducks for me.",
+    gift: "Oh! Before I forget, and I always forget, here, a little thank you from the till. Beep!",
+    byeLines: () => [
+      { p: "Bye, Mrs. Burrow!" },
+      { v: "Bye bye dear! Say hi to the ducks, and Gertie, and Otto, and tell Juniper the cake was..." },
+      { n: "Mrs. Burrow is still talking as you walk away." },
+    ],
   },
 
   rabbit: {
     name: "Juniper", job: "the supermarket baker", room: "market_bakery",
     box: { x: 26, y: 2, w: 22, h: 26 }, face: { x: 25, y: 3 },
-    hello: [
-      "Hello hello! I'm Juniper, I bake everything here. Mind the flour, it gets everywhere.",
-      "You're back! Just in time, something is in the oven.",
-      "My favourite taster! Come, come, I'll tell you a baking secret.",
-    ],
+    // always in a hurry, the oven can call her away any time
+    start(h, t) {
+      return [
+        { v: folkPick(["Hello hello! Talk fast, the buns are in!", "Oh hi! Flour on my nose? There's always flour on my nose. What's up?", "My favourite taster! Quick, before the timer goes!"]) },
+        TALK_MENU,
+      ];
+    },
+    prompt: "Ask quick, she keeps looking at the oven",
+    after: JUNIPER_OVEN,
     topics: [
       { ask: "What are you baking?", lines: [
-        { v: "Right now? Carrot cake. It's always carrot cake on a good day." },
-        { choose: [
-          { p: "Because you're a rabbit?", v: "Because it's delicious! ...And yes, a little bit because I'm a rabbit." },
-          { p: "Can I have some?", v: "Tap the counter, it's in the glass case. Freshest in town!" },
+        { v: "Carrot cake. It's always carrot cake on a good day." },
+        { ask: "What do you say?", choose: [
+          { p: "Because you're a rabbit?", v: "Because it's delicious! ...And a little bit because I'm a rabbit." },
+          { p: "Can I have some?", v: "Tap the counter, it's in the glass case!" },
         ] },
       ] },
       { ask: "Why are your ears in the hat?", lines: [
-        { v: "Safety! Once a whole ear fell in the cupcake batter." },
-        { p: "Oh no!" },
-        { v: "Best cupcakes I ever made, though. A bit fluffy." },
-      ] },
-      { ask: "What's the free sample today?", lines: [
-        { v: "A tiny cinnamon bun! Take one, but only one. The scale is watching." },
-        { p: "The scale?" },
-        { v: "It knows everything. Ask it how many buns you had. Actually, don't." },
+        { v: "Safety! Once a whole ear fell in the cupcake batter. Best cupcakes I ever made, though. A bit fluffy." },
       ] },
       { ask: "When do you start baking?", min: 3, lines: [
-        { v: "Before the sun! The moon helps me knead." },
-        { choose: [
-          { p: "Isn't that tiring?", v: "A bit. I nap in the flour sacks after lunch. Very soft." },
-          { p: "How does the moon help?", v: "It shines on the dough so I can see. Good moon." },
-        ] },
+        { v: "Before the sun! The moon helps me knead. Then I nap in the flour sacks after lunch." },
       ] },
-      { ask: "Do you know the café baker?", min: 6, lines: [
-        { v: "Barley? Of course! We swap recipes every Friday." },
-        { p: "Who's the best baker?" },
-        { v: "Him for cakes. Me for bread. We agreed. After a long argument. With lots of tasting." },
+      { ask: "Do you know Barley from the café?", min: 5, lines: [
+        { v: "We swap recipes every Friday. Him for cakes, me for bread. We agreed. After a long argument with lots of tasting." },
       ] },
-      { ask: "What's your grandma's recipe?", min: 10, lines: [
-        { v: "The cupcakes. The secret is... you hum while you stir." },
-        { p: "Hum what?" },
-        { v: "Anything happy. Grandma hummed the same song for seventy years. Now you know. Don't tell!" },
+      { ask: "What's your grandma's secret?", min: 9, lines: [
+        { v: "You hum while you stir. Anything happy. Grandma hummed the same song for seventy years. Don't tell!" },
       ] },
     ],
-    gift: "You're my official taster now! Here, take some Sparkles from the tip jar.",
+    gift: "You're my official taster now! Here, Sparkles from the tip jar. Quick, take them!",
     bye: "Bye bye! Come back when it smells nice. So, always!",
   },
 
   ferret: {
     name: "Fennel", job: "who wraps presents in the gift corner", room: "market_gifts",
     box: { x: 60, y: 46, w: 18, h: 24 }, face: { x: 57, y: 44 },
-    hello: [
-      "Ooh! A customer! I'm Fennel. I wrap presents. Want to see a bow?",
-      "Hi again! I tied forty bows today. My paws are tingly.",
-      "My favourite! I wrapped a box just for you. It's empty, but the wrapping is amazing.",
-    ],
+    // excitable and a bit nervous, always needs a favour
+    start(h, t) {
+      return [
+        { v: folkPick(["Ooh! A customer! I'm Fennel, I wrap presents! Want to see a bow? Loop, swoop, pull! Ta-da!",
+          "Hi again! I tied forty bows today. My paws are tingly!",
+          "You're back! I wrapped an empty box just for you. The wrapping is amazing though."]) },
+        { menu: true, max: 2 },
+      ];
+    },
+    prompt: "Ask Fennel something?",
     topics: [
-      { ask: "Show me a bow!", lines: [
-        { v: "Loop, swoop, pull! Ta-da!" },
-        { choose: [
-          { p: "Wow! So pretty!", v: "Thank you! I practise on my own tail. It's very tidy now." },
-          { p: "Can you do it faster?", v: "Loopswooppull! Oops. Now I'm wrapped. Help." },
-        ] },
-      ] },
       { ask: "What's the best gift?", lines: [
         { v: "Ooh, hard question. What do you think?" },
-        { choose: [
-          { p: "Something shiny", v: "Raccoon answer! I like it. Shiny things make eyes go sparkly." },
+        { ask: "What do you say?", choose: [
+          { p: "Something shiny", v: "Raccoon answer! Shiny things make eyes go sparkly." },
           { p: "Something you made", v: "Yes! The best gifts have a bit of you in them." },
-          { p: "A hug", v: "Hugs don't need wrapping. That makes them the most perfect gift." },
+          { p: "A hug", v: "Hugs don't need wrapping. That makes them perfect." },
         ] },
       ] },
       { ask: "Have you tried the duck ride?", lines: [
-        { v: "Every lunch break! Quack quack, bounce bounce." },
-        { p: "Doesn't it get boring?" },
-        { v: "Never. Some days I pretend it's a dragon. Those are the best days." },
+        { v: "Every lunch break! Some days I pretend it's a dragon. Those are the best days." },
       ] },
-      { ask: "Why do you like wrapping?", min: 3, lines: [
-        { v: "Because nobody knows what's inside. It's a little mystery for everyone." },
-        { p: "Even you?" },
-        { v: "Sometimes I wrap with my eyes closed. Then it's a mystery for me too!" },
+      { ask: "Why are you so nervous?", min: 3, lines: [
+        { v: "Am I? I'm not! I'm... okay a bit. Big shops are loud. Mrs. Burrow talks SO much. Juniper is SO floury." },
+        { v: "But you're nice. You're quiet-loud, not loud-loud. I like that." },
       ] },
-      { ask: "What's in the photo booth?", min: 6, lines: [
-        { v: "A stool, a curtain and a camera that flashes. And sometimes a moth." },
-        { choose: [
-          { p: "A moth?", v: "Madame Moth from the boutique. She takes very serious photos." },
-          { p: "Let's take one together!", v: "Yes! Make your silliest face. I'll do my noodle face." },
-        ] },
-      ] },
-      { ask: "What gift would you want?", min: 10, lines: [
-        { v: "Nobody ever asks me that." },
-        { p: "I'm asking!" },
-        { v: "...A friend who visits a lot. Oh wait. I already got that one." },
+      { ask: "What gift would you want?", min: 8, lines: [
+        { v: "Nobody ever asks me that. ...A friend who visits a lot. Oh wait. I already got that one." },
       ] },
     ],
     gift: "I wrapped you some Sparkles! Okay, it's just Sparkles. But I tried a bow.",
@@ -348,18 +442,28 @@ const FOLK = {
   bear: {
     name: "Barley", job: "who runs Crumb Café", room: "cafe",
     box: { x: 82, y: 8, w: 22, h: 24 }, face: { x: 81, y: 7 },
-    hello: [
-      "Welcome to Crumb Café! I'm Barley. Sit anywhere, mind the crumbs.",
-      "Ah, my regular! The usual? Whatever it is, I remember.",
-      "My dear friend! I saved the biggest slice for you. Well, I almost did.",
-    ],
+    // sleepy: sometimes you find him snoozing, sometimes he nods off mid sentence
+    start(h, t) {
+      const awake = { v: h >= 5 ? "My dear friend! I saved the biggest slice for you. Well, I almost did." : "Welcome to Crumb Café! I'm Barley. Sit anywhere, mind the crumbs." };
+      if (!folkChance(isNight() ? 0.8 : 0.35)) return [awake, TALK_MENU];
+      return [
+        { n: "Barley is snoozing behind the counter. Zzz..." },
+        { ask: "What do you do?", choose: [
+          { p: "Wake him gently", say: "Barley? Hello?", then: [{ v: "Hm? Oh! Welcome! I was just... resting my eyes. Both of them." }, TALK_MENU] },
+          { p: "Ring the bell!", say: null, then: [
+            { n: "DING DING DING!" },
+            { v: "WHA- who- huh?! Bees?! ...Oh. Hello. My heart. Okay. What can I get you?" },
+            { menu: true, max: 1 },
+          ] },
+          { p: "Let him sleep", say: null, then: [{ n: "{name} tiptoes away. A cookie falls off Barley's tummy." }, TALK_END] },
+        ] },
+      ];
+    },
+    prompt: "Ask Barley something?",
+    after: BARLEY_NAP,
     topics: [
       { ask: "What's the best cake?", lines: [
-        { v: "Honey cake. It's the cake I was born to make." },
-        { choose: [
-          { p: "Because bears love honey?", v: "Exactly. It's not even a secret. Look at my apron." },
-          { p: "What about chocolate?", v: "Chocolate is a very close second. On Mondays it wins." },
-        ] },
+        { v: "Honey cake. I was born to make it. On Mondays chocolate wins, but don't tell the honey." },
       ] },
       { ask: "How do you make cocoa?", lines: [
         { v: "Warm milk, cocoa, a bit of sugar, and one marshmallow for luck." },
@@ -367,78 +471,49 @@ const FOLK = {
         { v: "One for luck. The other five are just for fun." },
       ] },
       { ask: "Who comes to the café?", lines: [
-        { v: "Everyone! The owl reads here. Otto drips on the floor. Clover eats the flowers on the table." },
-        { p: "The flowers?!" },
-        { v: "I put out extra now. They're her favourite snack." },
+        { v: "Everyone! Mrs. Inkwing reads here. Otto drips on the floor. Clover eats the flowers on the tables. I put out extra now." },
       ] },
-      { ask: "Why do you bake at night?", min: 3, lines: [
-        { v: "The town is quiet, the oven is warm, and I can sing as loud as I want." },
-        { choose: [
-          { p: "Sing something!", v: "La la LAAA... the cookies are crunchyyy... Okay, that's enough. They're shy." },
-          { p: "Don't you get sleepy?", v: "Bears are good sleepers. I sleep all winter. You'll see." },
-        ] },
+      { ask: "Did you always bake?", min: 5, lines: [
+        { v: "I came from the Hollow Wood with only a jar of honey. Traded half for flour and baked my first cake." },
+        { v: "The whole town ate it in one minute. So I stayed." },
       ] },
-      { ask: "Did you always bake?", min: 6, lines: [
-        { v: "When I was small I came from the Hollow Wood with only a jar of honey." },
-        { p: "What happened?" },
-        { v: "I traded half for flour and baked my first cake. The town ate it in one minute. So I stayed." },
-      ] },
-      { ask: "Can you teach me a recipe?", min: 10, lines: [
-        { v: "My special cookies: butter, sugar, flour, oats, and a sprinkle of being patient." },
-        { p: "How do I sprinkle patience?" },
-        { v: "You wait for them to cool before you eat them. That's the hardest step of all." },
+      { ask: "Teach me a recipe", min: 9, lines: [
+        { v: "Butter, sugar, flour, oats, and a sprinkle of patience. That means you wait for them to cool. Hardest step of all." },
       ] },
     ],
     gift: "You're family here now. Take these Sparkles, and don't argue with a bear.",
-    bye: "See you soon! Take a cookie for the road. Kidding, they cost 2.",
+    bye: "See you soon! Yawn... I might have a little nap now.",
   },
 
   alpaca: {
     name: "Coco", job: "the salon stylist", room: "salon",
     box: { x: 100, y: 38, w: 22, h: 33 }, face: { x: 99, y: 33 },
-    hello: [
-      "Darling, look at you! I'm Coco. I make everybody fluffy.",
-      "Oh, you're back! Your fur is looking lovely. Who did it? Oh, me!",
-      "My favourite client! Sit, sit, let me fix that one little hair.",
-    ],
+    // dramatic: wants to do a style quiz with you
+    start(h, t) {
+      return [
+        { v: folkPick(["Darling, look at you! I'm Coco. I make everybody fluffy.", "You're back! Your fur looks lovely. Who did it? Oh, me!", "My favourite client! Sit, sit."]) },
+        { ask: "Coco wants to find your style", choose: [
+          { p: "Let's do it!", then: [...cocoQuiz(), { v: "Now go to the mirror and make it happen, darling." }, { menu: true, max: 2 }] },
+          { p: "Just chatting today", then: [{ v: "Of course, darling. Gossip is half of hairdressing." }, TALK_MENU] },
+        ] },
+      ];
+    },
+    prompt: "Ask Coco something, darling",
     topics: [
       { ask: "How do you get so fluffy?", lines: [
-        { v: "Brush every day, dry on warm, and believe in yourself." },
-        { choose: [
-          { p: "Believe in myself?", v: "Fluff comes from the heart, darling. Then the hair dryer does the rest." },
-          { p: "Can I be that fluffy?", v: "Fluffier! Well. Almost. Let's not get carried away." },
-        ] },
+        { v: "Brush every day, dry on warm, and believe in yourself. Fluff comes from the heart, darling." },
       ] },
       { ask: "What's your hardest job?", lines: [
-        { v: "Clover the lamb. Once a year. It takes all day and three brushes." },
-        { p: "Does she sit still?" },
-        { v: "She falls asleep. Then she snores. Then she rolls off the chair." },
-      ] },
-      { ask: "Pick a look for me!", lines: [
-        { v: "Ooh, let me see. Turn around. Hmm." },
-        { choose: [
-          { p: "Something cute", v: "A little bow and fresh fluff. Simple, sweet, perfect." },
-          { p: "Something wild", v: "Big hat, sunglasses, a scarf. Walk in like you own the place!" },
-          { p: "Something cozy", v: "A soft cardigan and a sleepy face. Like a warm cup of cocoa." },
-        ] },
-        { v: "The mirror can help you try it. Tap it anytime." },
+        { v: "Clover. Once a year. She falls asleep, then she snores, then she rolls off the chair." },
       ] },
       { ask: "Where are you from?", min: 3, lines: [
-        { v: "The mountains, darling. Very windy. Terrible for hair." },
-        { p: "Is that why you became a stylist?" },
-        { v: "Exactly! I spent years fixing my own fluff. Now I fix everyone's." },
+        { v: "The mountains. Very windy. Terrible for hair. I spent years fixing my own fluff, now I fix everyone's." },
       ] },
-      { ask: "Do you ever have a bad hair day?", min: 6, lines: [
-        { v: "Every Tuesday. Nobody knows why. It's a mystery." },
-        { choose: [
-          { p: "What do you do?", v: "Wear a hat and pretend it's a fashion choice. It always works." },
-          { p: "You always look great!", v: "Oh stop it. No, keep going. Actually, stop, I'm blushing." },
-        ] },
+      { ask: "Bad hair days?", min: 5, lines: [
+        { v: "Every Tuesday. Nobody knows why. So I buy a new hat from Madame Moth every Tuesday." },
       ] },
-      { ask: "What's real beauty?", min: 10, lines: [
-        { v: "Between us? The fluff doesn't matter much." },
-        { p: "Then what does?" },
-        { v: "A kind face. Yours is lovely, darling. That's my professional opinion." },
+      { ask: "What's real beauty?", min: 9, lines: [
+        { v: "Between us? A kind face. Yours is lovely, darling. That's my professional opinion." },
       ] },
     ],
     gift: "Here's a tip for you, darling. A Sparkly tip! Fabulous friends get rewards.",
@@ -448,100 +523,94 @@ const FOLK = {
   owl: {
     name: "Mrs. Inkwing", job: "the librarian", room: "library",
     box: { x: 80, y: 18, w: 14, h: 28 }, face: { x: 75, y: 16 },
-    hello: [
-      "Hoo. Welcome to the library. I'm Mrs. Inkwing. Inside voices, please.",
-      "Ah, my young reader. Hoo. Did you finish your last story?",
-      "My dearest bookworm. Hoo! I put a new book aside for you.",
-    ],
+    // strict and quiet: everything is whispered, being loud ends the chat
+    voice: () => "whisper",
+    start(h, t) {
+      if (folkChance(0.4)) {
+        return [
+          { v: "Shh. I'm at the best part." },
+          { n: "Mrs. Inkwing keeps reading. She turns a page very slowly." },
+          { ask: "What do you do?", choose: [
+            { p: "Wait patiently", say: null, then: [
+              { n: "You wait. A clock ticks. Somewhere a page turns." },
+              { v: "...Wonderful ending. Now. Hello, young reader. Hoo." },
+              TALK_MENU,
+            ] },
+            { p: "AHEM!", then: [{ v: "SHHHH.", voice: "loud" }, { n: "Mrs. Inkwing points a wing at the door." }, TALK_END] },
+          ] },
+        ];
+      }
+      return [{ v: h >= 6 ? "My dearest bookworm. Hoo. I put a book aside for you." : "Hoo. Welcome to the library. Inside voices, please." }, TALK_MENU];
+    },
+    prompt: "Whisper a question?",
     topics: [
       { ask: "Can you recommend a book?", lines: [
-        { v: "What do you feel like? A brave story or a cozy one?" },
-        { choose: [
-          { p: "Brave!", v: "Then read The Lantern Keeper. Small creatures can do big things." },
-          { p: "Cozy!", v: "Soup for Seven. Read it with a blanket. That's a library rule. Not really." },
-          { p: "Funny!", v: "The Map With No Edges. Imagine a map so big it becomes a blanket. Hoo hoo." },
+        { v: "A brave story or a cozy one?" },
+        { ask: "Whisper your answer", choose: [
+          { p: "brave...", v: "The Lantern Keeper. Small creatures can do big things." },
+          { p: "cozy...", v: "Soup for Seven. Read it with a blanket. That's a library rule. Not really." },
         ] },
+      ] },
+      { ask: "TELL A JOKE! (loudly)", lines: [
+        { v: "SHHHHHH.", voice: "loud" },
+        { n: "The whole library goes very quiet. Mrs. Inkwing stares at you over her glasses." },
+        { v: "Out. Come back when you've found your inside voice." },
+        TALK_END,
       ] },
       { ask: "Why do owls love books?", lines: [
         { v: "We're awake all night. Somebody has to read the stars and the stories." },
-        { p: "Do you sleep in the day?" },
-        { v: "With one eye open. In case somebody folds a page corner. Hoo." },
-      ] },
-      { ask: "How many books are here?", lines: [
-        { v: "Four thousand and twelve. Thirteen, if you count my diary." },
-        { choose: [
-          { p: "Can I read your diary?", v: "Hoo! Absolutely not. It's mostly about tea anyway." },
-          { p: "Have you read them all?", v: "Twice. Some three times. The good ones you read until they're soft." },
-        ] },
       ] },
       { ask: "Where do the books come from?", min: 3, lines: [
-        { v: "Many came from the Hollow Wood. I carried them here one by one." },
-        { p: "That's so many trips!" },
-        { v: "Four thousand trips. Owls are good flyers. And very stubborn." },
+        { v: "Many came from the Hollow Wood. I carried them one by one. Four thousand trips. Owls are stubborn." },
       ] },
-      { ask: "Can I write a book?", min: 6, lines: [
-        { v: "Of course! Every book starts with one small sentence." },
-        { choose: [
-          { p: "Once upon a time...", v: "Classic. Strong start. I'm already curious. Hoo." },
-          { p: "My Pal is the best", v: "An honest start. And true, I think. Keep writing!" },
-        ] },
-        { v: "When it's done, I'll put it on a shelf. A real library book." },
-      ] },
-      { ask: "What's your favourite book?", min: 10, lines: [
-        { v: "The one I haven't read yet. But... there is one I love." },
-        { p: "Which one?" },
-        { v: "An old book of names. Every friend who came to this town wrote theirs. Yours will go in too." },
+      { ask: "What's your favourite book?", min: 8, lines: [
+        { v: "An old book of names. Every friend who came to this town wrote theirs in it. Yours will go in too." },
       ] },
     ],
-    gift: "For a dedicated reader, hoo. A few Sparkles. Don't use them as bookmarks.",
-    bye: "Goodbye, and come back soon. Hoo. Quietly.",
+    gift: "For a quiet reader, hoo. A few Sparkles. Don't use them as bookmarks.",
+    bye: "Goodbye. Close the door softly.",
   },
 
   frog: {
     name: "Lily", job: "who sits on the big lily pad", room: "pond",
     box: { x: 98, y: 48, w: 24, h: 16 }, face: { x: 98, y: 42 },
-    hello: [
-      "Ribbit! A visitor! I'm Lily. I'm the queen of this lily pad. It's a small kingdom.",
-      "Ribbit ribbit! Welcome back to my kingdom.",
-      "My royal friend! Ribbit! You can sit on the pad. Mind the edge.",
-    ],
-    topics: [
-      { ask: "You're a queen?", lines: [
-        { v: "Of this pad, yes. The kingdom is one frog wide." },
-        { choose: [
-          { p: "Can I be a knight?", v: "I knight you Sir Splashalot! ...Or Lady Splashalot. You pick." },
-          { p: "Where's your crown?", v: "It's a flower. It fell in the water twice today. Queens have hard days." },
+    // royal: you have to greet the queen properly
+    start(h, t) {
+      const winter = typeof pondFrozen === "function" && pondFrozen()
+        ? [{ v: "Brrr! The pond is frozen, so my kingdom is a skating rink now. Queens wear scarves in winter." }] : [];
+      return [
+        { v: h >= 6 ? "Ah! My royal knight returns! Ribbit!" : "HALT! Who approaches the Queen of the Lily Pad?" },
+        ...winter,
+        { ask: "How do you greet a queen?", choose: [
+          { p: "Bow", say: null, then: [{ n: "{name} bows very low." }, { v: "How polite! You may speak to the queen." }, TALK_MENU] },
+          { p: "Wave", then: [{ v: "A WAVE? To a QUEEN? ...Fine. It was a nice wave. Two questions only." }, { menu: true, max: 2 }] },
+          { p: "Ribbit!", then: [{ v: "You speak frog?! Ribbit ribbit! A friend of the court!" }, TALK_MENU] },
+          { p: "You're just a frog", then: [{ v: "JUST a frog?! Guards! ...I have no guards. Hmph." }, { n: "Lily turns around on her lily pad." }, TALK_END] },
         ] },
+      ];
+    },
+    prompt: "Ask the queen something?",
+    topics: [
+      { ask: "Can I be a knight?", lines: [
+        { v: "Kneel! I knight you Sir Splashalot! ...Or Lady Splashalot. You pick." },
       ] },
       { ask: "What's it like in the pond?", lines: [
-        { v: "Cool, green, a bit muddy. The fish gossip all day." },
-        { p: "What do they say?" },
-        { v: "Mostly 'blub'. But they say it in a very rude way." },
+        { v: "Cool, green, a bit muddy. The fish gossip all day. Mostly 'blub', but in a very rude way." },
       ] },
       { ask: "Can you catch flies?", lines: [
-        { v: "Thwip! Got one! ...Oh, it was a leaf." },
-        { p: "Did you eat it?" },
-        { v: "Queens don't spit. So yes. It was very crunchy." },
+        { v: "Thwip! Got one! ...Oh, it was a leaf. Queens don't spit. So I ate it." },
       ] },
       { ask: "Do you know Mossy?", min: 3, lines: [
-        { v: "My cousin with the bad jokes? He visits gardens and tells everyone puns." },
-        { choose: [
-          { p: "He's funny!", v: "Don't tell him that! He'll never stop. Ribbit." },
-          { p: "His jokes are terrible!", v: "I KNOW! Thank you! Finally, someone understands." },
+        { v: "My cousin with the terrible jokes? He visits gardens and tells everyone puns." },
+        { ask: "What do you say?", choose: [
+          { p: "He's funny!", v: "Don't tell him that! He'll never stop." },
+          { p: "His jokes are terrible!", v: "I KNOW! Finally, someone understands." },
         ] },
       ] },
-      { ask: "What do you do at night?", min: 6, lines: [
-        { v: "I sing with all the frogs. Every pond in town joins in." },
-        { p: "What song?" },
-        { v: "Ribbit, ribbit, ribbit. It has a very long middle part." },
-      ] },
-      { ask: "Will you sing for me?", min: 10, lines: [
-        { v: "For my best friend? Ahem... Ribbit-ribbit-riiiiibbit!" },
-        { p: "{happy}" },
-        { v: "That's the royal song. Only friends of the queen ever hear it." },
+      { ask: "Sing for me?", min: 8, lines: [
+        { v: "For my best knight? Ahem... Ribbit-ribbit-riiiiibbit! The royal song. Only friends of the queen hear it." },
       ] },
     ],
-    winter: "Brrr! The pond is frozen, so my kingdom is a skating rink now. Queens wear scarves in winter.",
     gift: "By royal order, you get Sparkles! I found them at the bottom of my kingdom.",
     bye: "Farewell, brave knight! Ribbit!",
   },
@@ -549,45 +618,32 @@ const FOLK = {
   keeper: {
     name: "Madame Moth", job: "who runs the boutique", room: "boutique",
     box: { x: 68, y: 10, w: 24, h: 18 }, face: { x: 68, y: 8 },
-    hello: [
-      "Welcome, darling! I'm Madame Moth. Everything here is one of a kind. Like you.",
-      "Darling! Back so soon? I adore a returning customer.",
-      "My muse! You inspire my whole new collection, darling.",
-    ],
+    // dreamy: the lamp keeps stealing her attention
+    start(h, t) {
+      return [
+        { v: folkPick(["Welcome, darling! Everything here is one of a kind. Like you.", "Darling! Back so soon? I adore a returning customer.", "My muse! You inspire my whole new collection."]) },
+        ...MOTH_LAMP(),
+        TALK_MENU,
+      ];
+    },
+    prompt: "Ask Madame Moth something?",
+    after: MOTH_LAMP,
     topics: [
       { ask: "How do you make the clothes?", lines: [
-        { v: "I spin silk at night, by the lamp. Moths love a lamp, darling." },
-        { choose: [
-          { p: "Do you ever get distracted?", v: "Constantly. I once stared at a lamp for three hours. Lovely evening." },
-          { p: "Can I learn?", v: "With practice! Start with a scarf. Everyone starts with a scarf." },
-        ] },
-      ] },
-      { ask: "What's in fashion?", lines: [
-        { v: "This season: cozy. Cardigans, scarves, a little lace." },
-        { p: "And next season?" },
-        { v: "Even cozier. Fashion is just getting warmer every year, darling." },
+        { v: "I spin silk at night, by the lamp. Moths love a lamp, darling. I once stared at one for three hours. Lovely evening." },
       ] },
       { ask: "What do you think of my outfit?", lines: [
         { v: "Turn around. Slowly. Mm-hm." },
-        { choose: [
+        { ask: "What do you say?", choose: [
           { p: "Be honest!", v: "Honestly? It's charming. Only you could wear it like that." },
-          { p: "Is it too much?", v: "Too much? Darling, there's no such thing as too much. Only not enough." },
+          { p: "Is it too much?", v: "Darling, there's no such thing as too much. Only not enough." },
         ] },
       ] },
       { ask: "Do you eat clothes?", min: 3, lines: [
-        { v: "Darling! How rude! ...Only a tiny nibble. Of old wool. Once." },
-        { p: "Was it good?" },
-        { v: "Like a cracker. A fashionable cracker. Now hush, the customers will hear." },
+        { v: "Darling! How rude! ...Only a tiny nibble. Of old wool. Once. Like a fashionable cracker." },
       ] },
-      { ask: "Who's your best customer?", min: 6, lines: [
-        { v: "Coco from the salon. She buys a new hat every Tuesday." },
-        { p: "Why Tuesday?" },
-        { v: "She says it's for a bad hair day. Every Tuesday. I don't ask, darling." },
-      ] },
-      { ask: "Will you design something for me?", min: 10, lines: [
-        { v: "I'm already sketching it. Silver threads, a little moon, and pockets for snacks." },
-        { p: "Pockets for snacks?" },
-        { v: "I know you, darling. Every great outfit has snack pockets." },
+      { ask: "Design something for me?", min: 9, lines: [
+        { v: "I'm already sketching it. Silver threads, a little moon, and pockets for snacks. I know you, darling." },
       ] },
     ],
     gift: "For my favourite client, darling. A few Sparkles. Spend them on something fabulous.",
@@ -597,62 +653,116 @@ const FOLK = {
   doctor: {
     name: "Dr. Bramble", job: "the vet", room: "vet",
     box: { x: 98, y: 12, w: 16, h: 24 }, face: { x: 94, y: 10 },
-    hello: [
-      "Hello! I'm Dr. Bramble. Let's see how your Pal is doing. Slowly, I'm a tortoise.",
-      "Ah, my brave patient. How are we feeling today?",
-      "My dear friend! You make my old shell feel young.",
-    ],
-    topics: [
-      { ask: "How is my Pal?", lines: [
-        { v: "{checkup}" },
-        { choose: [
-          { p: "Any tips?", v: "Sleep, good food, a bath now and then, and lots of play. Easy!" },
-          { p: "Thank you, doctor!", v: "Anytime. That's what I'm here for. Very slowly." },
+    // very slow, and never in a hurry
+    voice: () => "slow",
+    start(h, t) {
+      return [
+        { v: "Hello... there... young... one." },
+        { ask: "What do you say?", choose: [
+          { p: "Hello, doctor!", then: [{ v: "Let's... see... how you are." }, TALK_MENU] },
+          { p: "Can you talk faster?", then: [
+            { v: "Tortoises... don't... do... fast." },
+            { n: "That took a whole minute." },
+            { v: "But... we... are... very... thorough." },
+            TALK_MENU,
+          ] },
         ] },
-      ] },
+      ];
+    },
+    prompt: "Ask Dr. Bramble something? Take your time.",
+    max: 3,
+    topics: [
+      { ask: "How is my Pal?", lines: [{ v: "{checkup}" }] },
       { ask: "Why did you become a vet?", lines: [
-        { v: "When I was small I helped a bird with a sore wing. It flew away happy." },
-        { p: "That's lovely!" },
-        { v: "It visits me every spring. It's a very old bird now. We're old friends." },
+        { v: "When... I was small... I helped a bird... with a sore wing." },
+        { v: "It visits... every spring. We're... old friends... now." },
       ] },
       { ask: "Are lollipops healthy?", lines: [
-        { v: "Hmm. Not really. But being brave is very healthy." },
-        { choose: [
-          { p: "So I get one?", v: "Only if you were brave. Were you brave?" },
-          { p: "I'll brush my teeth after", v: "Excellent answer! You'll be a doctor one day." },
-        ] },
+        { v: "Not... really. But being brave... is very healthy." },
       ] },
       { ask: "How old are you?", min: 3, lines: [
-        { v: "One hundred and four. Or five. I stopped counting at a hundred." },
-        { p: "Wow!" },
-        { v: "Tortoises take their time with everything. Even birthdays." },
+        { v: "One hundred... and four. Or five. I stopped... counting... at a hundred." },
       ] },
-      { ask: "What's inside your shell?", min: 6, lines: [
-        { v: "Me! And a little pocket where I keep a spare stethoscope." },
-        { choose: [
-          { p: "Can I listen to your heart?", v: "Of course. Hear that? Thump... thump... A slow, happy heart." },
-          { p: "Is it cozy?", v: "Very. I nap in there between patients." },
-        ] },
-      ] },
-      { ask: "What's the best medicine?", min: 10, lines: [
-        { v: "I'll tell you, since you're a good friend. It isn't in the cabinet." },
-        { p: "Where is it?" },
-        { v: "Right here. A friend who cares. You already give that to your Pal every day." },
+      { ask: "What's the best medicine?", min: 8, lines: [
+        { v: "It isn't... in the cabinet. It's a friend... who cares. You give that... to your Pal... every day." },
       ] },
     ],
-    gift: "Doctor's orders: take these Sparkles. One dose. Very effective.",
-    bye: "Take care! Rest well, eat well, and come see me anytime.",
+    gift: "Doctor's... orders. Take these... Sparkles. One dose.",
+    bye: "Take... care. Rest well... eat well.",
   },
 };
+
+// ---------- errands: they send you to each other ----------
+// from asks you, you go and ask to, then come back to from for Sparkles. needs: this one only after that one.
+// Same ids and Sparkles in sql/031_town_errands.sql
+
+const FOLK_ERRANDS = [
+  { id: "mitten", from: "cashier", to: "goose", sparkles: 15,
+    offer: [{ v: "Oh! Could you do me a favour, dear? Ask Gertie in the park if anybody lost a green mitten. I have seventeen. Seventeen!" }],
+    ask: "Mrs. Burrow asks about a green mitten",
+    answer: [{ v: "A green mitten? HONK. The ducks found it. They're using it as a hat. Tell her it's fine. The ducks look GREAT." }],
+    back: "Gertie says the ducks wear it as a hat",
+    done: [{ v: "As a HAT! Oh, that's the best thing I've heard all week! Wait till I tell the till! Beep!" }] },
+  { id: "sample", from: "ferret", to: "rabbit", sparkles: 15,
+    offer: [{ v: "Um. Could you ask Juniper what today's free sample is? I'm too shy to go next door. She's so... floury." }],
+    ask: "Fennel wants to know the free sample",
+    answer: [{ v: "Cinnamon buns! Tell Fennel to come herself, I don't bite. I only bite buns." }],
+    back: "It's cinnamon buns!",
+    done: [{ v: "Cinnamon buns! I KNEW it! Thank you thank you!" }, { n: "Fennel ties a tiny bow on {name}'s ear." }] },
+  { id: "bun", from: "rabbit", to: "ferret", needs: "sample", sparkles: 15,
+    offer: [{ v: "So Fennel's too shy to visit? Hmph. Then take this warm bun to the gift corner for me. Tell Fennel it's from me!" }],
+    ask: "Here's a bun from Juniper!",
+    answer: [{ v: "For ME? From JUNIPER?" }, { n: "Fennel holds the bun like treasure." }, { v: "Tell her thank you! Tell her I'll visit! ...Tomorrow. Maybe. Definitely maybe." }],
+    back: "Fennel loved the bun",
+    done: [{ v: "Hehe! See? Buns make everybody brave. Thanks for being my delivery bunny!" }] },
+  { id: "teapot", from: "otter", to: "owl", sparkles: 15,
+    offer: [{ v: "There's a teapot at the bottom of my lake. Can you ask the librarian if there's a book about it? I can't go in, I drip on the books." }],
+    ask: "Is there a book about a sunken teapot?",
+    answer: [{ v: "Hoo. Shelf four. 'Tea Under the Lake'. The teapot belonged to a sea captain who retired here. Tell Otto a snail family lives in it now." }],
+    back: "The teapot was a sea captain's",
+    done: [{ v: "A SEA CAPTAIN?! I knew that teapot was cool! And it's a snail castle now. Best teapot ever." }] },
+  { id: "song", from: "frog", to: "otter", sparkles: 15,
+    offer: [{ v: "By royal order! Go to the park lake and ask Otto if he heard the queen singing last night." }],
+    ask: "Did you hear Lily singing last night?",
+    answer: [{ v: "Heard it? The fish were dancing! Well, wiggling. Tell her it was the best concert of the year!" }],
+    back: "Otto says the fish danced",
+    done: [{ v: "THE FISH DANCED! Ribbit! Of course they did. I am very talented." }] },
+  { id: "scarf", from: "lamb", to: "keeper", sparkles: 15,
+    offer: [{ v: "...um... could you ask Madame Moth... if she could knit a scarf... from my wool?... for winter..." }],
+    ask: "Could you knit a scarf from Clover's wool?",
+    answer: [{ v: "Darling, YES. Lamb wool is the softest in town. Tell her to save her fluff after the next haircut." }],
+    back: "Madame Moth said yes!",
+    done: [{ v: "she said yes?!... baa!... a scarf of my own fluff... that's so silly... and so nice..." }] },
+  { id: "haircut", from: "keeper", to: "alpaca", needs: "scarf", sparkles: 15,
+    offer: [{ v: "Darling, I need Clover's wool for her scarf. Ask Coco at the salon when the next haircut is." }],
+    ask: "When is Clover's next haircut?",
+    answer: [{ v: "Spring, darling. Tell Madame Moth I'll save every curl in a bag with a bow on it." }],
+    back: "Coco will save the wool in spring",
+    done: [{ v: "A bag with a bow! Coco understands presentation. I'll start sketching the scarf tonight. By the lamp. Ooh, the lamp." }] },
+  { id: "honey", from: "bear", to: "doctor", sparkles: 15,
+    offer: [{ v: "Yawn... could you ask Dr. Bramble if honey cake is healthy? Asking for... a bear. Me. I'm the bear." }],
+    ask: "Is honey cake healthy?",
+    answer: [{ v: "In... small... slices. Tell Barley... one slice. Not... five." }],
+    back: "One slice, not five",
+    done: [{ v: "One?! ...Hmph. Fine. One BIG slice. He didn't say how big." }] },
+  { id: "nap", from: "doctor", to: "bear", needs: "honey", sparkles: 15,
+    offer: [{ v: "Barley... falls asleep... at work. Tell him... to sleep... at night. Doctor's... orders." }],
+    ask: "Dr. Bramble says sleep at night",
+    answer: [{ v: "At night? But that's when I bake! ...Okay, okay. A proper nap after the morning buns. Tell him I promise." }],
+    back: "Barley promises a proper nap",
+    done: [{ v: "Good... A rested bear... is a happy bear. And a less... crumby one." }] },
+  { id: "snack", from: "alpaca", to: "cashier", sparkles: 15,
+    offer: [{ v: "Darling, my clients get hungry under the dryer. Ask Mrs. Burrow what's half price today. Be brave, she talks a LOT." }],
+    ask: "Coco wants to know today's deals",
+    answer: [{ v: "For Coco? Today it's {deals}! Oh and tell her the till says hi, and the shell says hi, and..." }, { n: "You slip away while she's still listing who says hi." }],
+    back: "Today's deals, from Mrs. Burrow",
+    done: [{ v: "Perfect! Snacks for the clients. And you survived Mrs. Burrow. I'm impressed, darling." }] },
+];
 
 // ---------- what they say, filled in ----------
 
 function folkHearts(n) {
   return n > 0 ? " " + "\u2665".repeat(Math.min(n, FOLK_MAX_HEARTS)) : "";
-}
-
-function folkHello(f, hearts) {
-  return f.hello[hearts >= 7 ? 2 : hearts >= 3 ? 1 : 0];
 }
 
 function folkText(text) {
@@ -682,9 +792,78 @@ function folkSpots() {
 }
 
 // ---------- talking ----------
+// Extra line kinds on top of v / p / choose (see js/talk.js):
+//   { n: "..." }           a little narration, nobody talks
+//   { menu: true, max: n } pick what to ask, n questions at most this time
+//   { end: true }          the chat is over right now
+//   { make: t => [...] }   lines made up on the spot (riddles, quiz result)
+//   { do: t => ... }       something happens, then go on
+//   { act: t => promise }  asks the database, then goes on (errands)
+//   { voice: "whisper" }   how a line looks, also f.voice(hearts) for all of their lines
+//   choose: [{ p, say, then }] p is the button, say is what your Pal says (null: nothing)
+
+let folkErrands = null;
+
+async function loadErrands() {
+  if (folkErrands) return;
+  try {
+    folkErrands = await backend.townErrands();
+  } catch (e) {
+    folkErrands = {};
+  }
+}
+
+function errandState(id) {
+  return (folkErrands && folkErrands[id]) || null;
+}
+
+// errand topics for this townsfolk right now: offers, asks from others, and coming back
+function folkErrandTopics(id) {
+  const topics = [];
+  for (const e of FOLK_ERRANDS) {
+    const s = errandState(e.id);
+    if (e.from === id && !s && (!e.needs || errandState(e.needs) === "done")) {
+      const busy = FOLK_ERRANDS.some(o => o.from === id && ["asked", "answered"].includes(errandState(o.id)));
+      if (!busy) {
+        topics.push({ ask: "Need any help?", errand: true, lines: [
+          ...e.offer,
+          { ask: "Will you do it?", choose: [
+            { p: "Sure, I'll go!", then: [{ act: () => errandStep(e, "take") }, { v: "Thank you! Come back and tell me!" }] },
+            { p: "Not today", then: [{ v: "Okay! Maybe another time." }] },
+          ] },
+        ] });
+      }
+    }
+    if (e.to === id && s === "asked") {
+      topics.push({ ask: e.ask, errand: true, lines: [...e.answer, { act: () => errandStep(e, "answer") },
+        { n: "Go back and tell " + FOLK[e.from].name + "." }] });
+    }
+    if (e.from === id && s === "answered") {
+      topics.push({ ask: e.back, errand: true, lines: [...e.done, { act: () => errandStep(e, "finish") }] });
+    }
+  }
+  return topics;
+}
+
+async function errandStep(e, step) {
+  const result = await act(() => backend.errandStep(e.id, step));
+  if (!result) return [TALK_END];
+  folkErrands = result.errands;
+  if (result.state) {
+    state = result.state;
+    refreshPanel();
+  }
+  if (step === "take") return [{ n: "New errand: ask " + FOLK[e.to].name + ". You'll find them at the " + ROOMS[FOLK[e.to].room].name + "." }];
+  if (step === "finish") {
+    music.sfx("pop");
+    return [{ n: "Errand done! +" + result.sparkles + " Sparkles" }];
+  }
+  return [];
+}
 
 async function talkToFolk(id) {
   if (talk || busy) return true;
+  await loadErrands();
   const result = await act(() => backend.chatWith(id));
   if (!result) return true;
   if (result.state) {
@@ -692,57 +871,122 @@ async function talkToFolk(id) {
     refreshPanel();
   }
   const f = FOLK[id];
-  const lines = [{ v: folkHello(f, result.friendship - (result.earned ? 1 : 0)) }];
-  if (f.winter && typeof pondFrozen === "function" && pondFrozen()) lines.push({ v: f.winter });
-  if (result.gift) lines.push({ v: f.gift + " (+" + result.gift + " Sparkles)" });
-  lines.push({ menu: true });
-  talk = { id, folk: true, lines, step: 0, result, speaker: "v", choosing: false, log: [], asked: [] };
+  talk = { id, folk: true, lines: [], step: 0, result, speaker: "v", choosing: false, log: [], asked: [], max: null };
+  if (result.gift) talk.lines.push({ v: f.gift + " (+" + result.gift + " Sparkles)" });
+  talk.lines.push(...(f.start ? f.start(result.friendship, talk) : simpleStart(f, result.friendship)));
   music.sfx("pop");
   showTalkLine();
   return true;
 }
 
-// what you can ask now: up to 3 things you haven't asked yet, then a lock if more need hearts
-function showFolkMenu() {
+// for townsfolk without their own start: hello by how well you know them, then questions
+function simpleStart(f, hearts) {
+  const lines = [{ v: f.hello[hearts >= 7 ? 2 : hearts >= 3 ? 1 : 0] }];
+  if (f.winter && typeof pondFrozen === "function" && pondFrozen()) lines.push({ v: f.winter });
+  return [...lines, TALK_MENU];
+}
+
+// the folk kinds of lines, true when this took care of it
+function folkLine(line) {
+  if (line.menu) {
+    showFolkMenu(line);
+    return true;
+  }
+  if (line.end) {
+    talk.lines.length = talk.step;
+    endTalk();
+    return true;
+  }
+  if (line.make) {
+    talk.lines.splice(talk.step, 1, ...line.make(talk));
+    showTalkLine();
+    return true;
+  }
+  if (line.do) {
+    line.do(talk);
+    talk.step++;
+    showTalkLine();
+    return true;
+  }
+  if (line.act) {
+    talk.choosing = true;
+    const t = talk;
+    line.act(t).then(more => {
+      if (talk !== t) return;
+      talk.lines.splice(talk.step + 1, 0, ...(more || []));
+      talk.choosing = false;
+      talk.step++;
+      showTalkLine();
+    });
+    return true;
+  }
+  if (line.n) {
+    talk.speaker = "n";
+    talk.started = performance.now();
+    $("talk-name").textContent = "";
+    $("talk-text").textContent = folkText(line.n);
+    $("talk-text").className = "voice-n";
+    const more = document.createElement("span");
+    more.className = "small";
+    more.textContent = "tap to go on";
+    $("talk-choices").append(more);
+    return true;
+  }
+  return false;
+}
+
+function folkVoice(line) {
+  if (!line.v) return "";
+  const f = FOLK[talk.id];
+  const voice = line.voice || (f.voice ? f.voice(talk.result.friendship) : "");
+  return voice ? "voice-" + voice : "";
+}
+
+function folkButton(text, onClick, disabled = false) {
+  const b = document.createElement("button");
+  b.className = "light";
+  b.textContent = text;
+  b.disabled = disabled;
+  b.onclick = e => {
+    e.stopPropagation();
+    onClick();
+  };
+  $("talk-choices").append(b);
+}
+
+// what you can ask now. Errands always show up, the rest depends on their mood
+function showFolkMenu(line) {
   const f = FOLK[talk.id];
   const hearts = talk.result.friendship;
-  const choices = $("talk-choices");
+  if (line.max) talk.max = line.max;
+  const max = talk.max || f.max || 3;
   talk.choosing = true;
   talk.speaker = "p";
   $("talk-name").textContent = state.pet.name;
-  $("talk-text").textContent = talk.asked.length ? "Ask " + f.name + " something else?" : "What should " + state.pet.name + " ask?";
-  const open = f.topics.filter(t => (t.min || 0) <= hearts && !talk.asked.includes(t.ask)).slice(0, 3);
-  for (const topic of open) {
-    const b = document.createElement("button");
-    b.className = "light";
-    b.textContent = topic.ask;
-    b.onclick = e => {
-      e.stopPropagation();
+  const errands = folkErrandTopics(talk.id).filter(t => !talk.asked.includes(t.ask));
+  const left = max - talk.asked.filter(a => !FOLK_ERRANDS.some(e => [e.ask, e.back, "Need any help?"].includes(a))).length;
+  const open = left > 0 ? f.topics.filter(t => (t.min || 0) <= hearts && !talk.asked.includes(t.ask)).slice(0, Math.min(3, left)) : [];
+  let prompt = talk.asked.length ? (f.again || "Ask " + f.name + " something else?") : (f.prompt || "What should " + state.pet.name + " ask?");
+  if (!open.length && !errands.length) prompt = f.enough || f.name + " has talked enough for today.";
+  $("talk-text").textContent = prompt;
+  for (const topic of [...errands, ...open]) {
+    folkButton(topic.ask, () => {
       talk.asked.push(topic.ask);
-      talk.lines.splice(talk.step + 1, 0, { p: topic.ask }, ...topic.lines, { menu: true });
+      const lines = typeof topic.lines === "function" ? topic.lines(talk) : topic.lines;
+      const after = !topic.errand && f.after ? f.after(talk) : [];
+      talk.lines.splice(talk.step + 1, 0, { p: topic.ask }, ...lines, ...after, TALK_MENU);
       talk.step++;
       showTalkLine();
-    };
-    choices.append(b);
+    });
   }
   const next = f.topics.find(t => (t.min || 0) > hearts);
-  if (next && open.length < 3) {
-    const lock = document.createElement("button");
-    lock.className = "light";
-    lock.disabled = true;
-    lock.textContent = "More to talk about at " + next.min + " \u2665";
-    choices.append(lock);
-  }
-  const bye = document.createElement("button");
-  bye.className = "light";
-  bye.textContent = "Bye!";
-  bye.onclick = e => {
-    e.stopPropagation();
-    talk.lines.splice(talk.step + 1, 0, { p: "Bye, " + f.name + "!" }, { v: f.bye });
+  if (next && left > open.length && f.locks !== false) folkButton("More to talk about at " + next.min + " \u2665", () => {}, true);
+  folkButton(f.byeLabel || "Bye!", () => {
+    const lines = f.byeLines ? f.byeLines(hearts) : [{ p: "Bye, " + f.name + "!" }, { v: f.bye }];
+    talk.lines.splice(talk.step + 1, 0, ...lines, TALK_END);
     talk.step++;
     showTalkLine();
-  };
-  choices.append(bye);
+  });
 }
 
 function folkName(id) {
