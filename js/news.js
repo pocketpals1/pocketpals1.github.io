@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.14",
+    on: "2026-12-17",
+    items: [
+      "Lantern Pairs: pictures stay lit long enough to see them on every level",
+      "Higher Lantern Pairs levels have more lanterns instead of going faster",
+      "Garden Dash: grab the little clocks for extra seconds and run longer",
+    ],
+  },
+  {
     version: "1.13",
     on: "2026-12-17",
     items: [

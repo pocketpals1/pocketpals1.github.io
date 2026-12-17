@@ -5,19 +5,22 @@
 const PAIR_ICONS = ["apple", "cookie", "candy", "fish", "carrot", "bread", "cheese", "berries",
   "milk", "pancake", "yogurt", "heart", "acorn", "snowflake", "banana", "drop"];
 
-// bigger boards on higher levels, and no peek at the start from level 3
+// higher levels get more lanterns, never faster flips. Every board starts with a peek
+// so you can always see the pictures, bigger boards get a slightly longer one
 const PAIR_BOARDS = [
-  { cols: 6, rows: 3, peek: 2 },
-  { cols: 6, rows: 3, peek: 1 },
-  { cols: 8, rows: 3, peek: 0 },
-  { cols: 8, rows: 3, peek: 0 },
-  { cols: 8, rows: 4, peek: 0 },
+  { cols: 6, rows: 3, peek: 2.5 },
+  { cols: 6, rows: 4, peek: 2.5 },
+  { cols: 8, rows: 3, peek: 2.5 },
+  { cols: 7, rows: 4, peek: 3 },
+  { cols: 8, rows: 4, peek: 3 },
 ];
+
+// how long a wrong pair stays lit, same on every level
+const PAIR_LOOK = 1;
 
 class LanternPairs {
   constructor(skinId, outfit, onEnd, level = 1) {
     this.level = level;
-    this.fast = GAME_LEVELS.speed[level - 1];
     this.skin = skinId;
     this.outfit = outfit;
     this.onEnd = onEnd;
@@ -88,8 +91,7 @@ class LanternPairs {
     } else {
       this.streak = 0;
       this.sad = 0.4;
-      // look at them for a moment, shorter on higher levels
-      this.wait = 0.7 / this.fast;
+      this.wait = PAIR_LOOK;
       music.blip(false);
     }
   }

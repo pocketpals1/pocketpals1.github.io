@@ -1,6 +1,7 @@
 // Minigame: Garden Dash. Your Pal runs along the garden path by itself.
 // Tap (or space) to jump over logs and stones, tap again in the air for a second jump.
 // Grab berries and stars on the way. Bumping into something makes your Pal trip.
+// Little clocks give a few extra seconds, so a good run lasts longer than 45 seconds
 
 const DASH_GROUND = 58;
 
@@ -10,7 +11,11 @@ const DASH_THINGS = {
   bush:    { w: 9, h: 8, bad: true },
   berries: { w: 5, h: 5, points: 15 },
   candy:   { w: 5, h: 5, points: 40 },
+  clock:   { w: 5, h: 5, points: 0, seconds: 4 },
 };
+
+// a run can't get more than this many extra seconds from clocks
+const DASH_MAX_BONUS = 30;
 
 class GardenDash {
   constructor(skinId, outfit, onEnd, level = 1) {
@@ -32,6 +37,8 @@ class GardenDash {
     this.spawn = 1;
     this.scroll = 0;
     this.runPoints = 0;
+    this.played = 0;
+    this.bonus = 0;
   }
 
   get onGround() {
@@ -59,10 +66,13 @@ class GardenDash {
     this.timeLeft -= dt;
     if (this.timeLeft <= 0) {
       this.over = true;
+      // the server won't take more than this, even after a very long run
+      this.score = Math.min(this.score, Math.round(RULES.minigame.maxScore * GAME_LEVELS.points[this.level - 1]));
       this.onEnd(this.score);
       return;
     }
-    const played = RULES.minigame.seconds - this.timeLeft;
+    this.played += dt;
+    const played = Math.min(this.played, 60);
     // the path gets faster the longer you run
     const speed = (this.trip > 0 ? 15 : 38 + played * 0.7) * this.fast;
     this.scroll += speed * dt;
@@ -84,8 +94,9 @@ class GardenDash {
     if (this.spawn <= 0) {
       this.spawn = (1.1 + Math.random() * 0.9) / Math.sqrt(this.fast) - Math.min(0.4, played * 0.008);
       const roll = Math.random();
-      let kind = roll < 0.35 ? "log" : roll < 0.55 ? "stone" : roll < 0.65 ? "bush" : roll < 0.93 ? "berries" : "candy";
+      let kind = roll < 0.35 ? "log" : roll < 0.55 ? "stone" : roll < 0.65 ? "bush" : roll < 0.86 ? "berries" : roll < 0.92 ? "candy" : "clock";
       if (kind === "bush" && this.level < 3) kind = "log";
+      if (kind === "clock" && this.bonus >= DASH_MAX_BONUS) kind = "berries";
       const t = DASH_THINGS[kind];
       const high = !t.bad && Math.random() < 0.5;
       this.things.push({ kind, x: 130, y: t.bad ? DASH_GROUND - t.h : DASH_GROUND - (high ? 26 : 8) });
@@ -103,6 +114,13 @@ class GardenDash {
           this.score = Math.max(0, this.score - 10 * this.level);
           this.pops.push({ icon: "stink", x: 20, y: this.palY - 6, life: 0.8 });
           music.blip(false);
+        } else if (k.seconds) {
+          const extra = Math.min(k.seconds, DASH_MAX_BONUS - this.bonus);
+          this.bonus += extra;
+          this.timeLeft += extra;
+          this.happy = 0.3;
+          this.pops.push({ icon: "clock", x: t.x, y: t.y - 5, life: 0.6, plus: extra });
+          music.blip(true);
         } else {
           this.score += levelPoints(k.points, this.level);
           this.happy = 0.3;
@@ -159,7 +177,14 @@ class GardenDash {
     else if (this.happy > 0) face = "happy";
     const bob = this.onGround && this.trip <= 0 ? Math.floor(this.scroll / 6) % 2 : 0;
     drawPal(ctx, this.skin, 10, Math.round(this.palY) - bob, face, false, this.outfit);
-    for (const p of this.pops) drawIcon(ctx, p.icon, p.x, p.y);
+    for (const p of this.pops) {
+      drawIcon(ctx, p.icon, p.x, p.y);
+      if (p.plus) {
+        px(ctx, p.x + 7, p.y + 2, 3, 1, "#efe4d0");
+        px(ctx, p.x + 8, p.y + 1, 1, 3, "#efe4d0");
+        drawNumber(ctx, p.plus, p.x + 11, p.y, "#efe4d0");
+      }
+    }
   }
 
   hudText() {

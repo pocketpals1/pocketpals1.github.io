@@ -103,6 +103,13 @@ const ICONS = {
     "ecdcc",
     ".eee.",
   ]},
+  clock: { colors: { r: "#4e8a9a", f: "#efe4d0", h: "#241a18" }, rows: [
+    ".rrr.",
+    "rfhfr",
+    "rfhhr",
+    "rfffr",
+    ".rrr.",
+  ]},
   candy: { colors: { s: "#e8c860", o: "#b08a3a" }, rows: [
     "..s..",
     ".sss.",
