@@ -1018,3 +1018,61 @@ button.phone-app { background: none; border: 0; box-shadow: none; color: #f4ead8
 .piece-card.fresh { border-color: #b0443a; }
 .piece-card .small { font-size: 11px; }
 .help-say { font-size: 1.1em; }
+
+/* pixel icon buttons under the game, see js/icons.js */
+.icon-row { align-items: center; }
+.room-nav { display: flex; align-items: center; gap: 6px; margin-right: 6px; }
+button.icon-btn {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  padding: 4px;
+  line-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+button.icon-btn img.icon { width: 36px; height: 36px; image-rendering: pixelated; pointer-events: none; }
+button.icon-btn.small-icon { width: 40px; height: 40px; }
+button.icon-btn.small-icon img.icon { width: 24px; height: 24px; }
+.icon-gap { flex: 1 1 0; }
+button.icon-btn .ready-dot,
+button.icon-btn .new-dot { position: absolute; top: -7px; right: -7px; margin: 0; line-height: 16px; }
+@media (hover: hover) {
+  button.icon-btn:hover::after {
+    content: attr(aria-label);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: #241a18;
+    color: #f4ead8;
+    border: 2px solid #d8b060;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 13px;
+    line-height: 1.2;
+    z-index: 5;
+    pointer-events: none;
+  }
+}
+@media (max-width: 700px) {
+  #home-panel .row button.icon-btn { flex: 0 0 auto; width: 44px; height: 44px; }
+  #home-panel .row button.icon-btn img.icon { width: 32px; height: 32px; }
+  #home-panel .row button.icon-btn.small-icon { width: 36px; height: 36px; }
+  #home-panel .row button.icon-btn.small-icon img.icon { width: 24px; height: 24px; }
+  .room-nav { flex: 1 1 100%; margin-right: 0; }
+  .room-nav #room-name { text-align: center; }
+  .icon-row { justify-content: center; }
+  .icon-gap { display: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #home-panel .row button.icon-btn { flex: 0 0 auto; width: 42px; height: 42px; padding: 3px; }
+  #home-panel .row button.icon-btn img.icon { width: 30px; height: 30px; }
+  .room-nav { flex: 1 1 100%; margin-right: 0; }
+  .icon-gap { display: none; }
+}
+@media (max-width: 700px) {
+  #home-panel .room-nav button { flex: 0 0 auto; min-width: 48px; }
+}

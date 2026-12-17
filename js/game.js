@@ -1298,11 +1298,11 @@ function fillAchievements() {
 
 $("mute-btn").onclick = () => {
   const muted = music.toggle();
-  $("mute-btn").textContent = muted ? "Music: off" : "Music: on";
+  setIcon($("mute-btn"), "music", muted ? "Music: off" : "Music: on", muted);
   if (muted) music.stop();
   else music.start(placeTune());
 };
-$("mute-btn").textContent = music.muted ? "Music: off" : "Music: on";
+setIcon($("mute-btn"), "music", music.muted ? "Music: off" : "Music: on", music.muted);
 
 // browsers only allow sound after a tap, click or key press, and a laptop going to sleep
 // or switching speakers can pause it again later. So every tap checks the sound is running

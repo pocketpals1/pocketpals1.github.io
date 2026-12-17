@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.61",
+    on: "2026-12-17",
+    items: [
+      "The buttons under the game are little pixel pictures now, so there's more room for your Pal",
+      "Not sure what one does? Point at it and its name pops up",
+    ],
+  },
+  {
     version: "1.60",
     on: "2026-12-17",
     items: [

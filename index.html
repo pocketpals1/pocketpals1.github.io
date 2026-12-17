@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Pocket Pals">
   <title>Pocket Pals</title>
-  <link rel="stylesheet" href="style.css?v=036adde127">
+  <link rel="stylesheet" href="style.css?v=3e36e4380d">
 </head>
 <body>
   <div id="loading">
@@ -260,35 +260,36 @@
         <div class="bar"><span>Fun</span><div><i id="bar-fun"></i></div></div>
         <div class="bar"><span>Clean</span><div><i id="bar-clean"></i></div></div>
       </div>
-      <div class="row">
-        <button id="prev-room" class="light">&lt;</button>
-        <span id="room-name"></span>
-        <button id="next-room" class="light">&gt;</button>
-        <button class="big" data-open="games-box">Games</button>
-        <button class="big" data-open="map-box">Map</button>
-        <button class="big" id="photo-btn">Photo</button>
-        <button class="big" id="phone-btn">Phone<span id="phone-dot" class="ready-dot hidden"></span></button>
-        <button class="big" id="quests-btn" data-open="quests-box">Quests<span id="quests-ready" class="ready-dot hidden"></span></button>
-        <button class="big" id="book-btn" data-open="book-box">Town book<span id="book-dot" class="ready-dot hidden"></span></button>
-        <button class="light" data-open="achievements-box">Achievements</button>
-        <button class="light" data-open="profile-box">Profile</button>
+      <div class="row icon-row">
+        <span class="room-nav">
+          <button id="prev-room" class="light" title="Room before" aria-label="Room before">&lt;</button>
+          <span id="room-name"></span>
+          <button id="next-room" class="light" title="Next room" aria-label="Next room">&gt;</button>
+        </span>
+        <button class="big" data-icon="games" title="Games" data-open="games-box"></button>
+        <button class="big" data-icon="map" title="Map" data-open="map-box"></button>
+        <button class="big" data-icon="shop" title="Shop" data-open="room-box"></button>
+        <button class="big" data-icon="wardrobe" title="Wardrobe" data-open="wardrobe-box"></button>
+        <button class="big" data-icon="quests" title="Quests" id="quests-btn" data-open="quests-box"><span id="quests-ready" class="ready-dot hidden"></span></button>
+        <button class="big" data-icon="phone" title="Phone" id="phone-btn"><span id="phone-dot" class="ready-dot hidden"></span></button>
+        <button class="big" data-icon="photo" title="Photo" id="photo-btn"></button>
+        <button class="light" data-icon="book" title="Town book" id="book-btn" data-open="book-box"><span id="book-dot" class="ready-dot hidden"></span></button>
+        <button class="light" data-icon="skins" title="Skins" data-open="skins-box"></button>
+        <button class="light" data-icon="market" title="Market" data-open="market-box"></button>
+        <button class="light" data-icon="achievements" title="Achievements" data-open="achievements-box"></button>
+        <button class="light" data-icon="profile" title="Profile" data-open="profile-box"></button>
+        <button class="light" data-icon="code" title="Secret code" data-open="code-box"></button>
+        <span class="icon-gap"></span>
+        <button class="light small-icon" data-icon="help" title="Help" id="help-btn"></button>
+        <button class="light small-icon" data-icon="music" title="Music: on" id="mute-btn"></button>
+        <button class="light small-icon" data-icon="signout" title="Sign out" id="signout-btn"></button>
+        <button id="version-label" class="version-label" data-open="news-box" title="What's new"></button>
       </div>
       <p id="hint"></p>
       <div id="move-bar" class="row hidden">
         <span>Drag furniture to move it.</span>
         <button id="move-reset" class="light">Put all back</button>
         <button id="move-done" class="big">Done</button>
-      </div>
-      <div class="row">
-        <button class="light" data-open="skins-box">Skins</button>
-        <button class="light" data-open="wardrobe-box">Wardrobe</button>
-        <button class="light" data-open="market-box">Market</button>
-        <button class="big" data-open="room-box">Shop</button>
-        <button class="light" data-open="code-box">Secret code</button>
-        <button class="light" id="help-btn">Help</button>
-        <button class="light" id="mute-btn">Music: on</button>
-        <button class="light" id="signout-btn">Sign out</button>
-        <button id="version-label" class="version-label" data-open="news-box" title="What's new"></button>
       </div>
     </div>
 
@@ -531,67 +532,68 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=036adde127"></script>
-  <script src="js/rules.js?v=036adde127"></script>
-  <script src="js/shop-order.js?v=036adde127"></script>
-  <script src="js/skins.js?v=036adde127"></script>
-  <script src="js/wardrobe.js?v=036adde127"></script>
-  <script src="js/art.js?v=036adde127"></script>
-  <script src="js/dye.js?v=036adde127"></script>
-  <script src="js/decor.js?v=036adde127"></script>
-  <script src="js/furniture-more.js?v=036adde127"></script>
-  <script src="js/seasons.js?v=036adde127"></script>
-  <script src="js/world.js?v=036adde127"></script>
-  <script src="js/dream-player.js?v=036adde127"></script>
-  <script src="js/props.js?v=036adde127"></script>
-  <script src="js/garden.js?v=036adde127"></script>
-  <script src="js/weather.js?v=036adde127"></script>
-  <script src="js/warmth.js?v=036adde127"></script>
-  <script src="js/potions.js?v=036adde127"></script>
-  <script src="js/news.js?v=036adde127"></script>
-  <script src="js/mail.js?v=036adde127"></script>
-  <script src="js/talk.js?v=036adde127"></script>
-  <script src="js/visitor-talk.js?v=036adde127"></script>
-  <script src="js/rooms.js?v=036adde127"></script>
-  <script src="js/music.js?v=036adde127"></script>
-  <script src="js/places.js?v=036adde127"></script>
-  <script src="js/town.js?v=036adde127"></script>
-  <script src="js/folk.js?v=036adde127"></script>
-  <script src="js/premium.js?v=036adde127"></script>
-  <script src="js/town-screens.js?v=036adde127"></script>
-  <script src="js/premium-screens.js?v=036adde127"></script>
-  <script src="js/xmas-market.js?v=036adde127"></script>
-  <script src="js/move.js?v=036adde127"></script>
-  <script src="js/quests.js?v=036adde127"></script>
-  <script src="js/backend-local.js?v=036adde127"></script>
-  <script src="js/backend-supabase.js?v=036adde127"></script>
-  <script src="js/snack-catch.js?v=036adde127"></script>
-  <script src="js/bubble-pop.js?v=036adde127"></script>
-  <script src="js/fishing.js?v=036adde127"></script>
-  <script src="js/lantern-pairs.js?v=036adde127"></script>
-  <script src="js/garden-dash.js?v=036adde127"></script>
-  <script src="js/games.js?v=036adde127"></script>
-  <script src="js/town-games.js?v=036adde127"></script>
-  <script src="js/milestones.js?v=036adde127"></script>
-  <script src="js/profile.js?v=036adde127"></script>
-  <script src="js/sparkle-icon.js?v=036adde127"></script>
-  <script src="js/tour.js?v=036adde127"></script>
-  <script src="js/new-things.js?v=036adde127"></script>
-  <script src="js/game.js?v=036adde127"></script>
-  <script src="js/cutscenes.js?v=036adde127"></script>
-  <script src="js/ice.js?v=036adde127"></script>
-  <script src="js/title-screen.js?v=036adde127"></script>
-  <script src="js/hotspots.js?v=036adde127"></script>
-  <script src="js/surprises.js?v=036adde127"></script>
-  <script src="js/quest-go.js?v=036adde127"></script>
-  <script src="js/wishes.js?v=036adde127"></script>
-  <script src="js/town-book.js?v=036adde127"></script>
-  <script src="js/market.js?v=036adde127"></script>
-  <script src="js/photo.js?v=036adde127"></script>
-  <script src="js/phone-words.js?v=036adde127"></script>
-  <script src="js/stickers.js?v=036adde127"></script>
-  <script src="js/phone.js?v=036adde127"></script>
-  <script src="js/phone-folk.js?v=036adde127"></script>
-  <script src="js/phone-apps.js?v=036adde127"></script>
+  <script src="js/config.js?v=3e36e4380d"></script>
+  <script src="js/rules.js?v=3e36e4380d"></script>
+  <script src="js/shop-order.js?v=3e36e4380d"></script>
+  <script src="js/skins.js?v=3e36e4380d"></script>
+  <script src="js/wardrobe.js?v=3e36e4380d"></script>
+  <script src="js/art.js?v=3e36e4380d"></script>
+  <script src="js/dye.js?v=3e36e4380d"></script>
+  <script src="js/decor.js?v=3e36e4380d"></script>
+  <script src="js/furniture-more.js?v=3e36e4380d"></script>
+  <script src="js/seasons.js?v=3e36e4380d"></script>
+  <script src="js/world.js?v=3e36e4380d"></script>
+  <script src="js/dream-player.js?v=3e36e4380d"></script>
+  <script src="js/props.js?v=3e36e4380d"></script>
+  <script src="js/garden.js?v=3e36e4380d"></script>
+  <script src="js/weather.js?v=3e36e4380d"></script>
+  <script src="js/warmth.js?v=3e36e4380d"></script>
+  <script src="js/potions.js?v=3e36e4380d"></script>
+  <script src="js/news.js?v=3e36e4380d"></script>
+  <script src="js/mail.js?v=3e36e4380d"></script>
+  <script src="js/talk.js?v=3e36e4380d"></script>
+  <script src="js/visitor-talk.js?v=3e36e4380d"></script>
+  <script src="js/rooms.js?v=3e36e4380d"></script>
+  <script src="js/music.js?v=3e36e4380d"></script>
+  <script src="js/places.js?v=3e36e4380d"></script>
+  <script src="js/town.js?v=3e36e4380d"></script>
+  <script src="js/folk.js?v=3e36e4380d"></script>
+  <script src="js/premium.js?v=3e36e4380d"></script>
+  <script src="js/town-screens.js?v=3e36e4380d"></script>
+  <script src="js/premium-screens.js?v=3e36e4380d"></script>
+  <script src="js/xmas-market.js?v=3e36e4380d"></script>
+  <script src="js/move.js?v=3e36e4380d"></script>
+  <script src="js/quests.js?v=3e36e4380d"></script>
+  <script src="js/backend-local.js?v=3e36e4380d"></script>
+  <script src="js/backend-supabase.js?v=3e36e4380d"></script>
+  <script src="js/snack-catch.js?v=3e36e4380d"></script>
+  <script src="js/bubble-pop.js?v=3e36e4380d"></script>
+  <script src="js/fishing.js?v=3e36e4380d"></script>
+  <script src="js/lantern-pairs.js?v=3e36e4380d"></script>
+  <script src="js/garden-dash.js?v=3e36e4380d"></script>
+  <script src="js/games.js?v=3e36e4380d"></script>
+  <script src="js/town-games.js?v=3e36e4380d"></script>
+  <script src="js/milestones.js?v=3e36e4380d"></script>
+  <script src="js/profile.js?v=3e36e4380d"></script>
+  <script src="js/sparkle-icon.js?v=3e36e4380d"></script>
+  <script src="js/icons.js?v=3e36e4380d"></script>
+  <script src="js/tour.js?v=3e36e4380d"></script>
+  <script src="js/new-things.js?v=3e36e4380d"></script>
+  <script src="js/game.js?v=3e36e4380d"></script>
+  <script src="js/cutscenes.js?v=3e36e4380d"></script>
+  <script src="js/ice.js?v=3e36e4380d"></script>
+  <script src="js/title-screen.js?v=3e36e4380d"></script>
+  <script src="js/hotspots.js?v=3e36e4380d"></script>
+  <script src="js/surprises.js?v=3e36e4380d"></script>
+  <script src="js/quest-go.js?v=3e36e4380d"></script>
+  <script src="js/wishes.js?v=3e36e4380d"></script>
+  <script src="js/town-book.js?v=3e36e4380d"></script>
+  <script src="js/market.js?v=3e36e4380d"></script>
+  <script src="js/photo.js?v=3e36e4380d"></script>
+  <script src="js/phone-words.js?v=3e36e4380d"></script>
+  <script src="js/stickers.js?v=3e36e4380d"></script>
+  <script src="js/phone.js?v=3e36e4380d"></script>
+  <script src="js/phone-folk.js?v=3e36e4380d"></script>
+  <script src="js/phone-apps.js?v=3e36e4380d"></script>
 </body>
 </html>
