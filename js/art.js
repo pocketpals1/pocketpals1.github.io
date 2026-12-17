@@ -292,6 +292,20 @@ const DIGITS = [
   "111100111001111", "111100111101111", "111001001010010", "111101111101111", "111101111001111",
 ];
 
+// tiny 3x4 digits for quiet labels like how much food is left
+const SMALL_DIGITS = [
+  "111101101111", "110010010111", "111001110111", "111011001111", "101101111001",
+  "111110001110", "100111101111", "111001010010", "111111101111", "111101111001",
+];
+
+function drawSmallNumber(ctx, n, x, y, color) {
+  for (const ch of String(n)) {
+    const bits = SMALL_DIGITS[Number(ch)];
+    for (let i = 0; i < 12; i++) if (bits[i] === "1") px(ctx, x + (i % 3), y + Math.floor(i / 3), 1, 1, color);
+    x += 4;
+  }
+}
+
 function drawNumber(ctx, n, x, y, color) {
   for (const ch of String(n)) {
     const bits = DIGITS[Number(ch)];

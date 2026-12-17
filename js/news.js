@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.16",
+    on: "2026-12-17",
+    items: [
+      "The food numbers in the kitchen are smaller and softer now, so your kitchen looks cozier",
+      "The treat shelf is a bit sturdier",
+    ],
+  },
+  {
     version: "1.15",
     on: "2026-12-17",
     items: [

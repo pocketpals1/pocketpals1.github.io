@@ -25,7 +25,7 @@ const ROOM_START = {
 // every food has its place on the counter, treats from the supermarket bakery go on the wall shelf
 // spaced so the shelf counts stay above the counter foods and nothing sits under the arrows
 const KITCHEN_FOODS = [
-  ...Object.keys(RULES.foods).filter(f => !RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 27 + i * 8, y: 33, countY: 42 })),
+  ...Object.keys(RULES.foods).filter(f => !RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 27 + i * 8, y: 33, countY: 43 })),
   ...Object.keys(RULES.foods).filter(f => RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 57 + i * 8, y: 17, countY: 24, treat: true })),
 ];
 const TREAT_SHELF = { x: 55, y: 22, w: 41 };
@@ -115,9 +115,10 @@ function drawKitchen(ctx, decor, draggedFood, pantry) {
 
   // the treat shelf shows up once you bought something at the bakery
   if (KITCHEN_FOODS.some(f => f.treat && (pantry[f.food] || 0) > 0)) {
-    px(ctx, TREAT_SHELF.x, TREAT_SHELF.y, TREAT_SHELF.w, 2, "#5e4430");
-    px(ctx, TREAT_SHELF.x + 2, TREAT_SHELF.y + 2, 1, 2, "#3e2a1a");
-    px(ctx, TREAT_SHELF.x + TREAT_SHELF.w - 3, TREAT_SHELF.y + 2, 1, 2, "#3e2a1a");
+    // deep like the counter so the treat counts sit on wood and not on the wallpaper
+    px(ctx, TREAT_SHELF.x, TREAT_SHELF.y, TREAT_SHELF.w, 1, "#7a5a3e");
+    px(ctx, TREAT_SHELF.x, TREAT_SHELF.y + 1, TREAT_SHELF.w, 5, "#5e4430");
+    px(ctx, TREAT_SHELF.x, TREAT_SHELF.y + 6, TREAT_SHELF.w, 1, "#3e2818");
   }
   for (const f of KITCHEN_FOODS) {
     if (foodLeft(f.food, draggedFood, pantry) > 0) drawIcon(ctx, f.food, f.x, f.y);
@@ -129,14 +130,13 @@ function foodLeft(food, draggedFood, pantry) {
   return (pantry[food] || 0) - (food === draggedFood ? 1 : 0);
 }
 
-// how many of each food is left, drawn after the Pal so it never hides them
+// how many of each food is left, small and soft on the wood so they don't shout. Drawn after the Pal so it never hides them
 function drawKitchenCounts(ctx, draggedFood, pantry) {
   for (const f of KITCHEN_FOODS) {
     const left = foodLeft(f.food, draggedFood, pantry);
     if (left <= 0) continue;
     const width = String(left).length * 4 - 1;
-    px(ctx, f.x, f.countY, width + 2, 7, "#2a1e16");
-    drawNumber(ctx, left, f.x + 1, f.countY + 1, "#e6cfa8");
+    drawSmallNumber(ctx, left, f.x + 2 - Math.floor(width / 2), f.countY, "#b89a74");
   }
 }
 
