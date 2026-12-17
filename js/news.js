@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.59",
+    on: "2026-12-17",
+    items: [
+      "The café kitchen looks like the rest of Crumb Café now: same cozy walls, wood and lamps",
+    ],
+  },
+  {
     version: "1.58",
     on: "2026-12-17",
     items: [

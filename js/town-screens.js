@@ -430,17 +430,22 @@ function tiledWall(ctx, wall, line, floorA, floorB) {
 }
 
 function drawCafeKitchen(ctx) {
-  tiledWall(ctx, "#c8c0b4", "#b8ae9e", "#6b4a30", "#573a24");
-  px(ctx, 0, 44, 128, 2, OUTLINE);
-  townWindow(ctx, 94, 4, 18, 12, "sage");
+  // the same walls, wood panels and lamps as the café out front
+  wallAndFloor(ctx, "#7a5c48", "#5a3a24", "#6b4a30", "#573a24");
+  for (let x = 0; x < 128; x += 8) px(ctx, x, 26, 4, 18, "#6c4f3e");
+  px(ctx, 0, 26, 128, 1, "#5a3a24");
+  for (const lx of [41]) {
+    px(ctx, lx, 0, 1, 6, "#3e2a1a");
+    px(ctx, lx - 3, 6, 7, 3, "#c98a3a");
+    px(ctx, lx - 1, 9, 3, 1, "#f4e8a0");
+  }
+  townWindow(ctx, 94, 4, 18, 12, "sage", "#5e4430");
   // the big brick oven
   const o = TOWN_SCREENS.cafe_kitchen.things.oven.box;
-  px(ctx, o.x - 1, o.y - 1, o.w + 2, o.h + 1, OUTLINE);
   px(ctx, o.x, o.y, o.w, o.h, "#8a4a3a");
   px(ctx, o.x, o.y, o.w, 2, "#a8644a");
   for (let y = o.y + 3; y < o.y + o.h; y += 4)
     for (let x = o.x + (y % 8 === 3 ? 0 : 3); x < o.x + o.w - 2; x += 6) px(ctx, x, y, 4, 1, "#6e3a30");
-  px(ctx, o.x + 4, o.y + 12, o.w - 8, 16, OUTLINE);
   px(ctx, o.x + 5, o.y + 14, o.w - 10, 14, "#2e2420");
   px(ctx, o.x + 7, o.y + 12, o.w - 14, 2, "#2e2420");
   px(ctx, o.x + 3, o.y + 29, o.w - 6, 2, "#6e3a30");
@@ -448,55 +453,48 @@ function drawCafeKitchen(ctx) {
   const glow = baking ? 0.6 + Math.sin(now() * 8) * 0.2 : 0.3;
   px(ctx, o.x + 7, o.y + 22, o.w - 14, 5, "rgba(232,140,60," + glow + ")");
   if (baking && baking.t > 2.5) for (let i = 0; i < 3; i++) px(ctx, o.x + 9 + i * 4, o.y + 20, 3, 2, "#c8904a");
-  px(ctx, o.x + 6, o.y - 8, 6, 8, OUTLINE);
   px(ctx, o.x + 7, o.y - 8, 4, 8, "#6e3a30");
+  px(ctx, o.x + 7, o.y - 8, 1, 8, "#8a4a3a");
   // shelf with jars and a hanging pan
   px(ctx, 44, 10, 36, 2, "#8a6e4e");
-  px(ctx, 44, 12, 36, 1, OUTLINE);
+  px(ctx, 44, 12, 36, 1, "#5e4430");
   const jars = ["#e8d8b0", "#c98a7e", "#a8703a", "#ece4d8", "#7aa060"];
   for (let i = 0; i < 5; i++) {
-    px(ctx, 45 + i * 7, 3, 6, 7, OUTLINE);
-    px(ctx, 46 + i * 7, 4, 4, 6, jars[i]);
-    px(ctx, 46 + i * 7, 3, 4, 1, "#5e4430");
-    px(ctx, 46 + i * 7, 5, 1, 3, "rgba(255,255,255,0.4)");
+    px(ctx, 46 + i * 7, 4, 5, 6, jars[i]);
+    px(ctx, 46 + i * 7, 3, 5, 1, "#5e4430");
+    px(ctx, 46 + i * 7, 5, 1, 3, "rgba(255,255,255,0.35)");
   }
-  px(ctx, 84, 14, 1, 4, OUTLINE);
-  px(ctx, 80, 18, 9, 5, OUTLINE);
+  px(ctx, 84, 14, 1, 4, "#3e2a1a");
   px(ctx, 81, 18, 7, 4, "#8e8478");
   px(ctx, 81, 18, 7, 1, "#b8ae9e");
-  // the table with the mixing bowl
+  px(ctx, 88, 19, 3, 1, "#5e4430");
+  // the wooden table with the mixing bowl, like the café tables
   const b = TOWN_SCREENS.cafe_kitchen.things.bowl.box;
-  px(ctx, b.x + 2, b.y + 15, 3, 15, OUTLINE);
-  px(ctx, b.x + b.w - 5, b.y + 15, 3, 15, OUTLINE);
-  px(ctx, b.x + 3, b.y + 16, 1, 13, "#6e4a30");
-  px(ctx, b.x + b.w - 4, b.y + 16, 1, 13, "#6e4a30");
-  block(ctx, b.x, b.y + 11, b.w, 5, "#a8703a", "#c8904a", "#8a5a3a");
-  px(ctx, b.x + 7, b.y + 4, 16, 8, OUTLINE);
+  px(ctx, b.x + 3, b.y + 14, 3, 16, "#5a3a24");
+  px(ctx, b.x + b.w - 6, b.y + 14, 3, 16, "#5a3a24");
+  px(ctx, b.x, b.y + 11, b.w, 3, "#8a5a3a");
+  px(ctx, b.x, b.y + 11, b.w, 1, "#a0704a");
   px(ctx, b.x + 8, b.y + 5, 14, 6, "#a8b0b8");
+  px(ctx, b.x + 8, b.y + 10, 14, 1, "#8e8478");
   px(ctx, b.x + 9, b.y + 5, 12, 2, "#e8d8b0");
-  px(ctx, b.x + 9, b.y + 8, 2, 2, "#c8d0d0");
   const stir = actNow("mix");
   const sx = stir ? Math.round(Math.sin(stir.t * 8) * 3) : 0;
   px(ctx, b.x + 14 + sx, b.y - 2, 2, 8, "#8a6e4e");
-  px(ctx, b.x + 24, b.y + 6, 5, 6, OUTLINE);
-  px(ctx, b.x + 25, b.y + 7, 3, 4, "#ece4d8");
+  px(ctx, b.x + 25, b.y + 7, 4, 4, "#ece4d8");
+  px(ctx, b.x + 25, b.y + 7, 4, 1, "#d8cfc4");
   px(ctx, b.x + 2, b.y + 8, 4, 3, "#e8c860");
-  // the sink cupboard with a stack of plates
+  // the sink in a counter like the one in the café
   const s = TOWN_SCREENS.cafe_kitchen.things.sink.box;
-  block(ctx, s.x, s.y + 12, s.w, 18, "#8e8478", "#b8ae9e", "#6e6458");
-  px(ctx, s.x + 3, s.y + 13, s.w - 6, 4, OUTLINE);
+  px(ctx, s.x, s.y + 12, s.w, 18, "#6e5438");
+  px(ctx, s.x, s.y + 12, s.w, 2, "#8a6e4e");
+  for (let x = s.x + 3; x < s.x + s.w - 4; x += 10) px(ctx, x, s.y + 17, 7, 10, "#5e4430");
   px(ctx, s.x + 4, s.y + 13, s.w - 8, 3, "#5a6a70");
-  for (const dx of [3, 16]) block(ctx, s.x + dx, s.y + 19, 11, 9, "#7e7468", "#9a9084");
-  px(ctx, s.x + 12, s.y + 23, 1, 2, OUTLINE);
-  px(ctx, s.x + 17, s.y + 23, 1, 2, OUTLINE);
+  px(ctx, s.x + 4, s.y + 13, s.w - 8, 1, "#8e9a9a");
   px(ctx, s.x + 18, s.y + 2, 2, 10, "#a8b0b8");
   px(ctx, s.x + 14, s.y + 2, 5, 2, "#a8b0b8");
   const d = actNow("dishes");
   const plates = d ? Math.max(0, 4 - Math.floor(d.t)) : 4;
-  for (let i = 0; i < plates; i++) {
-    px(ctx, s.x + 1, s.y + 10 - i * 2, 12, 2, OUTLINE);
-    px(ctx, s.x + 2, s.y + 10 - i * 2, 10, 1, i % 2 ? "#ece4d8" : "#d8cfc4");
-  }
+  for (let i = 0; i < plates; i++) px(ctx, s.x + 2, s.y + 10 - i * 2, 10, 1, i % 2 ? "#ece4d8" : "#d8cfc4");
 }
 
 function drawCafeKitchenFront(ctx) {
@@ -515,18 +513,18 @@ function block(ctx, x, y, w, h, base, light, dark) {
 }
 
 // a window with today's sky and weather, and curtains you can tap open and shut
-function townWindow(ctx, x, y, w, h, curtain) {
-  px(ctx, x - 2, y - 2, w + 4, h + 4, OUTLINE);
+function townWindow(ctx, x, y, w, h, curtain, edge = OUTLINE) {
+  px(ctx, x - 2, y - 2, w + 4, h + 4, edge);
   px(ctx, x - 1, y - 1, w + 2, h + 2, "#6e4e34");
   drawWindowSky(ctx, x, y, w, h);
   px(ctx, x + Math.floor(w / 2), y, 1, h, "#6e4e34");
   px(ctx, x, y + Math.floor(h / 2), w, 1, "#6e4e34");
   px(ctx, x - 3, y + h + 1, w + 6, 2, "#8a6a4a");
-  px(ctx, x - 3, y + h + 3, w + 6, 1, OUTLINE);
+  px(ctx, x - 3, y + h + 3, w + 6, 1, edge);
   const c = CURTAINS[curtain];
   const open = propOn("curtain-" + room, true);
   const width = open ? 4 : Math.ceil(w / 2) + 1;
-  px(ctx, x - 4, y - 3, w + 8, 1, OUTLINE);
+  px(ctx, x - 4, y - 3, w + 8, 1, edge);
   for (const side of [0, 1]) {
     const cx = side ? x + w + 2 - width : x - 2;
     px(ctx, cx, y - 2, width, h + 3, c.a);
