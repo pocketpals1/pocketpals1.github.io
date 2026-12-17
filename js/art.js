@@ -22,9 +22,10 @@ function drawGrid(ctx, rows, x, y, colors, mask = null, maskX = 0, maskY = 0, al
 
 // face: "normal", "happy", "sad", "sleep", "blink", "eat", "yum"
 // outfit: what it's wearing, like { hat: "cap", neck: "scarf" }
-function drawPal(ctx, skinId, x, y, face = "normal", flip = false, outfit = {}) {
+// dye: fur dye from the salon (see js/dye.js), usually activeDye() for your own Pal
+function drawPal(ctx, skinId, x, y, face = "normal", flip = false, outfit = {}, dye = null) {
   const skin = SKINS[skinId];
-  const colors = skin.colors;
+  const colors = dyedColors(skin.colors, dye);
   x = Math.round(x);
   y = Math.round(y);
   ctx.save();
@@ -38,6 +39,7 @@ function drawPal(ctx, skinId, x, y, face = "normal", flip = false, outfit = {}) 
     const mask = part.onBody ? BODY : null;
     drawGrid(ctx, part.rows, x + part.x, y + part.y, colors, mask, part.x, part.y, "b");
   }
+  if (dye && dye.style === "streaks") drawDyeStreaks(ctx, x, y, dye, skin.colors);
   drawFace(ctx, x, y, face, colors.o);
   for (const slot of DRAW_ORDER) {
     const item = ITEMS[(outfit || {})[slot]];

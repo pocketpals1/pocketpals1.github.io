@@ -115,6 +115,8 @@ class SupabaseBackend {
 
   finishGame(game, score, level = 1) { return this.rpc("finish_game", { game, score: Math.floor(score), level }); }
 
+  buyDye(color, style) { return this.rpc("buy_dye", { color, style }); }
+  washOutDye() { return this.rpc("wash_out_dye"); }
   setSkin(skinId) { return this.rpc("set_skin", { skin: skinId }); }
 
   setLayout(roomId, positions) {

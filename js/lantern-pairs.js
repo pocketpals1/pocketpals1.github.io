@@ -151,7 +151,7 @@ class LanternPairs {
     let face = "normal";
     if (this.happy > 0) face = "happy";
     if (this.sad > 0) face = "sad";
-    drawPal(ctx, this.skin, 1, 52, face, false, this.outfit);
+    drawPal(ctx, this.skin, 1, 52, face, false, this.outfit, activeDye());
   }
 
   hudText() {

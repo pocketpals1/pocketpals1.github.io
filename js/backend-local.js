@@ -581,6 +581,26 @@ class LocalBackend {
     return this.state();
   }
 
+  async buyDye(color, style) {
+    if (!DYE_COLORS[color] || !DYE_STYLES[style]) throw new Error("Unknown dye");
+    this.settle();
+    const pet = this.save.pet;
+    const price = DYE_STYLES[style].price;
+    if (pet.sparkles < price) throw new Error("Not enough Sparkles");
+    pet.sparkles -= price;
+    pet.decor._dye = { color, style, until: Date.now() + DYE_HOURS * 3600000 };
+    this.bump("dye");
+    this.award();
+    this.write();
+    return this.state();
+  }
+
+  async washOutDye() {
+    delete this.save.pet.decor._dye;
+    this.write();
+    return this.state();
+  }
+
   async setDecor(roomId, wall, floor, spots, curtain = "none") {
     if (!CURTAINS[curtain]) throw new Error("Unknown curtains");
     if (!ROOM_SPOTS[roomId] || (PREMIUM[roomId] && !this.save.items.includes(roomId))) throw new Error("Unknown room");

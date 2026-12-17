@@ -754,7 +754,7 @@ function showVisitorPopup(title, text, id) {
   showPopup(title, text, state.pet.skin);
   const c = $("popup-canvas").getContext("2d");
   c.clearRect(0, 0, 40, 34);
-  drawPal(c, state.pet.skin, 2, 12, "happy");
+  drawPal(c, state.pet.skin, 2, 12, "happy", false, state.pet.outfit, activeDye());
   drawVisitor(c, id, 26, 20 - VISITORS[id].rows.length, false);
 }
 
@@ -995,7 +995,7 @@ function drawHome() {
   const y = pal.y + breathe - hopY;
   // a cold Pal shivers a little
   const shiver = !pal.anim && !roomState.inBed && currentWarmth(pet) < 20 ? Math.floor(performance.now() / 90) % 2 : 0;
-  if (!photoSnap) drawPal(ctx, pet.skin, pal.x + shiver, y, face, pal.facingLeft, pet.outfit);
+  if (!photoSnap) drawPal(ctx, pet.skin, pal.x + shiver, y, face, pal.facingLeft, pet.outfit, activeDye(pet));
 
   if (pal.anim === "feed" && pal.animTime > 0.5 && !photoSnap) drawIcon(ctx, pal.food, pal.x + 8, y + 12);
   if (room === "kitchen") drawKitchenCounts(ctx, roomState.dragging && roomState.dragging.food, pet.pantry);
@@ -1076,7 +1076,7 @@ function drawTalkScene() {
   ctx.save();
   ctx.translate(10, 2);
   ctx.scale(2, 2);
-  drawPal(ctx, state.pet.skin, 0, 4 - palUp, talk.speaker === "p" ? "happy" : "normal", false, state.pet.outfit);
+  drawPal(ctx, state.pet.skin, 0, 4 - palUp, talk.speaker === "p" ? "happy" : "normal", false, state.pet.outfit, activeDye());
   ctx.restore();
 
   if (talk.folk) {
@@ -1379,6 +1379,7 @@ function openBox(id) {
   if (id === "boutique-box") fillBoutique();
   if (id === "premium-box") fillPremium();
   if (id === "season-box") fillSeasonShop();
+  if (id === "dye-box") fillDyeBox();
   if (id === "quests-box") {
     fillQuests();
     loadQuests();
@@ -1857,6 +1858,7 @@ function fillProfile() {
     titleName: (titles.find(t => t.id === p.title) || STARTER_TITLE).name,
     level: levelFromXp(pet.xp), animals: state.skins.length,
     visitors: Object.keys(pet.visitors).length, achievements: (state.milestones || []).length,
+    dye: (p.avatar || pet.skin) === pet.skin ? activeDye() : null,
   };
   $("profile-preview").replaceChildren(profileCard(card));
 
@@ -2465,7 +2467,7 @@ function itemCard(id, skinId, refresh) {
   small.width = 28;
   small.height = 28;
   const outfit = skinId === pet.skin ? { ...pet.outfit, [item.slot]: id } : { [item.slot]: id };
-  drawPal(small.getContext("2d"), skinId, 4, 10, "happy", false, outfit);
+  drawPal(small.getContext("2d"), skinId, 4, 10, "happy", false, outfit, skinId === pet.skin ? activeDye() : null);
   const label = document.createElement("div");
   label.textContent = item.name;
   if (item.treasure) addTreasureTag(card, label);

@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.23",
+    on: "2026-12-17",
+    items: [
+      "New at the Fluff & Puff salon: fur dye! Tap the colour cabinet",
+      "8 colours, all over, streaks or just the tips. It lasts a day, then washes out",
+      "Friends see your dyed Pal on your profile card too",
+    ],
+  },
+  {
     version: "1.22",
     on: "2026-12-17",
     items: [

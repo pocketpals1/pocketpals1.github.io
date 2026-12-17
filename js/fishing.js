@@ -289,7 +289,7 @@ class FishingPond {
     px(ctx, 28, 34, 7, 6, "#5a5448");
     px(ctx, 29, 34, 5, Math.min(4, this.streak + (this.score > 0 ? 1 : 0)), "#8aa0b0");
 
-    drawPal(ctx, this.skin, 6, 24, this.mode === "bite" || this.mode === "reel" ? "happy" : "normal", false, this.outfit);
+    drawPal(ctx, this.skin, 6, 24, this.mode === "bite" || this.mode === "reel" ? "happy" : "normal", false, this.outfit, activeDye());
 
     // rod
     const bend = this.mode === "reel" ? Math.round(this.tension / 30) : 0;

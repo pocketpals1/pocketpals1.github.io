@@ -54,7 +54,7 @@ function drawProfilePicture(canvas, card) {
   px(c, 0, 0, 32, 32, f.color);
   px(c, 2, 2, 28, 28, "#e8dcc4");
   if (f.stars) for (const [x, y] of [[1, 4], [29, 9], [6, 30], [24, 1], [30, 26]]) px(c, x, y, 1, 1, "#e8e0a0");
-  if (SKINS[card.avatar]) drawPal(c, card.avatar, 6, 10, "happy");
+  if (SKINS[card.avatar]) drawPal(c, card.avatar, 6, 10, "happy", false, {}, activeDye({ decor: { _dye: card.dye } }));
 }
 
 // the card other players see

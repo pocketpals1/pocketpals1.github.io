@@ -176,7 +176,7 @@ class GardenDash {
     if (this.trip > 0) face = "sad";
     else if (this.happy > 0) face = "happy";
     const bob = this.onGround && this.trip <= 0 ? Math.floor(this.scroll / 6) % 2 : 0;
-    drawPal(ctx, this.skin, 10, Math.round(this.palY) - bob, face, false, this.outfit);
+    drawPal(ctx, this.skin, 10, Math.round(this.palY) - bob, face, false, this.outfit, activeDye());
     for (const p of this.pops) {
       drawIcon(ctx, p.icon, p.x, p.y);
       if (p.plus) {

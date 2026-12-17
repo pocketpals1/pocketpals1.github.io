@@ -418,13 +418,13 @@ function palSprite(pose) {
   const g = c.getContext("2d");
   const lift = pose.jump ? 5 : 0;
   const face = pose.face === "wink" ? "normal" : pose.face;
-  drawPal(g, pet.skin, 14, 16 - lift, face, photo.flip, pet.outfit);
+  drawPal(g, pet.skin, 14, 16 - lift, face, photo.flip, pet.outfit, activeDye(pet));
   if (pose.face === "wink") {
     // borrow one closed eye from a blinking Pal
     const blink = document.createElement("canvas");
     blink.width = 48;
     blink.height = 48;
-    drawPal(blink.getContext("2d"), pet.skin, 14, 16 - lift, "blink", photo.flip, pet.outfit);
+    drawPal(blink.getContext("2d"), pet.skin, 14, 16 - lift, "blink", photo.flip, pet.outfit, activeDye(pet));
     const ex = 14 + (photo.flip ? 12 : 4);
     g.clearRect(ex, 16 - lift + 4, 4, 4);
     g.drawImage(blink, ex, 16 - lift + 4, 4, 4, ex, 16 - lift + 4, 4, 4);

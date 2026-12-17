@@ -121,7 +121,7 @@ class SnackCatch {
     let face = "normal";
     if (this.stunned > 0) face = "sad";
     else if (this.happy > 0) face = "eat";
-    drawPal(ctx, this.skin, this.palX, this.palY, face, this.facingLeft, this.outfit);
+    drawPal(ctx, this.skin, this.palX, this.palY, face, this.facingLeft, this.outfit, activeDye());
 
     for (const p of this.pops) drawIcon(ctx, p.icon, p.x, p.y);
   }

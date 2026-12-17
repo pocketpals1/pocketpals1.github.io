@@ -7,7 +7,7 @@ Object.assign(PLACES, {
               hint: "Tap the cake cabinet, the cocoa machine or the cookie jar for a treat. Tap a table to sit down or Barley the baker to chat.",
               travel: ["Walking to the café...", "Smelling fresh bread...", "Here we are!"] },
   salon:    { name: "Fluff & Puff salon", tune: "salon",
-              hint: "Tap the tub for a wash, the dryer for a fluff up, the brushes for a brush. The mirror lets you change your look.",
+              hint: "Tap the tub for a wash, the dryer for a fluff up, the brushes for a brush. The colour cabinet has fur dye that lasts a day. The mirror lets you change your look.",
               travel: ["Walking to the salon...", "Hearing the hair dryers...", "Here we are!"] },
   library:  { name: "Library", tune: "library",
               hint: "Tap the shelves to read a story, the beanbag for a quiet rest or Mrs. Inkwing the owl to chat. Shh!",
@@ -132,6 +132,7 @@ const SALON = {
   dryer:  { x: 40, y: 12, w: 28, h: 40 },
   brush:  { x: 72, y: 34, w: 16, h: 18 },
   mirror: { x: 94, y: 4,  w: 32, h: 40 },
+  dye:    { x: 70, y: 6,  w: 22, h: 24 },
 };
 
 const LIBRARY = {
@@ -186,6 +187,10 @@ function townPointerDown(x, y) {
     if (inBox(x, y, SALON.mirror)) {
       openBox("wardrobe-box");
       fillWardrobe();
+      return true;
+    }
+    if (inBox(x, y, SALON.dye)) {
+      openBox("dye-box");
       return true;
     }
     if (inBox(x, y, SALON.tub)) return doIt("wash");
@@ -477,13 +482,28 @@ function drawSalon(ctx) {
   px(ctx, b.x + 9, b.y, 2, 4, "#7aa0a8");
   px(ctx, b.x + 12, b.y + 1, 2, 3, "#c98a7e");
   px(ctx, b.x + 4, b.y + 9, 8, 3, "#c98a7e");
+  // the colour cabinet with bottles of fur dye
+  const k = SALON.dye;
+  px(ctx, k.x, k.y, 22, 24, "#5e4430");
+  px(ctx, k.x + 1, k.y + 1, 20, 22, "#3e2a1a");
+  for (const sy of [10, 21]) px(ctx, k.x + 1, k.y + sy, 20, 2, "#8a6e4e");
+  const ids = Object.keys(DYE_COLORS);
+  ids.forEach((id, i) => {
+    const bx = k.x + 2 + (i % 4) * 5;
+    const by = k.y + (i < 4 ? 3 : 14);
+    px(ctx, bx + 1, by, 2, 1, "#d8cfc4");
+    px(ctx, bx, by + 1, 4, 6, DYE_COLORS[id].hex);
+    px(ctx, bx, by + 1, 1, 2, "#f4ead8");
+  });
+  px(ctx, k.x + 4, k.y - 4, 14, 4, "#d8cfc4");
+  for (let i = 0; i < 4; i++) px(ctx, k.x + 5 + i * 3, k.y - 3, 2, 2, DYE_COLORS[ids[i * 2]].hex);
   // the big mirror
   const m = SALON.mirror;
   px(ctx, m.x + 2, m.y, 28, 40, "#c98a3a");
   px(ctx, m.x + 4, m.y + 2, 24, 36, "#8aa0a8");
   px(ctx, m.x + 6, m.y + 4, 2, 10, "#b8ccd0");
   px(ctx, m.x + 9, m.y + 4, 1, 6, "#b8ccd0");
-  drawPal(ctx, state.pet.skin, m.x + 6, m.y + 18, "happy", true, state.pet.outfit);
+  drawPal(ctx, state.pet.skin, m.x + 6, m.y + 18, "happy", true, state.pet.outfit, activeDye());
   px(ctx, m.x + 4, m.y + 36, 24, 2, "#8aa0a8");
 }
 
