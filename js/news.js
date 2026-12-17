@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.38",
+    on: "2026-12-17",
+    items: [
+      "Gentle Checkup at the vet has long hearts now! Press and keep holding until the tail is gone",
+      "From level 2 some tails are wavy, slide up and down to keep the yellow dot on the line",
+    ],
+  },
+  {
     version: "1.37",
     on: "2026-12-17",
     items: [

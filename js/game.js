@@ -1369,7 +1369,10 @@ canvas.addEventListener("pointerdown", e => {
 });
 canvas.addEventListener("pointermove", e => {
   if (minigame) {
-    if (e.buttons) minigame.pointer(canvasX(e));
+    if (e.buttons) {
+      minigame.pointer(canvasX(e));
+      if (minigame.drag) minigame.drag(canvasX(e), canvasY(e));
+    }
     return;
   }
   if (state && state.pet) roomPointerMove(canvasX(e), canvasY(e), e.buttons > 0);
