@@ -9,8 +9,9 @@
 // greet (say hello to a visitor), play_<game> and score_<game> (best score today)
 // New place or activity? Add a quest here and a row in a new sql file, with from_day = tomorrow
 
-function quest(id, group, counters, goals, sparkles, text, dryOnly = false) {
-  return { id, group, counters, goals, sparkles, text, dryOnly };
+// fromDay: the first day number (UTC days since 1970) it can be picked, like from_day in SQL
+function quest(id, group, counters, goals, sparkles, text, dryOnly = false, fromDay = 0) {
+  return { id, group, counters, goals, sparkles, text, dryOnly, fromDay };
 }
 
 const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
@@ -49,6 +50,21 @@ const QUEST_POOL = [
   quest("harvest", "garden", ["harvest"], [1, 2], [15, 25], n => n === 1 ? "Pick something you grew in the garden" : "Pick 2 things you grew in the garden", true),
 ];
 
+// the café, salon, library, pond, boutique and vet from js/town.js, from 18 Dec 2026. Same rows in sql/020_town.sql
+const TOWN_QUESTS_FROM = 20805;
+QUEST_POOL.push(
+  quest("cafe", "outside", ["cake", "cocoa", "biscuit", "cafetable"], [1, 2], [10, 15],
+    n => n === 1 ? "Visit Crumb Café and have a treat" : "Go to Crumb Café and do 2 things there", false, TOWN_QUESTS_FROM),
+  quest("salon", "outside", ["wash", "dryer", "brush"], [1, 2], [10, 15],
+    n => n === 1 ? "Pamper your Pal at the pet salon" : "Do 2 things at the pet salon", false, TOWN_QUESTS_FROM),
+  quest("library", "outside", ["read"], [1, 2], [10, 15],
+    n => n === 1 ? "Read a story at the library" : "Read 2 stories at the library", false, TOWN_QUESTS_FROM),
+  quest("pond", "outside", ["paddle", "pebbles", "pondpicnic"], [1, 2, 3], [10, 15, 20],
+    n => "Go to Willow pond and do " + plural(n, "fun thing", "fun things") + " there", false, TOWN_QUESTS_FROM),
+  quest("twirl", "outside", ["twirl"], [1], [10], () => "Do a twirl at the boutique", false, TOWN_QUESTS_FROM),
+  quest("checkup", "outside", ["checkup"], [1], [15], () => "Take your Pal to the vet for a checkup", false, TOWN_QUESTS_FROM),
+);
+
 // one quest per food: give your Pal that food
 const QUEST_FOODS = { apple: "an apple", carrot: "a carrot", bread: "some bread", berries: "some berries", cheese: "some cheese", milk: "some milk", cookie: "a cookie", fish: "a fish" };
 for (const [food, words] of Object.entries(QUEST_FOODS)) {
@@ -84,7 +100,7 @@ const byCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 // today's quests: [{ slot, id, goal, sparkles }]. Same as private.quests_on
 function pickQuests(day) {
   const wet = ["rain", "snow"].includes(weatherOnDay(day));
-  const today = QUEST_POOL.filter(q => !(wet && q.dryOnly));
+  const today = QUEST_POOL.filter(q => !(wet && q.dryOnly) && q.fromDay <= day);
   const groups = [...new Set(today.map(q => q.group))].sort(byCode);
   const order = groups.map((g, i) => ({ g, i: i + 1, key: questMix(day, i + 1) }))
     .sort((a, b) => a.key - b.key || byCode(a.g, b.g))

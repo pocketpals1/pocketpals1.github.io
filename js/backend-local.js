@@ -517,6 +517,21 @@ class LocalBackend {
     return this.state();
   }
 
+  async setLayout(roomId, positions) {
+    if (!ROOM_SPOTS[roomId]) throw new Error("Unknown room");
+    if (!Array.isArray(positions) || positions.length > ROOM_SPOTS[roomId].length) throw new Error("Too many spots");
+    for (const p of positions) {
+      if (p === null) continue;
+      if (!Array.isArray(p) || p.length !== 2 || !p.every(Number.isInteger) || p[0] < 0 || p[0] > 128 || p[1] < 0 || p[1] > 72) {
+        throw new Error("Furniture has to stay in the room");
+      }
+    }
+    const pet = this.save.pet;
+    pet.decor._layout = { ...(pet.decor._layout || {}), [roomId]: positions };
+    this.write();
+    return this.state();
+  }
+
   async setDecor(roomId, wall, floor, spots, curtain = "none") {
     if (!CURTAINS[curtain]) throw new Error("Unknown curtains");
     if (!ROOM_SPOTS[roomId]) throw new Error("Unknown room");

@@ -105,6 +105,22 @@ MILESTONES.push(
   milestone("gumball_10",  "Gumball fan",       "gumball", 10, 20, "Outside"),
 );
 
+// the café, salon, library, pond, boutique and vet in js/town.js. Same rows in sql/020_town.sql
+Object.assign(COUNTERS, {
+  cake: "Cakes", cocoa: "Cocoas", biscuit: "Jar cookies", cafetable: "Café sits", wash: "Salon washes", dryer: "Fluff ups",
+  brush: "Brushings", read: "Stories read", nook: "Beanbag rests", paddle: "Paddles", pebbles: "Pebbles found",
+  pondpicnic: "Pond picnics", twirl: "Twirls", checkup: "Checkups", tonic: "Tonics", vetscale: "Vet weigh ins", lollipop: "Lollipops",
+});
+MILESTONES.push(
+  milestone("cake_10",     "Sweet tooth",       "cake", 10, 30, "Town"),
+  milestone("wash_10",     "Salon regular",     "wash", 10, 30, "Town"),
+  milestone("read_20",     "Bookworm",          "read", 20, 40, "Town"),
+  milestone("paddle_20",   "Splash about",      "paddle", 20, 30, "Town"),
+  milestone("pebbles_25",  "Treasure hunter",   "pebbles", 25, 40, "Town"),
+  milestone("twirl_20",    "Runway star",       "twirl", 20, 30, "Town"),
+  milestone("checkup_5",   "Brave patient",     "checkup", 5, 30, "Town"),
+);
+
 // the park lake, the meadow, the bakery and the gift corner. Same rows in sql/018_bigger_town.sql
 Object.assign(COUNTERS, {
   boat: "Boat rides", fountain: "Wishes", stones: "Stepping stone hops", picnic: "Picnics",

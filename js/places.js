@@ -2,6 +2,7 @@
 // Each place has a few screens you walk through with the arrows, its own music and things to do with your Pal.
 // The numbers in OUTSIDE, the food deals and the supermarket-only things are in sql/012_outside.sql
 // and sql/018_bigger_town.sql too, change both!
+// More places are in js/town.js
 
 const PLACES = {
   park:          { group: "park", name: "Play park",       tune: "park", outdoor: true,
@@ -199,6 +200,7 @@ function swingSeat() {
 
 // moves your Pal along with what it is doing
 function updatePlace(dt) {
+  updateTown(dt);
   for (const d of ducks) {
     d.x += d.vx * dt;
     if (d.x < 96 || d.x > 122) d.vx *= -1;
@@ -330,6 +332,8 @@ function updatePlace(dt) {
     pal.x = d.x + 6;
     pal.y = d.y + 4 + Math.round(Math.sin(a.t * 6) * 2);
     pal.facingLeft = false;
+  } else if (TOWN_POSES[a.kind]) {
+    TOWN_POSES[a.kind](a, k);
   }
   if (a.t >= a.length) {
     outsideAct = null;
@@ -891,12 +895,17 @@ function drawMapPicture(ctx) {
   px(ctx, 0, 44, 128, 6, "#8a7a5a");
   px(ctx, 60, 20, 6, 26, "#8a7a5a");
   for (let x = 2; x < 128; x += 8) px(ctx, x, 46, 4, 1, "#c8b890");
+  // trees in the empty corner
+  for (const [tx, ty] of [[102, 26], [114, 30], [108, 36], [120, 24]]) {
+    px(ctx, tx + 2, ty + 4, 2, 4, "#4a3220");
+    px(ctx, tx, ty, 6, 5, "#3e5a2a");
+  }
   // home
-  px(ctx, 12, 26, 22, 16, "#8a6e4e");
-  for (let i = 0; i < 12; i++) px(ctx, 10 + i, 26 - i, 26 - i * 2, 1, "#6e3a30");
-  px(ctx, 20, 34, 6, 8, "#4a3220");
-  px(ctx, 14, 29, 4, 4, "#e8c860");
-  px(ctx, 28, 29, 4, 4, "#e8c860");
+  px(ctx, 6, 26, 22, 16, "#8a6e4e");
+  for (let i = 0; i < 12; i++) px(ctx, 4 + i, 26 - i, 26 - i * 2, 1, "#6e3a30");
+  px(ctx, 14, 34, 6, 8, "#4a3220");
+  px(ctx, 8, 29, 4, 4, "#e8c860");
+  px(ctx, 22, 29, 4, 4, "#e8c860");
   // supermarket
   px(ctx, 46, 4, 34, 16, "#a8a094");
   px(ctx, 46, 4, 34, 3, "#c0504a");
@@ -914,9 +923,10 @@ function drawMapPicture(ctx) {
   px(ctx, 101, 60, 1, 6, "#5e4430");
   px(ctx, 110, 62, 10, 6, "#4e6a7a");
   px(ctx, 112, 63, 3, 2, "#ece4d8");
+  drawTownMap(ctx);
   // where you are now
-  const group = PLACES[room] ? PLACES[room].group : "home";
-  const here = group === "park" ? [104, 50] : group === "market" ? [62, 24] : [22, 18];
+  const spot = MAP_SPOTS[PLACES[room] ? PLACES[room].group : "home"];
+  const here = [Math.round(spot.x + spot.w / 2), spot.y + 4];
   if (Math.floor(performance.now() / 400) % 2) {
     px(ctx, here[0] - 2, here[1] - 6, 5, 5, "#e8c860");
     px(ctx, here[0], here[1] - 1, 1, 2, "#e8c860");
@@ -924,9 +934,15 @@ function drawMapPicture(ctx) {
 }
 
 const MAP_SPOTS = {
-  home:   { x: 8,  y: 12, w: 30, h: 32 },
-  market: { x: 44, y: 2,  w: 38, h: 20 },
-  park:   { x: 86, y: 48, w: 40, h: 24 },
+  home:     { x: 2,  y: 12, w: 30, h: 32 },
+  market:   { x: 44, y: 2,  w: 38, h: 20 },
+  park:     { x: 86, y: 48, w: 40, h: 24 },
+  cafe:     { x: 34, y: 24, w: 24, h: 20 },
+  library:  { x: 88, y: 2,  w: 28, h: 20 },
+  pond:     { x: 68, y: 24, w: 28, h: 20 },
+  salon:    { x: 4,  y: 52, w: 24, h: 20 },
+  boutique: { x: 32, y: 52, w: 24, h: 20 },
+  vet:      { x: 60, y: 52, w: 24, h: 20 },
 };
 
 // ---------- the music for each place ----------

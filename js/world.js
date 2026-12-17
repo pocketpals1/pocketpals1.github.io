@@ -472,7 +472,7 @@ function roomLights(roomId, decor, bedroomLampOn) {
   if (lamp && lampOn(roomId)) lights.push({ x: lamp.x + 4, y: 9, r: 44 });
   if (roomId === "bedroom" && bedroomLampOn) lights.push({ x: 18, y: 32, r: 36 });
   lights.push(...propLights(roomId));
-  const spots = ROOM_SPOTS[roomId];
+  const spots = spotsFor(state.pet, roomId);
   (decor.spots || []).forEach((id, i) => {
     const f = FURNITURE[id];
     if (f && f.light && spots[i]) {

@@ -306,6 +306,7 @@ function pickedSoap() {
 
 function goToRoom(id) {
   if (pal.anim || busy || talk) return;
+  if (moving) finishMoving();
   room = id;
   Object.assign(pal, ROOM_START[id]);
   pal.targetX = pal.x;
@@ -379,7 +380,7 @@ async function feed(food) {
 // a couch placed in this room, with where it stands
 function couchHere() {
   const decor = decorFor(state.pet, room);
-  const spots = ROOM_SPOTS[room] || [];
+  const spots = spotsFor(state.pet, room);
   for (let i = 0; i < spots.length; i++) {
     const f = FURNITURE[decor.spots[i]];
     if (f && f.couch) {
@@ -651,6 +652,7 @@ function showVisitorPopup(title, text, id) {
 
 function roomPointerDown(x, y) {
   pal.idleTime = 0;
+  if (moving) return movePointerDown(x, y);
   if (PLACES[room]) return placePointerDown(x, y);
   if (y > 28 && y < 44 && (x < 8 || x > 120)) {
     walk(x < 8 ? -1 : 1);
@@ -723,6 +725,7 @@ function roomPointerDown(x, y) {
 }
 
 function roomPointerMove(x, y, pressed) {
+  if (moving) return movePointerMove(x, y);
   if (room === "kitchen" && roomState.dragging) {
     roomState.dragging.x = x - 2;
     roomState.dragging.y = y - 2 - dragLift();
@@ -739,6 +742,7 @@ function roomPointerMove(x, y, pressed) {
 }
 
 function roomPointerUp(x, y) {
+  if (moving) return movePointerUp();
   roomState.lastRub = null;
   const d = roomState.dragging;
   if (room === "kitchen" && d) {
@@ -847,7 +851,8 @@ function drawHome() {
     drawCurtains(ctx, room, decor);
     drawProps(ctx, room);
     drawCeilingLamp(ctx, room);
-    drawFurniture(ctx, room, decor);
+    drawFurniture(ctx, room, decor, spotsFor(pet, room));
+    drawMoveHandles(ctx);
   }
 
   const t = performance.now() / 1000;
@@ -888,7 +893,7 @@ function drawHome() {
   }
 
   if (place) drawPlaceFront(ctx);
-  // the park gets dark at night like the garden, the supermarket always has its lights on
+  // the park and the pond get dark at night like the garden, the shops always have their lights on
   if (place && place.outdoor) drawDarkness(ctx, "garden", []);
   else if (!place) drawDarkness(ctx, room, roomLights(room, decor, room === "bedroom" && !roomState.lightsOff));
   if (room === "garden") {
@@ -970,7 +975,8 @@ function startGame(id, level = 1, showGuide = false) {
   window.scrollTo(0, 0);
   $("home-panel").classList.add("hidden");
   $("hud").classList.remove("hidden");
-  goToRoom("living");
+  // fishing at the pond stays at the pond
+  if (room !== "pond") goToRoom("living");
   currentGame = id;
   clearTimeout(toast.timer);
   $("toast").textContent = "";
@@ -1240,6 +1246,7 @@ function openBox(id) {
   if (id === "news-box") fillNews();
   if (id === "map-box") fillMap();
   if (id === "supermarket-box") fillSupermarket();
+  if (id === "boutique-box") fillBoutique();
   if (id === "quests-box") {
     fillQuests();
     loadQuests();
@@ -1555,7 +1562,7 @@ function travel(id) {
   }
   if (busy || talk || pal.anim || outsideBusy()) return;
   $("loading").classList.remove("hidden", "fade");
-  showLoading(new Promise(done => setTimeout(done, 900)), TRAVEL_TEXTS[id], state.pet.skin, () => goToRoom(id));
+  showLoading(new Promise(done => setTimeout(done, 900)), TRAVEL_TEXTS[id] || PLACES[id].travel, state.pet.skin, () => goToRoom(id));
 }
 
 // which part of the supermarket the shelves window shows: food, bakery or gifts
@@ -1601,6 +1608,8 @@ function placePointerDown(x, y) {
   } else if (room === "market_gifts") {
     if (inBox(x, y, GIFTS.rack)) return openShelf("gifts");
     kind = tapFirst(GIFTS, ["photo", "duckride"]);
+  } else if (TOWN_IDS.includes(room) && townPointerDown(x, y)) {
+    return;
   }
   if (kind) return doIt(kind);
   if (overPal(x, y)) tickle();
@@ -1637,6 +1646,7 @@ async function outsideWork(kind) {
     const kg = 2 + Math.round(((state.pet.hunger || 50) / 100) * 3 + Math.random() * 3);
     toast("The scale says " + kg + " kg of fluff!");
   } else if (OUTSIDE_TOASTS[kind]) toast(OUTSIDE_TOASTS[kind]);
+  townDone(kind);
 }
 
 const SHELF_TITLES = {
@@ -2348,6 +2358,7 @@ function fillWardrobe() {
       if (item.slot !== slot) return false;
       if (item.levelReward) return true;
       if (item.price === 0) return achievementFor(id) !== undefined;
+      if (item.boutique) return state.items.includes(id);
       return !item.animal || (item.animal === pet.skin && state.items.includes(id));
     });
     const heading = document.createElement("h3");

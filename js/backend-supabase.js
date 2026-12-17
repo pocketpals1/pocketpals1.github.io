@@ -115,6 +115,9 @@ class SupabaseBackend {
 
   setSkin(skinId) { return this.rpc("set_skin", { skin: skinId }); }
 
+  setLayout(roomId, positions) {
+    return this.rpc("set_layout", { room: roomId, positions });
+  }
   setDecor(roomId, wall, floor, spots, curtain = "none") {
     return this.rpc("set_decor", { room: roomId, wall, floor, spots, curtain });
   }
