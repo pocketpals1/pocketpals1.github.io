@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.41",
+    on: "2026-12-17",
+    items: [
+      "The Christmas market shines on the Map now, with a red ! until you've been there",
+    ],
+  },
+  {
     version: "1.40",
     on: "2026-12-17",
     items: [

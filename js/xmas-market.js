@@ -390,6 +390,7 @@ function xmasTree(ctx, t, cx, top, bottom, lit) {
 
 function drawXmasSquare(ctx) {
   const t = now();
+  markXmasVisited();
   xmasSky(ctx);
   xmasHouses(ctx, [[2, "#7a5a48"], [30, "#6e5a6a"], [84, "#6a5a48"], [106, "#7a4a3a"]]);
   xmasGround(ctx);
@@ -612,7 +613,10 @@ drawPremiumMap = (base => ctx => {
   const s = MAP_SPOTS.xmas;
   if (!s || !xmasOpen()) return;
   const t = now();
-  px(ctx, s.x, s.y + 3, s.w, s.h - 3, "#d4d8dc");
+  // a warm red square with a gold edge, so it looks special next to the other places
+  px(ctx, s.x, s.y + 1, s.w, s.h - 1, "#e8c860");
+  px(ctx, s.x + 1, s.y + 2, s.w - 2, s.h - 3, "#7a2a22");
+  for (let i = 0; i < s.w - 4; i += 4) px(ctx, s.x + 2 + i, s.y + 15, 2, 1, "#5e1e18");
   for (const [hx, c] of [[1, "#9a3a30"], [18, "#4e6a44"]]) {
     px(ctx, s.x + hx, s.y + 8, 9, 7, "#6e4a30");
     for (let i = 0; i < 9; i += 2) px(ctx, s.x + hx + i, s.y + 6, 1, 2, i % 4 ? c : "#ece4d8");
@@ -621,7 +625,49 @@ drawPremiumMap = (base => ctx => {
   px(ctx, s.x + 13, s.y, 2, 2, "#e8c860");
   for (let r = 0; r < 12; r++) px(ctx, s.x + 14 - Math.floor((r + 1) / 2), s.y + 2 + r, 1 + 2 * Math.floor((r + 1) / 2), 1, "#3e5a3a");
   for (let i = 0; i < 5; i++) px(ctx, s.x + 11 + (i * 3) % 6, s.y + 5 + i * 2, 1, 1, XMAS_BULBS[(i + Math.floor(t * 2)) % 4]);
+  // a string of lights all around the square, so it stands out from the other buildings
+  for (let i = 0; i < (s.w + s.h) * 2; i += 3) {
+    const [lx, ly] = i < s.w ? [s.x + i, s.y + 1] : i < s.w + s.h ? [s.x + s.w - 1, s.y + 1 + i - s.w]
+      : i < s.w * 2 + s.h ? [s.x + s.w * 2 + s.h - i, s.y + s.h] : [s.x, s.y + (s.w + s.h) * 2 - i];
+    if ((i / 3 + Math.floor(t * 3)) % 3) px(ctx, lx, ly, 1, 1, XMAS_BULBS[(i / 3) % 4]);
+  }
+  // a twinkle here and there
+  for (let i = 0; i < 3; i++) {
+    const tw = (t * 1.3 + i * 0.37) % 1;
+    if (tw > 0.5) continue;
+    const sx = s.x + 3 + ((i * 11 + Math.floor(t * 1.3)) * 7) % (s.w - 6);
+    const sy = s.y + 3 + ((i * 5 + Math.floor(t * 1.3)) * 3) % (s.h - 6);
+    px(ctx, sx, sy - 1, 1, 3, "#f4e2b8");
+    px(ctx, sx - 1, sy, 3, 1, "#f4e2b8");
+  }
+  if (!xmasVisited()) drawMapAlert(ctx, s.x + s.w - 3, s.y - 9 + Math.round(Math.abs(Math.sin(t * 4)) * -2));
 })(drawPremiumMap);
+
+// a little red bubble with ! that says "go here", until you've been to the market this season
+function drawMapAlert(ctx, x, y) {
+  px(ctx, x + 1, y, 5, 9, "#c0302a");
+  px(ctx, x, y + 1, 7, 7, "#c0302a");
+  px(ctx, x + 2, y + 9, 2, 1, "#c0302a");
+  px(ctx, x + 2, y + 10, 1, 1, "#c0302a");
+  px(ctx, x + 3, y + 2, 1, 3, "#ffffff");
+  px(ctx, x + 3, y + 6, 1, 1, "#ffffff");
+}
+
+function xmasVisitKey() {
+  return "pocket-pals-xmas-visited-" + new Date(seasonEndsAt(PLACES.xmas.season)).getUTCFullYear();
+}
+
+let xmasSeen = null;
+function xmasVisited() {
+  if (xmasSeen === null) xmasSeen = localStorage.getItem(xmasVisitKey()) === "1";
+  return xmasSeen;
+}
+
+function markXmasVisited() {
+  if (xmasVisited()) return;
+  xmasSeen = true;
+  localStorage.setItem(xmasVisitKey(), "1");
+}
 
 // ---------- music: a jingly waltz ----------
 
