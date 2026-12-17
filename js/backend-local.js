@@ -144,6 +144,63 @@ class LocalBackend {
   // counts things you do, and gives the Sparkles of every achievement you just reached
   bump(counter, by = 1) {
     this.save.counters[counter] = (this.save.counters[counter] || 0) + by;
+    this.dayAdd(counter, by);
+  }
+
+  // ---------- daily quests ----------
+
+  // what you did today, for the quests. A new day starts empty
+  today() {
+    const day = questDay();
+    if (!this.save.today || this.save.today.day !== day) this.save.today = { day, counters: {}, claimed: [] };
+    return this.save.today;
+  }
+
+  dayAdd(counter, by = 1) {
+    const c = this.today().counters;
+    c[counter] = (c[counter] || 0) + by;
+  }
+
+  dayMax(counter, value) {
+    const c = this.today().counters;
+    c[counter] = Math.max(c[counter] || 0, value);
+  }
+
+  questList() {
+    const t = this.today();
+    const quests = pickQuests(t.day).map(q => {
+      const have = QUESTS[q.id].counters.reduce((sum, c) => sum + (t.counters[c] || 0), 0);
+      return { ...q, have: Math.min(have, q.goal), claimed: t.claimed.includes(q.slot) };
+    });
+    const bonus = { sparkles: QUEST_RULES.bonusSparkles, food: bonusFoodOn(t.day), count: QUEST_RULES.bonusFoodCount, claimed: t.claimed.includes(0) };
+    return { day: t.day, quests, bonus };
+  }
+
+  async quests() {
+    return this.questList();
+  }
+
+  async claimQuests() {
+    const list = this.questList();
+    const t = this.today();
+    const pet = this.save.pet;
+    let sparkles = 0;
+    for (const q of list.quests) {
+      if (q.claimed || q.have < q.goal) continue;
+      t.claimed.push(q.slot);
+      sparkles += q.sparkles;
+    }
+    let bonus = false;
+    if (!t.claimed.includes(0) && list.quests.every(q => t.claimed.includes(q.slot))) {
+      t.claimed.push(0);
+      bonus = true;
+      sparkles += QUEST_RULES.bonusSparkles;
+      pet.pantry[list.bonus.food] = (pet.pantry[list.bonus.food] || 0) + QUEST_RULES.bonusFoodCount;
+    }
+    if (!sparkles) throw new Error("Finish a quest first");
+    pet.sparkles += sparkles;
+    this.write();
+    return { state: this.state(), sparkles, bonus, food: bonus ? list.bonus.food : null, quests: this.questList() };
   }
 
   bumpMax(counter, value) {
@@ -326,6 +383,7 @@ class LocalBackend {
       tierDone = true;
     }
     pet.sparkles += sparkles;
+    this.dayAdd("greet");
     if (gardenThings(this.save).includes("swing")) {
       this.settle();
       this.change(pet, "fun", 5);
@@ -437,6 +495,8 @@ class LocalBackend {
 
     this.bump("play");
     this.bumpMax("best_" + game, this.save.bestScores[game]);
+    this.dayAdd("play_" + game);
+    this.dayMax("score_" + game, score);
     this.award();
     const unlocked = newAchievements(this.save.bestScores, this.save.items);
     for (const a of unlocked) this.save.items.push(a.item);

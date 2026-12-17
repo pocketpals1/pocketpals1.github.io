@@ -243,6 +243,8 @@ function refreshPanel() {
   const shop = SPECIAL_SHOPS[pet.skin];
   $("special-money").textContent = shop ? (state.wallets[pet.skin] || 0) + " " + shop.currency : "";
   refreshBars();
+  clearTimeout(refreshPanel.questTimer);
+  refreshPanel.questTimer = setTimeout(loadQuests, 1200);
 }
 
 // achievements for baths, naps, foods and games come with the state, show the new ones
@@ -1238,6 +1240,10 @@ function openBox(id) {
   if (id === "news-box") fillNews();
   if (id === "map-box") fillMap();
   if (id === "supermarket-box") fillSupermarket();
+  if (id === "quests-box") {
+    fillQuests();
+    loadQuests();
+  }
 }
 
 document.querySelectorAll("[data-open]").forEach(button => {
@@ -1751,6 +1757,105 @@ function card_(draw, text, buttonText, onClick, picked = false, locked = false) 
   el.append(button);
   return el;
 }
+
+// ---------- daily quests ----------
+
+// today's quests from the backend: { day, quests: [{ slot, id, goal, sparkles, have, claimed }], bonus }
+let questInfo = null;
+
+async function loadQuests() {
+  if (!state || !state.pet) return;
+  let fresh;
+  try {
+    fresh = await backend.quests();
+  } catch (e) {
+    return;
+  }
+  const before = questInfo && questInfo.day === fresh.day ? questInfo.quests : null;
+  questInfo = fresh;
+  if (before) {
+    for (const q of fresh.quests) {
+      const old = before.find(o => o.slot === q.slot);
+      if (old && old.have < old.goal && q.have >= q.goal) {
+        toast("Quest done: " + questText(q) + "! Collect your prize in Quests");
+        music.sfx("chime");
+      }
+    }
+  }
+  showQuestDot();
+  if (!$("quests-box").classList.contains("hidden")) fillQuests();
+}
+
+function questsToCollect() {
+  if (!questInfo) return 0;
+  return questInfo.quests.filter(q => !q.claimed && q.have >= q.goal).length;
+}
+
+function showQuestDot() {
+  const n = questsToCollect();
+  $("quests-ready").textContent = n;
+  $("quests-ready").classList.toggle("hidden", n === 0);
+}
+
+function fillQuests() {
+  const list = $("quest-list");
+  list.innerHTML = "";
+  $("quests-intro").textContent = "4 new quests every day. New ones in " + timeToNewQuests() + ".";
+  if (!questInfo) {
+    list.textContent = "Looking at today's quests...";
+    $("quest-bonus").textContent = "";
+    $("quests-claim").classList.add("hidden");
+    return;
+  }
+  for (const q of questInfo.quests) {
+    const row = document.createElement("div");
+    const done = q.have >= q.goal;
+    row.className = "milestone" + (q.claimed ? " done" : "");
+    const name = document.createElement("b");
+    name.textContent = questText(q);
+    const prize = document.createElement("span");
+    prize.className = "quest-prize";
+    prize.textContent = q.claimed ? "Collected" : q.sparkles + " Sparkles";
+    const what = document.createElement("div");
+    what.className = "small";
+    what.textContent = done ? (q.claimed ? "Done!" : "Done! Collect your prize below") : q.have + " / " + q.goal;
+    const bar = document.createElement("i");
+    bar.style.width = (Math.min(q.have, q.goal) / q.goal) * 100 + "%";
+    const track = document.createElement("div");
+    track.className = "milestone-bar";
+    track.append(bar);
+    row.append(prize, name, what, track);
+    list.append(row);
+  }
+  const b = questInfo.bonus;
+  const food = foodName(b.food);
+  $("quest-bonus").textContent = b.claimed
+    ? "You did all of today's quests. See you tomorrow!"
+    : "Do all 4 for a bonus: " + b.sparkles + " Sparkles and " + b.count + " " + food + " for the fridge.";
+  const n = questsToCollect();
+  $("quests-claim").classList.toggle("hidden", n === 0);
+  $("quests-claim").textContent = n === 1 ? "Collect prize" : "Collect " + n + " prizes";
+}
+
+const FOOD_PLURALS = { apple: "apples", carrot: "carrots", cookie: "cookies", pancake: "pancakes", yogurt: "yogurt bowls", milk: "milks", bread: "breads", cheese: "cheeses" };
+
+function foodName(food) {
+  return FOOD_PLURALS[food] || food;
+}
+
+$("quests-claim").onclick = async () => {
+  const result = await act(() => backend.claimQuests());
+  if (!result) return;
+  state = result.state;
+  questInfo = result.quests;
+  refreshPanel();
+  showQuestDot();
+  fillQuests();
+  let text = "You got " + result.sparkles + " Sparkles.";
+  if (result.bonus) text += " All quests done, so there's a bonus too, plus " + questInfo.bonus.count + " " + foodName(result.food) + " in the fridge!";
+  showPopup(result.bonus ? "All quests done!" : "Quest prize!", text, state.pet.skin);
+  music.sfx("chime");
+};
 
 function fillMail() {
   const mail = todaysMail(Object.keys(state.pet.visitors || {}));

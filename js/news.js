@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.6",
+    on: "2026-12-17",
+    items: [
+      "Daily quests! 4 new little jobs every day, each with a prize",
+      "Finish all 4 for a bonus with Sparkles and a treat for the fridge",
+    ],
+  },
+  {
     version: "1.5",
     on: "2026-12-17",
     items: [

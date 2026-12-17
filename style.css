@@ -637,3 +637,19 @@ button.version-label {
 .album-grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid #efe4d0; border-radius: 4px; cursor: pointer; background: #241a18; }
 .album-view { background: #4a3a30; border: 2px solid #d8b060; border-radius: 6px; padding: 8px; margin: 8px 0; }
 .album-view img { display: block; width: 100%; max-height: 60vh; object-fit: contain; }
+
+.ready-dot {
+  display: inline-block;
+  min-width: 16px;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #b0443a;
+  color: #fff;
+  font-size: 0.75em;
+  line-height: 16px;
+  text-align: center;
+}
+#quest-list .milestone { font-size: 15px; padding: 6px 0; }
+#quest-list .quest-prize { float: right; color: #d8b060; }
+#quest-bonus { margin-top: 10px; }

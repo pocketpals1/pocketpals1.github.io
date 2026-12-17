@@ -127,6 +127,9 @@ class SupabaseBackend {
 
   claimDailyGift() { return this.rpc("claim_daily_gift"); }
 
+  quests() { return this.rpc("quests"); }
+  claimQuests() { return this.rpc("claim_quests"); }
+
   redeemCode(text) { return this.rpc("redeem_code", { code: cleanCode(text) }); }
 
   marketView() { return this.rpc("market_view"); }
