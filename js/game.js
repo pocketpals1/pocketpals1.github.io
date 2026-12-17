@@ -4,6 +4,7 @@ const accountBackend = online
   : new LocalBackend();
 let backend = accountBackend;
 let guest = false;
+let justJoined = false;
 
 // these need a real account on the server
 const ACCOUNT_ONLY = ["market-box", "profile-box", "code-box"];
@@ -109,6 +110,12 @@ async function start() {
   } catch (e) {
     toast(e.message);
   }
+  if (justJoined) {
+    justJoined = false;
+    const welcome = "Thanks for making an account! Here's a welcome gift of " + RULES.welcomeBonus + " Sparkles.";
+    if ($("popup").classList.contains("hidden")) showPopup("Welcome gift!", welcome, state.pet.skin);
+    else $("popup-text").textContent += " " + welcome;
+  }
   maybeStartTour();
 }
 
@@ -195,6 +202,7 @@ $("create-btn").onclick = async () => {
   }
   try {
     state = await backend.createPal(playerName, palName, chosenSkin);
+    justJoined = online && !guest;
     start();
   } catch (e) {
     $("create-msg").textContent = e.message;

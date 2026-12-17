@@ -5,6 +5,8 @@ const RULES = {
   decayPerHour: { hunger: 5, energy: 4, fun: 6, clean: 3 },
 
   startSparkles: 20,
+  // extra Sparkles for making an account (not for guests or local mode), sql/016_welcome_gift.sql
+  welcomeBonus: 100,
   foods: {
     apple:  { price: 2, hunger: 20, fun: 0 },
     cookie: { price: 3, hunger: 30, fun: 0 },
