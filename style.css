@@ -561,3 +561,14 @@ select { font: inherit; padding: 4px; }
   color: #8a3a30;
   font-weight: bold;
 }
+
+button.version-label {
+  align-self: center;
+  background: none;
+  box-shadow: none;
+  border: none;
+  padding: 2px 4px;
+  opacity: 0.6;
+  font-size: 0.8em;
+}
+#news-list ul { margin: 4px 0 10px; padding-left: 20px; }

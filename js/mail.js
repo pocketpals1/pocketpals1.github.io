@@ -95,7 +95,7 @@ function todaysMail(met) {
 
 const MAILBOX = { x: 2, y: 42, w: 9, h: 18 };
 
-function drawMailbox(ctx, fresh) {
+function drawMailbox(ctx, fresh, release) {
   const m = MAILBOX;
   px(ctx, m.x + 3, m.y + 6, 2, 12, "#5e4430");
   px(ctx, m.x, m.y + 1, 8, 6, "#6e4a3a");
@@ -108,5 +108,12 @@ function drawMailbox(ctx, fresh) {
     if (Math.floor(performance.now() / 500) % 2) px(ctx, m.x + 2, m.y + 3, 4, 2, "#ece4d8");
   } else {
     px(ctx, m.x + 8, m.y + 3, 4, 1, "#c0504a");
+  }
+  // a little red ! above the box after a new release, until the letter is read
+  if (release) {
+    const bob = Math.floor(performance.now() / 400) % 2;
+    px(ctx, m.x + 2, m.y - 9 + bob, 4, 7, "#3e2a1a");
+    px(ctx, m.x + 3, m.y - 8 + bob, 2, 3, "#e0453a");
+    px(ctx, m.x + 3, m.y - 4 + bob, 2, 1, "#e0453a");
   }
 }

@@ -816,7 +816,7 @@ function drawHome() {
   if (room === "garden") {
     drawGarden(ctx, roomState.ballX);
     drawWeatherGround(ctx);
-    drawMailbox(ctx, hasNewMail());
+    drawMailbox(ctx, hasNewMail() || hasNewVersion(), hasNewVersion());
   }
   if (room === "hallway") drawHallway(ctx, decor);
   if (room === "living") {
@@ -1216,6 +1216,7 @@ function openBox(id) {
   if (id === "garden-box") fillGardenBox();
   if (id === "potion-box") fillPotions();
   if (id === "mail-box") fillMail();
+  if (id === "news-box") fillNews();
   if (id === "map-box") fillMap();
   if (id === "supermarket-box") fillSupermarket();
 }
@@ -1682,6 +1683,13 @@ function fillMail() {
     if (cls) el.className = cls;
     paper.append(el);
   };
+  if (hasNewVersion()) {
+    const r = RELEASES[0];
+    add("h3", "What's new in version " + r.version);
+    for (const line of r.items) add("p", "- " + line);
+    markVersionSeen();
+    showVersion();
+  }
   add("h3", "News");
   for (const n of mail.news) {
     add("p", n.title, "mail-headline");
@@ -1693,6 +1701,30 @@ function fillMail() {
   add("p", mail.tip);
   add("p", "A new Pocket Post comes every day.", "mail-date");
 }
+
+function fillNews() {
+  markVersionSeen();
+  showVersion();
+  const list = $("news-list");
+  list.innerHTML = "";
+  for (const r of RELEASES) {
+    const h = document.createElement("h3");
+    h.textContent = "Version " + r.version + ", " + releaseDate(r.on);
+    list.append(h);
+    const ul = document.createElement("ul");
+    for (const line of r.items) {
+      const li = document.createElement("li");
+      li.textContent = line;
+      ul.append(li);
+    }
+    list.append(ul);
+  }
+}
+
+function showVersion() {
+  $("version-label").textContent = "v" + GAME_VERSION;
+}
+showVersion();
 
 function fillPotions() {
   const left = luckyLeft(state);

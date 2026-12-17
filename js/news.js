@@ -1,0 +1,45 @@
+// What's new. Every release gets a version and a few very short lines for players.
+// Newest first. GAME_VERSION is always the version of the top entry
+// Players see a little badge on the What's new button and the mailbox flag goes up
+// until they read it, once per version
+
+const RELEASES = [
+  {
+    version: "1.1",
+    on: "2026-12-17",
+    items: [
+      "Play as a guest without making an account",
+      "Care gives XP only when your Pal really needs it",
+      "Garden visitors say hello properly again",
+      "Dreams in the scrapbook show up under the page",
+      "Music wakes up again after your laptop sleeps",
+      "Things you can tap now glow a little",
+      "Treasures: super fancy outfits and furniture to save up for",
+    ],
+  },
+  {
+    version: "1.0",
+    on: "2026-12-16",
+    items: [
+      "Pocket Pals is open! Dog and cat to start, more animals with secret codes",
+      "Map with a play park and a supermarket",
+      "Garden patch, potions, a mailbox and player profiles",
+      "Lantern Pairs and Garden Dash minigames",
+    ],
+  },
+];
+
+const GAME_VERSION = RELEASES[0].version;
+const SEEN_VERSION_KEY = "pocket-pals-seen-version";
+
+function hasNewVersion() {
+  return localStorage.getItem(SEEN_VERSION_KEY) !== GAME_VERSION;
+}
+
+function markVersionSeen() {
+  localStorage.setItem(SEEN_VERSION_KEY, GAME_VERSION);
+}
+
+function releaseDate(on) {
+  return new Date(on + "T12:00:00Z").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+}
