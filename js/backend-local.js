@@ -247,6 +247,7 @@ class LocalBackend {
     const rule = RULES.foods[food];
     if (!rule) throw new Error("Unknown food " + food);
     if (rule.marketOnly) throw new Error("That one is only sold at the supermarket");
+    if (rule.season && !seasonOpen(rule.season)) throw new Error("That one comes back next season");
     if (![1, 5].includes(count)) throw new Error("Buy 1 or 5");
     const pet = this.save.pet;
     const cost = rule.price * count;
@@ -536,6 +537,7 @@ class LocalBackend {
     if (!CURTAINS[curtain]) throw new Error("Unknown curtains");
     if (!ROOM_SPOTS[roomId]) throw new Error("Unknown room");
     if (!WALLS[wall] || !FLOORS[floor]) throw new Error("Unknown wallpaper or floor");
+    for (const id of [wall, floor]) if (ITEMS[id] && !this.save.items.includes(id)) throw new Error("Buy that one first");
     if (spots.length > ROOM_SPOTS[roomId].length) throw new Error("Too many spots");
     for (const id of spots) {
       if (id && !(FURNITURE[id] && owns(this.save, id))) throw new Error("Buy that furniture first");
@@ -574,6 +576,7 @@ class LocalBackend {
     const item = ITEMS[itemId];
     if (!item || item.price === 0) throw new Error("You can't buy that");
     if (item.marketOnly) throw new Error("That one is only sold at the supermarket");
+    if (item.season && !seasonOpen(item.season)) throw new Error("That one comes back next season");
     return this.payForItem(itemId);
   }
 
@@ -690,6 +693,7 @@ class LocalBackend {
 
   async shopFood(food, count) {
     if (!RULES.foods[food]) throw new Error("Unknown food " + food);
+    if (RULES.foods[food].season && !seasonOpen(RULES.foods[food].season)) throw new Error("That one comes back next season");
     if (![1, 5].includes(count)) throw new Error("Buy 1 or 5");
     const pet = this.save.pet;
     const cost = marketPrice(food) * count;

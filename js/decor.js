@@ -43,7 +43,9 @@ function paintWall(ctx, id) {
   const w = WALLS[id];
   if (!w || id === "default") return false;
   px(ctx, 0, 0, 128, FLOOR_Y, w.a);
-  if (id === "stripes") {
+  if (w.paint) {
+    w.paint(ctx, w);
+  } else if (id === "stripes") {
     for (let x = 0; x < 128; x += 8) px(ctx, x, 0, 4, FLOOR_Y, w.b);
   } else if (id === "dots") {
     for (let y = 3; y < FLOOR_Y - 4; y += 8)
@@ -74,7 +76,9 @@ function paintFloor(ctx, id) {
   const f = FLOORS[id];
   if (!f || id === "default") return false;
   px(ctx, 0, FLOOR_Y, 128, 72 - FLOOR_Y, f.a);
-  if (id === "wood") {
+  if (f.paint) {
+    f.paint(ctx, f);
+  } else if (id === "wood") {
     for (let y = FLOOR_Y + 6; y < 72; y += 6) px(ctx, 0, y, 128, 1, f.b);
   } else if (id === "checker") {
     for (let y = FLOOR_Y; y < 72; y += 6)

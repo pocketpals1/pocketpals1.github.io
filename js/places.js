@@ -72,7 +72,7 @@ const OUTSIDE = {
 // two foods are half price every day, the same for everyone. Only foods that cost 2 or more,
 // and never the bakery treats
 function dealsOn(day) {
-  const foods = Object.keys(RULES.foods).filter(f => RULES.foods[f].price >= 2 && !RULES.foods[f].marketOnly).sort();
+  const foods = Object.keys(RULES.foods).filter(f => RULES.foods[f].price >= 2 && everydayFood(f)).sort();
   const a = (day * 7 + 3) % foods.length;
   let b = (day * 13 + 5) % foods.length;
   if (b === a) b = (b + 1) % foods.length;
@@ -457,7 +457,7 @@ function drawMarket(ctx) {
 
   // shelves full of food
   const deals = todaysDeals();
-  const foods = Object.keys(RULES.foods).filter(f => !RULES.foods[f].marketOnly);
+  const foods = Object.keys(RULES.foods).filter(everydayFood);
   for (const [sx, from] of [[6, 0], [48, 6]]) {
     px(ctx, sx, 8, 40, 36, "#5e4430");
     for (let row = 0; row < 3; row++) {

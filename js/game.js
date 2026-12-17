@@ -1299,6 +1299,7 @@ function openBox(id) {
   if (id === "map-box") fillMap();
   if (id === "supermarket-box") fillSupermarket();
   if (id === "boutique-box") fillBoutique();
+  if (id === "season-box") fillSeasonShop();
   if (id === "quests-box") {
     fillQuests();
     loadQuests();
@@ -1359,6 +1360,8 @@ function fillRoom() {
     const box = $(boxId);
     box.innerHTML = "";
     for (const id of Object.keys(list)) {
+      // seasonal ones come from the seasonal shop
+      if (list[id].season && !state.items.includes(id)) continue;
       const b = document.createElement("button");
       b.className = "light" + (id === current ? " picked" : "");
       b.textContent = list[id].name;
@@ -1405,7 +1408,7 @@ function fillRoom() {
   shop.innerHTML = "";
   for (const id of Object.keys(FURNITURE)) {
     const f = FURNITURE[id];
-    if (f.price === 0) continue;
+    if (f.price === 0 || f.season) continue;
     const card = document.createElement("div");
     card.className = "skin-card";
     const small = document.createElement("canvas");
@@ -1460,7 +1463,7 @@ function card(drawSmall, text, buttonText, work, picked = false, locked = false,
       if (result) {
         state = result;
         refreshPanel();
-        for (const id of ["fridge-box", "soap-box", "scrapbook-box", "garden-box", "potion-box", "supermarket-box"]) {
+        for (const id of ["fridge-box", "soap-box", "scrapbook-box", "garden-box", "potion-box", "supermarket-box", "season-box"]) {
           if (!$(id).classList.contains("hidden")) openBox(id);
         }
         if (!$("room-box").classList.contains("hidden")) fillRoom();
@@ -1723,7 +1726,7 @@ function fillSupermarket() {
   $("deals-text").textContent = shelf === "bakery"
     ? "Fresh treats from the baker. You can't buy them anywhere else, they go on the treat shelf in your kitchen."
     : "Today's deals: " + deals.map(name).join(" and ") + " are half price today. Everything goes straight into your fridge.";
-  const foods = Object.keys(RULES.foods).filter(f => !!RULES.foods[f].marketOnly === (shelf === "bakery"));
+  const foods = Object.keys(RULES.foods).filter(f => !RULES.foods[f].season && !!RULES.foods[f].marketOnly === (shelf === "bakery"));
   for (const food of foods) {
     const rule = RULES.foods[food];
     const price = marketPrice(food);
@@ -2024,6 +2027,10 @@ function fillFridge() {
     };
     if (rule.marketOnly) {
       if (have > 0) box.append(card(draw, name + ", " + have + " left", "Only at the supermarket", null));
+      continue;
+    }
+    if (rule.season) {
+      if (have > 0) box.append(card(draw, name + ", " + have + " left", "From the " + SEASONS[rule.season].name, null));
       continue;
     }
     const el = card(draw, name + ", " + have + " left", "Buy 1 for " + rule.price,
@@ -2420,7 +2427,7 @@ function fillWardrobe() {
       if (item.slot !== slot) return false;
       if (item.levelReward) return true;
       if (item.price === 0) return achievementFor(id) !== undefined;
-      if (item.boutique) return state.items.includes(id);
+      if (item.boutique || item.season) return state.items.includes(id);
       return !item.animal || (item.animal === pet.skin && state.items.includes(id));
     });
     const heading = document.createElement("h3");

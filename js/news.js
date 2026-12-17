@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.18",
+    on: "2026-12-17",
+    items: [
+      "The Christmas shop is open! Antlers, star specs, a jingle scarf, a snowflake jumper, a little tree, candy cane wallpaper, a snowy carpet and gingerbread",
+      "Hurry, it closes on 6 January. What you buy stays yours forever",
+    ],
+  },
+  {
     version: "1.17",
     on: "2026-12-17",
     items: [

@@ -2,11 +2,11 @@
 // or swap one thing for another. The database does the real trade (sql/004_market.sql),
 // this file only shows it. A thing is { kind: "skin" or "item", id }
 
-// free starters, visitor presents and achievement prizes stay yours
+// free starters, visitor presents, achievement prizes and bought wallpaper or floors stay yours
 function marketTradeable(t) {
   if (t.kind === "skin") return !!SKINS[t.id] && SKINS[t.id].unlock === "code";
   const item = ITEMS[t.id];
-  return !!item && item.price > 0 && !item.gift;
+  return !!item && item.price > 0 && !item.gift && item.slot !== "wall" && item.slot !== "floor";
 }
 
 function thingName(t) {

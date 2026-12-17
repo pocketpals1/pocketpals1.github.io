@@ -22,11 +22,11 @@ const ROOM_START = {
   bedroom:  { x: 34, y: 44 },
 };
 
-// every food has its place on the counter, treats from the supermarket bakery go on the wall shelf
+// every food has its place on the counter, bakery and seasonal treats go on the wall shelf
 // spaced so the shelf counts stay above the counter foods and nothing sits under the arrows
 const KITCHEN_FOODS = [
-  ...Object.keys(RULES.foods).filter(f => !RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 27 + i * 8, y: 33, countY: 43 })),
-  ...Object.keys(RULES.foods).filter(f => RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 57 + i * 8, y: 17, countY: 24, treat: true })),
+  ...Object.keys(RULES.foods).filter(everydayFood).map((food, i) => ({ food, x: 27 + i * 8, y: 33, countY: 43 })),
+  ...Object.keys(RULES.foods).filter(f => !everydayFood(f)).map((food, i) => ({ food, x: 56 + i * 7, y: 17, countY: 24, treat: true })),
 ];
 const TREAT_SHELF = { x: 55, y: 22, w: 41 };
 
