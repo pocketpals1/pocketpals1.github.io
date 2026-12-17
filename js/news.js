@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.15",
+    on: "2026-12-17",
+    items: [
+      "Daily quests have a Go button that takes your Pal to the right place and points at what to tap",
+    ],
+  },
+  {
     version: "1.14",
     on: "2026-12-17",
     items: [

@@ -653,3 +653,5 @@ button.version-label {
 #quest-list .milestone { font-size: 15px; padding: 6px 0; }
 #quest-list .quest-prize { float: right; color: #d8b060; }
 #quest-bonus { margin-top: 10px; }
+#quest-list .quest-go { margin-left: 8px; padding: 2px 12px; }
+.game-card.quest-pick { outline: 3px solid #e8c860; outline-offset: 2px; }

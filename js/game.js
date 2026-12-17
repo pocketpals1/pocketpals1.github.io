@@ -982,6 +982,7 @@ function drawHome() {
   }
   drawRoomArrows(ctx, roomOrder(room).indexOf(room), roomOrder(room).length);
   drawHotspotHints(ctx);
+  drawQuestPointer(ctx);
   drawTourHighlight(ctx);
 
   const need = needBubbleIcon(stats);
@@ -1046,6 +1047,7 @@ function fillGames() {
     const best = state.bestScores[id] || 0;
     const card = document.createElement("div");
     card.className = "game-card";
+    card.dataset.game = id;
     const title = document.createElement("h3");
     title.textContent = game.name;
     const how = document.createElement("p");
@@ -1839,6 +1841,7 @@ async function loadQuests() {
     for (const q of fresh.quests) {
       const old = before.find(o => o.slot === q.slot);
       if (old && old.have < old.goal && q.have >= q.goal) {
+        questPointerDone(q.id);
         toast("Quest done: " + questText(q) + "! Collect your prize in Quests");
         music.sfx("chime");
       }
@@ -1886,6 +1889,13 @@ function fillQuests() {
     const track = document.createElement("div");
     track.className = "milestone-bar";
     track.append(bar);
+    if (!done) {
+      const go = document.createElement("button");
+      go.className = "light quest-go";
+      go.textContent = "Go";
+      go.onclick = () => goToQuest(q);
+      prize.append(go);
+    }
     row.append(prize, name, what, track);
     list.append(row);
   }
