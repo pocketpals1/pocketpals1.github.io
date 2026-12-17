@@ -1016,7 +1016,7 @@ function drawHome() {
   const y = pal.y + breathe - hopY;
   // a cold Pal shivers a little
   const shiver = !pal.anim && !roomState.inBed && currentWarmth(pet) < 20 ? Math.floor(performance.now() / 90) % 2 : 0;
-  if (!photoSnap) drawPal(ctx, pet.skin, pal.x + shiver, y, face, pal.facingLeft, pet.outfit, activeDye(pet));
+  if (!photoSnap) drawHomePal(ctx, pet, pal.x + shiver, y, face);
 
   if (pal.anim === "feed" && pal.animTime > 0.5 && !photoSnap) drawIcon(ctx, pal.food, pal.x + 8, y + 12);
   if (room === "kitchen") drawKitchenCounts(ctx, roomState.dragging && roomState.dragging.food, pet.pantry);
@@ -1358,6 +1358,7 @@ async function endMinigame(score) {
       c.clearRect(0, 0, 40, 34);
       drawPal(c, state.pet.skin, 10, 12, "happy", false, { [ITEMS[a.item].slot]: a.item });
     }
+    if (GAMES[currentGame].after) GAMES[currentGame].after(score);
   }, 1200);
 }
 
@@ -1466,6 +1467,7 @@ function openBox(id) {
   if (id === "map-box") fillMap();
   if (id === "supermarket-box") fillSupermarket();
   if (id === "boutique-box") fillBoutique();
+  if (id === "tricks-box") fillTricks();
   if (id === "premium-box") fillPremium();
   if (id === "season-box") fillSeasonShop();
   if (id === "dye-box") fillDyeBox();

@@ -5,6 +5,17 @@
 
 const RELEASES = [
   {
+    version: "1.66",
+    on: "2026-12-17",
+    items: [
+      "New on the Map: Pawprint school! Miss Clover the sheepdog teaches your Pal tricks",
+      "Play Trick Class: watch her signs and copy them. 3 good lessons and your Pal knows the trick",
+      "11 tricks to learn, from Sit to a Backflip. Show them off with the new Tricks button",
+      "Learned tricks are new poses in Photo mode",
+      "A trick hall with a hoop, beam and trampoline, and a schoolyard with skipping and a tyre swing",
+    ],
+  },
+  {
     version: "1.65",
     on: "2026-12-17",
     items: [

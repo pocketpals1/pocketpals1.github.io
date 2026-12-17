@@ -891,7 +891,7 @@ function drawMapPicture(ctx) {
   px(ctx, 0, 43, 128, 1, "#6e7e44");
   px(ctx, 0, 76, 128, 1, "#3e4e28");
   // trees in the corners
-  for (const [tx, ty] of [[108, 24], [118, 30], [110, 35], [120, 20], [2, 2], [36, 4]]) {
+  for (const [tx, ty] of [[2, 2], [36, 4]]) {
     px(ctx, tx + 2, ty + 4, 2, 4, "#4a3220");
     px(ctx, tx, ty, 6, 5, "#3e5a2a");
   }

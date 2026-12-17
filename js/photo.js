@@ -371,7 +371,7 @@ function resizePhotoCanvas() {
 function fillPhotoButtons() {
   const poses = $("photo-poses");
   poses.innerHTML = "";
-  for (const p of PHOTO_POSES) {
+  for (const p of allPhotoPoses()) {
     const b = document.createElement("button");
     b.className = "light" + (p.id === photo.pose ? " picked" : "");
     b.textContent = p.name;
@@ -489,6 +489,7 @@ const PAW_SPOTS = {
 };
 
 function palSprite(pose) {
+  if (pose.trick) return trickSprite(pose.trick, photo.flip);
   const pet = state.pet;
   const c = document.createElement("canvas");
   c.width = 48;
@@ -608,7 +609,7 @@ function renderPhoto(g) {
   }
   if (photo.filter === "pixel") pixelateBackground(g, w, h);
 
-  const pose = PHOTO_POSES.find(p => p.id === photo.pose);
+  const pose = allPhotoPoses().find(p => p.id === photo.pose) || PHOTO_POSES[0];
   const box = palBox(w, h);
   g.save();
   g.translate(photo.pal.x * w, photo.pal.y * h);

@@ -762,6 +762,24 @@ class LocalBackend {
     return this.state();
   }
 
+  // one passed Trick Class lesson, the trick is learned after TRICK_LESSONS of them
+  async schoolLesson(trick) {
+    const t = TRICKS[trick];
+    if (!t) throw new Error("Unknown trick");
+    this.settle();
+    const pet = this.save.pet;
+    if (levelFromXp(pet.xp) < t.level) throw new Error("Your Pal needs level " + t.level + " for that trick");
+    const tricks = pet.decor._tricks || (pet.decor._tricks = {});
+    const done = tricks[trick] || 0;
+    if (done >= TRICK_LESSONS) throw new Error("Your Pal already knows that trick");
+    tricks[trick] = done + 1;
+    const learned = tricks[trick] === TRICK_LESSONS;
+    const sparkles = learned ? TRICK_PRIZE : 0;
+    pet.sparkles += sparkles;
+    this.write();
+    return { lessons: tricks[trick], learned, sparkles, state: this.state() };
+  }
+
   async washOutDye() {
     delete this.save.pet.decor._dye;
     this.write();

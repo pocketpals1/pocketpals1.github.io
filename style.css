@@ -1088,3 +1088,11 @@ button.icon-btn .new-dot { position: absolute; top: -7px; right: -7px; margin: 0
 @media (max-width: 700px) {
   #home-panel .room-nav button { flex: 0 0 auto; min-width: 48px; }
 }
+/* tricks window */
+.tricks-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.trick-card { width: 140px; text-align: center; padding: 6px; border: 3px solid #4a2a16; border-radius: 6px; background: #e6cfa8; color: #241a18; font-size: 13px; }
+.trick-card canvas.trick-pic { border: none; background: #2e3a32; border-radius: 4px; display: block; margin: 0 auto 4px; }
+.trick-card.known { border-color: #d8b060; background: #f0dcae; }
+.trick-card.locked { opacity: 0.55; }
+.trick-card p { margin: 4px 0; }
+.trick-stars { color: #b8862a; font-size: 16px; letter-spacing: 2px; }

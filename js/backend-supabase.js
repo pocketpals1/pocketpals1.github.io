@@ -120,6 +120,7 @@ class SupabaseBackend {
 
   buyDye(color, style) { return this.rpc("buy_dye", { color, style }); }
   washOutDye() { return this.rpc("wash_out_dye"); }
+  schoolLesson(trick) { return this.rpc("school_lesson", { trick }); }
   setSkin(skinId) { return this.rpc("set_skin", { skin: skinId }); }
 
   setLayout(roomId, positions) {

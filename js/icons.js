@@ -17,6 +17,20 @@ const BUTTON_ICON_COLORS = {
 };
 
 const BUTTON_ICONS = {
+  tricks: [
+    "....rrww....",
+    "..ww....rr..",
+    ".r........w.",
+    ".r...yy...w.",
+    "w....yy....r",
+    "w.yyyyyyyy.r",
+    "r..yyyyyy..w",
+    "r...yyyy...w",
+    ".w.yy..yy.r.",
+    ".w........r.",
+    "..rr....ww..",
+    "....wwrr....",
+  ],
   games: [
     "............",
     "............",
