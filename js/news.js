@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.28",
+    on: "2026-12-17",
+    items: [
+      "At the vet you now arrive in the waiting room first, then walk on to see Dr. Bramble",
+      "At the café you go from the café to the kitchen, then out to the terrace",
+    ],
+  },
+  {
     version: "1.27",
     on: "2026-12-17",
     items: [

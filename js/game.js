@@ -1702,14 +1702,16 @@ const TRAVEL_TEXTS = {
 function travel(id) {
   closeBoxes();
   const here = PLACES[room] ? PLACES[room].group : "garden";
+  // you arrive at the first screen of a place, its entrance
+  const door = PLACE_ORDER[id] ? PLACE_ORDER[id][0] : id;
   if (id === here) {
-    if (room !== id && !outsideBusy()) goToRoom(id);
+    if (room !== door && !outsideBusy()) goToRoom(door);
     return;
   }
   if (busy || talk || pal.anim || outsideBusy()) return;
   if (PREMIUM[id] && !hasPlace(id)) return openBox("premium-box");
   $("loading").classList.remove("hidden", "fade");
-  showLoading(new Promise(done => setTimeout(done, 900)), TRAVEL_TEXTS[id] || PLACES[id].travel, state.pet.skin, () => goToRoom(id));
+  showLoading(new Promise(done => setTimeout(done, 900)), TRAVEL_TEXTS[id] || PLACES[id].travel, state.pet.skin, () => goToRoom(door));
 }
 
 // which part of the supermarket the shelves window shows: food, bakery or gifts

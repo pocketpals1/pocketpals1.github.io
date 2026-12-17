@@ -1,19 +1,12 @@
 // More screens for the town places, you walk through them with the arrows like the park.
 // Each screen is one entry in TOWN_SCREENS: where it goes, its picture and the things you can tap.
+// The order here is the walking order, inside rooms first and outside last.
+// entrance: true makes it the first screen, where you arrive from the Map.
 // A thing is { box, act } for something your Pal does (numbers in SCREEN_ACTS) or { box, tap } for anything else.
 // To add a screen: add an entry here, its acts below, and the acts in a new sql file (outside_things)
 // The numbers in SCREEN_ACTS are in sql/021_town_screens.sql too, change both!
 
 const TOWN_SCREENS = {
-  cafe_terrace: {
-    group: "cafe", name: "Café terrace", outdoor: true, start: { x: 56, y: 46 },
-    hint: "Sit at the sunny table, get a lemonade from the stand or feed the sparrows some crumbs.",
-    things: {
-      table:     { box: { x: 8,  y: 18, w: 30, h: 48 }, act: "terrace" },
-      lemonade:  { box: { x: 90, y: 16, w: 30, h: 36 }, act: "lemonade" },
-      sparrows:  { box: { x: 44, y: 60, w: 44, h: 12 }, act: "sparrows" },
-    },
-  },
   cafe_kitchen: {
     group: "cafe", name: "Café kitchen", start: { x: 70, y: 48 },
     hint: "Bake cookies in the big oven, stir the mixing bowl or help with the dishes for a few Sparkles.",
@@ -21,6 +14,15 @@ const TOWN_SCREENS = {
       oven:   { box: { x: 10, y: 12, w: 28, h: 38 }, act: "bake" },
       bowl:   { box: { x: 46, y: 28, w: 30, h: 22 }, act: "mix" },
       sink:   { box: { x: 88, y: 20, w: 30, h: 28 }, act: "dishes" },
+    },
+  },
+  cafe_terrace: {
+    group: "cafe", name: "Café terrace", outdoor: true, start: { x: 56, y: 46 },
+    hint: "Sit at the sunny table, get a lemonade from the stand or feed the sparrows some crumbs.",
+    things: {
+      table:     { box: { x: 8,  y: 18, w: 30, h: 48 }, act: "terrace" },
+      lemonade:  { box: { x: 90, y: 16, w: 30, h: 36 }, act: "lemonade" },
+      sparrows:  { box: { x: 44, y: 60, w: 44, h: 12 }, act: "sparrows" },
     },
   },
   salon_spa: {
@@ -97,8 +99,8 @@ const TOWN_SCREENS = {
     },
   },
   vet_waiting: {
-    group: "vet", name: "Waiting room", start: { x: 90, y: 48 },
-    hint: "Watch the fish tank, play with the toy box or rest on the comfy chairs.",
+    group: "vet", name: "Waiting room", start: { x: 90, y: 48 }, entrance: true,
+    hint: "Watch the fish tank, play with the toy box or rest on the comfy chairs. Walk right to see Dr. Bramble and the teeth and eyes room.",
     things: {
       tank:   { box: { x: 10, y: 14, w: 30, h: 28 }, act: "tankwatch" },
       toys:   { box: { x: 44, y: 46, w: 26, h: 18 }, act: "vettoys" },
@@ -234,7 +236,8 @@ for (const [kind, rule] of Object.entries(SCREEN_ACTS)) {
 
 for (const [id, screen] of Object.entries(TOWN_SCREENS)) {
   PLACES[id] = { group: screen.group, name: screen.name, hint: screen.hint, tune: PLACES[screen.group].tune, outdoor: !!screen.outdoor };
-  PLACE_ORDER[screen.group].push(id);
+  if (screen.entrance) PLACE_ORDER[screen.group].unshift(id);
+  else PLACE_ORDER[screen.group].push(id);
   ROOMS[id] = { name: screen.name, hint: screen.hint };
   ROOM_START[id] = screen.start;
 }
@@ -242,7 +245,7 @@ for (const [id, screen] of Object.entries(TOWN_SCREENS)) {
 // the first screen of each place now says there's more
 for (const id of TOWN_IDS) {
   const more = PLACE_ORDER[id].slice(1).map(next => PLACES[next].name.toLowerCase());
-  if (more.length) {
+  if (more.length && PLACE_ORDER[id][0] === id) {
     PLACES[id].hint += " Walk right for the " + more.join(" and the ") + ".";
     ROOMS[id].hint = PLACES[id].hint;
   }
