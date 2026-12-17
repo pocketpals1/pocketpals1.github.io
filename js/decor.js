@@ -33,7 +33,7 @@ const CURTAINS = {
 const WINDOWS = {
   living:  { x: 12, y: 10, w: 24, h: 20 },
   bedroom: { x: 40, y: 8, w: 22, h: 18 },
-  kitchen: { x: 100, y: 22, w: 20, h: 14 },
+  kitchen: { x: 100, y: 6, w: 20, h: 14 },
 };
 
 const FLOOR_Y = 50;

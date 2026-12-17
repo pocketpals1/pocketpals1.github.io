@@ -179,16 +179,17 @@ const PROPS = {
 
   kitchen: [
     {
-      id: "kettle", box: { x: 100, y: 30, w: 8, h: 9 },
+      // sits on top of the fridge, out of the way of the food
+      id: "kettle", box: { x: 9, y: 3, w: 9, h: 9 },
       draw(ctx) {
-        px(ctx, 100, 33, 7, 5, "#4a6070");
-        px(ctx, 101, 32, 5, 1, "#4a6070");
-        px(ctx, 102, 31, 3, 1, "#2e2a28");
-        px(ctx, 107, 34, 1, 2, "#4a6070");
+        px(ctx, 9, 7, 7, 5, "#4a6070");
+        px(ctx, 10, 6, 5, 1, "#4a6070");
+        px(ctx, 11, 5, 3, 1, "#2e2a28");
+        px(ctx, 16, 8, 1, 2, "#4a6070");
         const steam = animLeft("kettle");
         if (steam) {
           const t = Math.floor(performance.now() / 150);
-          for (let i = 0; i < 3; i++) px(ctx, 108 + ((t + i) % 2), 30 - i * 3, 2, 2, "rgba(236, 228, 216, 0.7)");
+          for (let i = 0; i < 3; i++) px(ctx, 17 + ((t + i) % 2), 4 - i * 3, 2, 2, "rgba(236, 228, 216, 0.7)");
         }
       },
       tap() {
@@ -197,7 +198,7 @@ const PROPS = {
       },
     },
     {
-      id: "jars", box: { x: 70, y: 8, w: 30, h: 10 },
+      id: "jars", box: { x: 68, y: 1, w: 26, h: 11 },
       draw() {},
       tap() {
         animate("jars", 0.5);
@@ -205,7 +206,7 @@ const PROPS = {
       },
     },
     {
-      id: "curtain-kitchen", box: { x: 98, y: 20, w: 24, h: 10 },
+      id: "curtain-kitchen", box: { x: 98, y: 4, w: 24, h: 10 },
       draw() {},
       tap() {
         flipProp("curtain-kitchen", true);

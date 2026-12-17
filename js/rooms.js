@@ -23,11 +23,12 @@ const ROOM_START = {
 };
 
 // every food has its place on the counter, treats from the supermarket bakery go on the wall shelf
+// spaced so the shelf counts stay above the counter foods and nothing sits under the arrows
 const KITCHEN_FOODS = [
-  ...Object.keys(RULES.foods).filter(f => !RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 28 + i * 7, y: 33, countY: 42 })),
-  ...Object.keys(RULES.foods).filter(f => RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 60 + i * 7, y: 22, countY: 29 })),
+  ...Object.keys(RULES.foods).filter(f => !RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 27 + i * 8, y: 33, countY: 42 })),
+  ...Object.keys(RULES.foods).filter(f => RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 57 + i * 8, y: 17, countY: 24, treat: true })),
 ];
-const TREAT_SHELF = { x: 58, y: 27, w: 37 };
+const TREAT_SHELF = { x: 55, y: 22, w: 41 };
 
 const FRIDGE = { x: 4, y: 12, w: 18, h: 38 };
 const SOAP_SHELF = { x: 30, y: 26, step: 4 };
@@ -81,39 +82,39 @@ function drawKitchen(ctx, decor, draggedFood, pantry) {
   px(ctx, 18, 17, 1, 6, "#3e3428");
   px(ctx, 18, 30, 1, 8, "#3e3428");
 
-  // counter with drawers
-  px(ctx, 26, 38, 84, 12, "#3e2818");
-  px(ctx, 27, 38, 82, 3, "#7a5a3e");
-  px(ctx, 27, 41, 82, 8, "#5e4430");
-  for (let x = 44; x < 109; x += 16) px(ctx, x, 41, 1, 8, "#3e2818");
+  // counter with drawers, long enough that every food gets its own spot
+  px(ctx, 24, 38, 94, 12, "#3e2818");
+  px(ctx, 25, 38, 92, 3, "#7a5a3e");
+  px(ctx, 25, 41, 92, 8, "#5e4430");
+  for (let x = 41; x < 117; x += 16) px(ctx, x, 41, 1, 8, "#3e2818");
 
-  // window over the counter
-  px(ctx, 98, 20, 24, 18, "#3e2818");
-  drawWindowSky(ctx, 100, 22, 20, 14);
-  px(ctx, 109, 22, 2, 14, "#3e2818");
+  // window up high in the corner, so nothing on the counter hides behind it
+  px(ctx, 98, 4, 24, 18, "#3e2818");
+  drawWindowSky(ctx, 100, 6, 20, 14);
+  px(ctx, 109, 6, 2, 14, "#3e2818");
 
   // pots and spoons hanging on the wall
-  px(ctx, 28, 14, 30, 1, "#5a5448");
-  px(ctx, 31, 15, 1, 6, "#8a8478");
-  px(ctx, 30, 21, 3, 3, "#8a8478");
-  px(ctx, 38, 15, 1, 4, "#5e3a24");
-  px(ctx, 36, 19, 5, 4, "#a8644a");
-  px(ctx, 46, 15, 1, 7, "#8a8478");
-  px(ctx, 45, 22, 3, 1, "#8a8478");
-  px(ctx, 52, 15, 1, 5, "#5e3a24");
-  px(ctx, 50, 20, 5, 4, "#4a4a44");
+  px(ctx, 28, 10, 26, 1, "#5a5448");
+  px(ctx, 31, 11, 1, 6, "#8a8478");
+  px(ctx, 30, 17, 3, 3, "#8a8478");
+  px(ctx, 38, 11, 1, 4, "#5e3a24");
+  px(ctx, 36, 15, 5, 4, "#a8644a");
+  px(ctx, 45, 11, 1, 7, "#8a8478");
+  px(ctx, 44, 18, 3, 1, "#8a8478");
+  px(ctx, 51, 11, 1, 5, "#5e3a24");
+  px(ctx, 49, 16, 5, 4, "#4a4a44");
 
   // shelf with jars
   const wobble = Math.round(Math.sin(performance.now() / 40) * animLeft("jars"));
-  px(ctx, 70, 16, 30, 2, "#5e4430");
-  px(ctx, 73 + wobble, 10, 5, 6, "#8a7a5a");
-  px(ctx, 81 - wobble, 11, 4, 5, "#9a5a3a");
-  px(ctx, 88 + wobble, 9, 6, 7, "#6e7a5a");
-  px(ctx, 74 + wobble, 9, 3, 1, "#5e4430");
-  px(ctx, 89 + wobble, 8, 4, 1, "#5e4430");
+  px(ctx, 68, 10, 26, 2, "#5e4430");
+  px(ctx, 70 + wobble, 4, 5, 6, "#8a7a5a");
+  px(ctx, 78 - wobble, 5, 4, 5, "#9a5a3a");
+  px(ctx, 85 + wobble, 3, 6, 7, "#6e7a5a");
+  px(ctx, 71 + wobble, 3, 3, 1, "#5e4430");
+  px(ctx, 86 + wobble, 2, 4, 1, "#5e4430");
 
   // the treat shelf shows up once you bought something at the bakery
-  if (KITCHEN_FOODS.some(f => f.y === 22 && (pantry[f.food] || 0) > 0)) {
+  if (KITCHEN_FOODS.some(f => f.treat && (pantry[f.food] || 0) > 0)) {
     px(ctx, TREAT_SHELF.x, TREAT_SHELF.y, TREAT_SHELF.w, 2, "#5e4430");
     px(ctx, TREAT_SHELF.x + 2, TREAT_SHELF.y + 2, 1, 2, "#3e2a1a");
     px(ctx, TREAT_SHELF.x + TREAT_SHELF.w - 3, TREAT_SHELF.y + 2, 1, 2, "#3e2a1a");

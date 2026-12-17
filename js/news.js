@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.10",
+    on: "2026-12-17",
+    items: [
+      "A tidier kitchen: every food has its own spot on the counter",
+      "The kettle moved on top of the fridge and the window moved up, so nothing hides your food",
+    ],
+  },
+  {
     version: "1.9.1",
     on: "2026-12-17",
     items: [
