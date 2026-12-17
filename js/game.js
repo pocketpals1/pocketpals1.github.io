@@ -1085,16 +1085,14 @@ $("mute-btn").onclick = () => {
 };
 $("mute-btn").textContent = music.muted ? "Music: off" : "Music: on";
 
-// browsers only allow sound after the first tap or click, so the house music starts then.
-// phones (iPhone mostly) only count the end of a tap, so we listen to a few events
-// and stop once the sound is really running
+// browsers only allow sound after a tap, click or key press, and a laptop going to sleep
+// or switching speakers can pause it again later. So every tap checks the sound is running
+// and wakes it up if not. phones (iPhone mostly) only count the end of a tap, so we listen to a few events
 const UNLOCK_EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
 function unlockAudio() {
-  music.start(placeTune());
+  if (music.muted) return;
+  if (!music.timer) music.start(placeTune());
   if (music.ctx && music.ctx.state !== "running") music.ctx.resume();
-  if (music.muted || (music.ctx && music.ctx.state === "running")) {
-    UNLOCK_EVENTS.forEach(name => document.removeEventListener(name, unlockAudio, true));
-  }
 }
 UNLOCK_EVENTS.forEach(name => document.addEventListener(name, unlockAudio, true));
 

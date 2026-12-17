@@ -47,6 +47,11 @@ const music = {
   playLoop() {
     const tune = TUNES[this.tune];
     const beat = tune.beat;
+    // while the browser has the sound paused, don't pile up notes, they'd all play at once later
+    if (this.ctx.state !== "running") {
+      this.timer = setTimeout(() => this.playLoop(), 500);
+      return;
+    }
     let t = this.ctx.currentTime + 0.05;
     let beats = 0;
     for (const [n, len] of tune.notes) {
