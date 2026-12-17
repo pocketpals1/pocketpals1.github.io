@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.52",
+    on: "2026-12-17",
+    items: [
+      "A little red ! shows on the Wardrobe, Shop or Skins when you get something new, and on the new thing itself, until you've had a look",
+      "New things to buy at your new level get a ! too",
+      "Quests get a ! every morning when new ones are ready",
+    ],
+  },
+  {
     version: "1.51",
     on: "2026-12-17",
     items: [

@@ -186,7 +186,7 @@ function skinCard(skinId, locked, picked, onClick) {
   label.textContent = locked ? "Secret code" : SKINS[skinId].name;
   card.append(small, label);
   if (!locked) card.onclick = onClick;
-  return card;
+  return markNewCard(card, "skin:" + skinId);
 }
 
 function showCreate() {
@@ -250,7 +250,9 @@ function refreshPanel() {
   refreshBars();
   clearTimeout(refreshPanel.questTimer);
   refreshPanel.questTimer = setTimeout(loadQuests, 1200);
-  checkWishSoon();
+  noticeNewThings();
+  // wishes.js loads after this file, a fast start can get here before it
+  if (typeof checkWishSoon === "function") checkWishSoon();
 }
 
 // achievements for baths, naps, foods and games come with the state, show the new ones
@@ -380,6 +382,7 @@ function goToRoom(id) {
   $("prev-room").disabled = index <= 0;
   $("next-room").disabled = index === order.length - 1 && (!!PLACES[id] || !lockedRooms().length);
   $("hint").textContent = ROOMS[id].hint;
+  roomVisited(id);
   if (!$("room-box").classList.contains("hidden")) fillRoom();
 }
 
@@ -1422,6 +1425,7 @@ window.addEventListener("keyup", e => minigame && minigame.keyUp(e.key));
 // ---------- skins, room and codes ----------
 
 function closeBoxes() {
+  boxesClosing();
   document.querySelectorAll(".box").forEach(b => b.classList.add("hidden"));
   // photo.js loads after this file, a fast start can get here before it
   if (typeof photoClosed === "function") photoClosed();
@@ -1455,6 +1459,7 @@ function openBox(id) {
   if (id === "season-box") fillSeasonShop();
   if (id === "dye-box") fillDyeBox();
   if (id === "quests-box") {
+    questsSeen();
     fillQuests();
     loadQuests();
   }
@@ -1519,6 +1524,7 @@ function fillRoom() {
       const b = document.createElement("button");
       b.className = "light" + (id === current ? " picked" : "");
       b.textContent = list[id].name;
+      buttonDot(b, isNew(id));
       b.onclick = () => save({ [key]: id });
       box.append(b);
     }
@@ -1545,7 +1551,7 @@ function fillRoom() {
     for (const id of ["", ...owned]) {
       const option = document.createElement("option");
       option.value = id;
-      option.textContent = id ? FURNITURE[id].name : "Nothing";
+      option.textContent = id ? (isNew(id) ? "New! " : "") + FURNITURE[id].name : "Nothing";
       option.selected = (decor.spots[i] || "") === id;
       select.append(option);
     }
@@ -1595,7 +1601,7 @@ function fillRoom() {
       }
     };
     card.append(small, label, button);
-    shop.append(card);
+    shop.append(markNewCard(card, id));
   }
 }
 
@@ -2025,8 +2031,10 @@ function questsToCollect() {
 
 function showQuestDot() {
   const n = questsToCollect();
-  $("quests-ready").textContent = n;
-  $("quests-ready").classList.toggle("hidden", n === 0);
+  const fresh = n === 0 && !!state && !!state.pet && questsAreNew();
+  $("quests-ready").textContent = fresh ? "!" : n;
+  $("quests-ready").title = fresh ? "New quests today!" : "";
+  $("quests-ready").classList.toggle("hidden", n === 0 && !fresh);
 }
 
 function fillQuests() {
@@ -2243,7 +2251,7 @@ function soapCards(box, refresh) {
         localStorage.setItem(SOAP_KEY, id);
         refresh();
       };
-      box.append(el);
+      box.append(markNewCard(el, id));
     } else if (soap.gift) {
       box.append(card(draw, text, null, null, false, true));
     } else {
@@ -2475,7 +2483,7 @@ function bookStyleCards(box) {
       label = "Buy " + style.price + " Sparkles";
       work = () => backend.buyItem(id);
     }
-    box.append(card(draw, style.name, label, work, using));
+    box.append(markNewCard(card(draw, style.name, label, work, using), id));
   }
 }
 
@@ -2615,7 +2623,7 @@ function itemCard(id, skinId, refresh) {
     }
   };
   card.append(small, label, button);
-  return card;
+  return markNewCard(card, id);
 }
 
 function fillWardrobe() {

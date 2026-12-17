@@ -887,3 +887,25 @@ button.phone-app { background: none; border: 0; box-shadow: none; color: #f4ead8
 .wish-talk { display: flex; gap: 12px; align-items: center; }
 .wish-talk canvas { width: 120px; flex: none; image-rendering: pixelated; }
 .wish-talk p { margin: 0; font-size: 1.1em; }
+
+/* little red ! on things you just got, see js/new-things.js */
+.new-dot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: #b0443a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 16px;
+  text-align: center;
+  vertical-align: middle;
+  box-shadow: 0 0 0 2px #f4ead8;
+  animation: new-dot-bob 2.4s ease-in-out infinite;
+}
+.skin-card { position: relative; }
+.skin-card > .new-dot { position: absolute; top: -5px; right: -5px; margin: 0; }
+@keyframes new-dot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .new-dot { animation: none; } }
