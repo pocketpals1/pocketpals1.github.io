@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.55",
+    on: "2026-12-17",
+    items: [
+      "The Pixels photo filter looks neat now: big tidy pixels in the background and your Pal stays sharp",
+    ],
+  },
+  {
     version: "1.54",
     on: "2026-12-17",
     items: [

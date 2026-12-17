@@ -606,6 +606,7 @@ function renderPhoto(g) {
   } else {
     g.drawImage(photo.roomSnap, 0, 0, w, h);
   }
+  if (photo.filter === "pixel") pixelateBackground(g, w, h);
 
   const pose = PHOTO_POSES.find(p => p.id === photo.pose);
   const box = palBox(w, h);
@@ -630,22 +631,37 @@ function renderPhoto(g) {
 
 let pixelCanvas = null;
 
+// Pixels: only the background gets chunky, on the game's own pixel grid
+// so the Pal and stickers stay sharp. The camera picture turns into game pixels with fewer colors
+function pixelateBackground(g, w, h) {
+  const camera = photo.where === "camera" && photo.stream;
+  const block = Math.max(2, Math.round(photoUnit(w, h) * (camera ? 1 : 2)));
+  const sw = Math.ceil(w / block);
+  const sh = Math.ceil(h / block);
+  pixelCanvas = pixelCanvas || document.createElement("canvas");
+  pixelCanvas.width = sw;
+  pixelCanvas.height = sh;
+  const pc = pixelCanvas.getContext("2d");
+  pc.imageSmoothingEnabled = !!camera;
+  pc.imageSmoothingQuality = "high";
+  pc.drawImage(g.canvas, 0, 0, sw * block, sh * block, 0, 0, sw, sh);
+  if (camera) {
+    const img = pc.getImageData(0, 0, sw, sh);
+    const d = img.data;
+    const step = 255 / 5;
+    for (let i = 0; i < d.length; i += 4) {
+      for (let k = 0; k < 3; k++) d[i + k] = Math.round(d[i + k] / step) * step;
+    }
+    pc.putImageData(img, 0, 0);
+  }
+  g.imageSmoothingEnabled = false;
+  g.drawImage(pixelCanvas, 0, 0, sw, sh, 0, 0, sw * block, sh * block);
+}
+
 function applyPhotoFilter(g, w, h) {
   const f = photo.filter;
   if (f === "none") return;
-  if (f === "pixel") {
-    const sw = Math.max(16, Math.round(w / 10));
-    const sh = Math.max(9, Math.round(h / 10));
-    pixelCanvas = pixelCanvas || document.createElement("canvas");
-    pixelCanvas.width = sw;
-    pixelCanvas.height = sh;
-    const pc = pixelCanvas.getContext("2d");
-    pc.imageSmoothingEnabled = true;
-    pc.drawImage(g.canvas, 0, 0, sw, sh);
-    g.imageSmoothingEnabled = false;
-    g.drawImage(pixelCanvas, 0, 0, w, h);
-    return;
-  }
+  if (f === "pixel") return;
   const mix = FILTER_MIX[f];
   if (!mix) return;
   const img = g.getImageData(0, 0, w, h);
