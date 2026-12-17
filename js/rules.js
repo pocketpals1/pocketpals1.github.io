@@ -3,6 +3,11 @@
 const RULES = {
   // how much each need drops per hour
   decayPerHour: { hunger: 5, energy: 4, fun: 6, clean: 3 },
+  // after this long without a save the player is away and needs drop faster,
+  // but time away never takes a bar under awayFloor. Same numbers in sql/022_away_needs.sql
+  awayAfterHours: 0.5,
+  awayDecayPerHour: { hunger: 7, energy: 6, fun: 7, clean: 6 },
+  awayFloor: 20,
 
   startSparkles: 20,
   // extra Sparkles for making an account (not for guests or local mode), sql/016_welcome_gift.sql
@@ -108,8 +113,11 @@ function clamp(v, lo, hi) {
 function decayedStats(pet, now = Date.now()) {
   const hours = Math.max(0, (now - pet.statsUpdatedAt) / 3600000);
   const out = {};
+  const near = Math.min(hours, RULES.awayAfterHours);
+  const away = Math.max(0, hours - RULES.awayAfterHours);
   for (const need of NEEDS) {
-    out[need] = clamp(pet[need] - RULES.decayPerHour[need] * hours, 0, 100);
+    const v = clamp(pet[need] - RULES.decayPerHour[need] * near, 0, 100);
+    out[need] = Math.max(v - RULES.awayDecayPerHour[need] * away, Math.min(v, RULES.awayFloor));
   }
   return out;
 }

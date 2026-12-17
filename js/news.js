@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.13",
+    on: "2026-12-17",
+    items: [
+      "Your Pal misses you while you're away! Come back after a night and it will be hungry, sleepy and ready to play",
+      "Don't worry, your Pal never gets too sad just from waiting for you",
+    ],
+  },
+  {
     version: "1.12",
     on: "2026-12-17",
     items: [
