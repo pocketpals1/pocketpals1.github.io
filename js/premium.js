@@ -90,7 +90,7 @@ Object.assign(CEILING_LAMPS, {
 // like OUTSIDE in places.js. place: you need it first. home: in the house, so it's not a trip out
 Object.assign(OUTSIDE, {
   toyplay:      { name: "Toy box",       fun: 12, xp: 2, wait: 10, place: "attic", home: true },
-  rockinghorse: { name: "Rocking horse", fun: 15, energy: -4, xp: 3, wait: 10, place: "attic", home: true },
+  attichorse: { name: "Rocking horse", fun: 15, energy: -4, xp: 3, wait: 10, place: "attic", home: true },
   trainset:     { name: "Train set",     fun: 10, xp: 2, wait: 10, place: "attic", home: true },
   waterplants:  { name: "Watering",      fun: 8, xp: 2, wait: 10, place: "greenhouse", home: true },
   berrypick:    { name: "Strawberries",  fun: 5, hunger: 15, xp: 2, wait: 10, place: "greenhouse", home: true },
@@ -115,7 +115,7 @@ Object.assign(OUTSIDE, {
 Object.assign(WARMTH.outside, { hotspring: 20, steam: 15, sunchair: 10 });
 
 Object.assign(ACT_LENGTH, {
-  toyplay: 3, rockinghorse: 4, trainset: 5, waterplants: 3, berrypick: 3, sunchair: 4,
+  toyplay: 3, attichorse: 4, trainset: 5, waterplants: 3, berrypick: 3, sunchair: 4,
   pianoplay: 3.6, drumkit: 3, harpplay: 3.4, fishfeed: 3, tankwatch: 4, stargaze: 4, starglobe: 2.6, armchairnap: 4,
   claw: 3.4, dancemat: 4, hotspring: 4, mudbath: 3.6, massage: 4, steam: 3.5,
 });
@@ -132,7 +132,7 @@ const passed = (a, time) => a.t >= time && a.t - (a.dt || 0) < time;
 
 Object.assign(TOWN_POSES, {
   toyplay:      a => { pose(30, 44, true); if (passed(a, 0.4) || passed(a, 1.4)) pal.floaters.push({ icon: Math.random() < 0.5 ? "ball" : "heart", x: 18, y: 34, life: 1.2 }); },
-  rockinghorse: a => { pose(42, 28 + Math.round(Math.sin(a.t * 5) * 2), Math.sin(a.t * 5) < 0); },
+  attichorse: a => { pose(42, 28 + Math.round(Math.sin(a.t * 5) * 2), Math.sin(a.t * 5) < 0); },
   trainset:     a => { pose(66 + Math.round(Math.sin(a.t * 1.2) * 4), 42, false); if (passed(a, 0.3) || passed(a, 2.5)) music.sfx("whistle"); },
   waterplants:  a => pose(32, 44, true),
   berrypick:    a => { pose(52 + Math.floor(a.t) * 4, 38, false); if (passed(a, 1) || passed(a, 2)) pal.floaters.push({ icon: "berries", x: pal.x + 14, y: pal.y + 2, life: 0.9 }); },
@@ -180,7 +180,7 @@ ICONS.note = { colors: { n: "#e8c860" }, rows: [
 
 const PREMIUM_SAY = {
   toyplay: () => "Out come the toys! A ball, a teddy and a squeaky duck.",
-  rockinghorse: () => "Giddy up! The old rocking horse creaks happily.",
+  attichorse: () => "Giddy up! The old rocking horse creaks happily.",
   trainset: () => "Choo choo! The little train goes round and round.",
   waterplants: () => "Splish splash. The plants look happier already.",
   berrypick: () => "Fresh strawberries, still warm from the sun. Yum!",
@@ -261,7 +261,7 @@ function updatePremium(dt) {
 Object.assign(PROPS, {
   attic: [
     { id: "toybox", box: { x: 6, y: 36, w: 24, h: 16 }, draw() {}, tap: () => premiumAct("toyplay") },
-    { id: "horse", box: { x: 40, y: 28, w: 24, h: 24 }, draw() {}, tap: () => premiumAct("rockinghorse") },
+    { id: "horse", box: { x: 40, y: 28, w: 24, h: 24 }, draw() {}, tap: () => premiumAct("attichorse") },
     { id: "train", box: { x: 86, y: 52, w: 38, h: 16 }, draw() {}, tap: () => premiumAct("trainset") },
     { id: "trunk", box: { x: 104, y: 34, w: 22, h: 18 }, draw() {}, tap: () => { openBox("wardrobe-box"); fillWardrobe(); } },
   ],
@@ -367,7 +367,7 @@ function drawAttic(ctx, decor) {
 // the parts of the attic that move: the rocking horse and the train
 function drawAtticFront(ctx) {
   const a = outsideAct;
-  const rock = a && a.kind === "rockinghorse" ? Math.sin(a.t * 5) : 0;
+  const rock = a && a.kind === "attichorse" ? Math.sin(a.t * 5) : 0;
   const lift = Math.round(rock * 2);
   // the horse is drawn in front so your Pal sits on it
   const hx = 42;

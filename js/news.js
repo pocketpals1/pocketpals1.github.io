@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.54",
+    on: "2026-12-17",
+    items: [
+      "Your Pal really rides the rocking horse in the attic now",
+      "The rocking horse in the library story corner works even without the attic",
+    ],
+  },
+  {
     version: "1.53",
     on: "2026-12-17",
     items: [
