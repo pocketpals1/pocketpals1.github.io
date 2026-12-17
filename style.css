@@ -79,24 +79,6 @@ canvas {
 }
 .bar i { display: block; height: 100%; background: #8a9a52; transition: width 0.5s; }
 .bar i.low { background: #a8443a; }
-.warmth-bar { grid-column: 1 / -1; cursor: pointer; }
-.bar .thermo {
-  position: relative;
-  background: linear-gradient(90deg, #5a7a9a 0%, #6e8aa0 25%, #8a9a52 35%, #8a9a52 65%, #c0703a 75%, #a8443a 100%);
-}
-.thermo b {
-  position: absolute;
-  top: -4px;
-  width: 4px;
-  height: calc(100% + 8px);
-  margin-left: -2px;
-  background: #efe4d0;
-  border: 1px solid #241a18;
-  transition: left 0.5s;
-}
-.warmth-bar em { font-style: normal; width: 56px; text-align: right; font-size: 13px; }
-.warmth-bar em.chilly { color: #8ab0d0; }
-.warmth-bar em.hot { color: #e0905a; }
 
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 

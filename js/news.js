@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.27",
+    on: "2026-12-17",
+    items: [
+      "No more warmth bar. A little message tells you when your Pal gets cold, too warm or comfy again",
+    ],
+  },
+  {
     version: "1.26",
     on: "2026-12-17",
     items: [

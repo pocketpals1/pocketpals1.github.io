@@ -128,29 +128,3 @@ function warmedBy(w, amount) {
   if (amount < 0 && w > WARMTH.coolFloor) return Math.max(WARMTH.coolFloor, w + amount);
   return w;
 }
-
-function warmthWord(w) {
-  if (w < 20) return "Cold";
-  if (w < WARMTH.comfyLow) return "Chilly";
-  if (w <= WARMTH.comfyHigh) return "Comfy";
-  if (w <= 80) return "Warm";
-  return "Too hot";
-}
-
-function warmthTip(pet) {
-  const name = pet.name;
-  const feel = feelNow();
-  const w = currentWarmth(pet);
-  if (feel === "cold") {
-    return "It's snowy today, so " + name + " slowly gets cold. Scarves, sweaters and cozy furniture keep " +
-      name + " warm, and the fireplace and hot cocoa warm it up fast." +
-      (isComfy(w) ? "" : " Getting " + name + " comfy again gives a little bonus.");
-  }
-  if (feel === "hot") {
-    return "It's a hot sunny day, so " + name + " slowly gets too warm. Cool clothes and a desk fan help, " +
-      "and closing the curtains, ice cream or paddling in the pond cool it down fast." +
-      (isComfy(w) ? "" : " Getting " + name + " comfy again gives a little bonus.");
-  }
-  return name + " feels " + warmthWord(w).toLowerCase() + ". On snowy days and hot summer days this meter matters, " +
-    "and warm or cool clothes really help.";
-}

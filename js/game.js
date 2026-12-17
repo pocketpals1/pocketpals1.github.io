@@ -278,12 +278,20 @@ function refreshBars() {
   refreshWarmth();
 }
 
+// no bar for warmth, just a little message when your Pal gets cold, too warm or comfy again
+let warmthZone = null;
+
 function refreshWarmth() {
   const w = currentWarmth(state.pet);
-  $("warmth-mark").style.left = ((w - WARMTH.min) / (WARMTH.max - WARMTH.min)) * 100 + "%";
-  const word = $("warmth-word");
-  word.textContent = warmthWord(w);
-  word.className = w < WARMTH.comfyLow ? "chilly" : w > WARMTH.comfyHigh ? "hot" : "";
+  const zone = w < WARMTH.comfyLow ? "cold" : w > WARMTH.comfyHigh ? "hot" : "comfy";
+  if (zone === warmthZone) return;
+  // wait until any other message is gone
+  if ($("toast").textContent) return;
+  const name = state.pet.name;
+  if (zone === "cold") toast("Brr! " + name + " is getting cold. A scarf, the fireplace or hot cocoa will help.");
+  if (zone === "hot") toast("Phew! " + name + " is getting too warm. Shade, a fan or ice cream will help.");
+  if (zone === "comfy" && warmthZone) toast(name + " feels comfy again.");
+  warmthZone = zone;
 }
 
 // the bonus for getting your Pal comfy again, the database counts it so we just compare
@@ -295,6 +303,7 @@ function noticeCozy(mark, result) {
   const fresh = result && (result.pet ? result : result.state);
   if (!mark || !fresh || !fresh.pet || !fresh.pet.cozyCount || cozyMark(fresh) === mark) return;
   pal.floaters.push({ icon: "heart", x: pal.x + 8, y: pal.y - 4, life: 1.4 });
+  warmthZone = "comfy";
   setTimeout(() => {
     toast(fresh.pet.name + " feels comfy again! +" + WARMTH.bonusSparkles + " Sparkles");
     music.sfx("chime");
@@ -312,14 +321,11 @@ async function warmUpBy(source) {
   state = result.state;
   refreshPanel();
   const name = state.pet.name;
+  if (result.warmed && isComfy(currentWarmth(state.pet))) warmthZone = "comfy";
   if (result.warmed) toast(source === "fire" ? name + " warms up by the fire." : name + " cools down in the shade.");
   else toast(source === "fire" ? "The fire needs a little while before it warms " + name + " again."
                                : "The shade needs a little while before it cools " + name + " again.");
 }
-
-$("warmth-bar").onclick = () => {
-  if (state && state.pet) toast(warmthTip(state.pet));
-};
 
 function startAnim(name, seconds) {
   pal.anim = name;
