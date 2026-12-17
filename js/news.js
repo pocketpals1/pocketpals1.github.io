@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.46",
+    on: "2026-12-17",
+    items: [
+      "Fairy lights and a little lantern in the garden! They switch on by themselves in the evening",
+      "Nights outside are softer now, the moon helps you see",
+      "Look at the sky in the morning and evening: pink and orange sunrises and sunsets, outside and through the windows",
+    ],
+  },
+  {
     version: "1.45",
     on: "2026-12-17",
     items: [

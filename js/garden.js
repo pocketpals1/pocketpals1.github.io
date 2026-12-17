@@ -72,7 +72,10 @@ function weatherOnDay(day) {
   return "sunny";
 }
 
+// ?weather=rain in the address bar pretends it's raining, for testing like ?hour
 function weatherNow() {
+  const fake = new URLSearchParams(location.search).get("weather");
+  if (fake) return fake;
   return weatherOnDay(Math.floor(Date.now() / 86400000));
 }
 

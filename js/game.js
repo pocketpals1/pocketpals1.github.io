@@ -958,6 +958,7 @@ function drawHome() {
   if (place) drawPlace(ctx);
   if (room === "garden") {
     drawGarden(ctx, roomState.ballX);
+    drawGardenLights(ctx);
     drawWeatherGround(ctx);
     drawMailbox(ctx, hasNewMail() || hasNewVersion(), hasNewVersion());
   }

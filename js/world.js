@@ -184,6 +184,60 @@ function isNight(hour = currentHour()) {
   return darkness(hour) > 0.5;
 }
 
+// sunrise and sunset colours. power is how strong the glow is (0 = none),
+// low is the sky near the ground, high is the sky up top
+const SUN_TIMES = [
+  { hour: 5.8,  power: 0 },
+  { hour: 6.8,  power: 1,   low: "#e8907a", high: "#7a6a8a" },
+  { hour: 7.6,  power: 0.8, low: "#f0b878", high: "#8a8aa0" },
+  { hour: 8.6,  power: 0 },
+  { hour: 16.6, power: 0 },
+  { hour: 17.6, power: 0.7, low: "#f0b060", high: "#8a8a98" },
+  { hour: 18.6, power: 1,   low: "#e87848", high: "#8a6a90" },
+  { hour: 19.6, power: 0.9, low: "#c85a6a", high: "#4a4a78" },
+  { hour: 20.6, power: 0.5, low: "#7a4a7a", high: "#2a2a50" },
+  { hour: 21.3, power: 0 },
+];
+
+function hexRgb(hex) {
+  return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+}
+
+function mixRgb(a, b, k) {
+  return a.map((v, i) => Math.round(v + (b[i] - v) * k));
+}
+
+function rgbHex(c) {
+  return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+
+// { power, low, high, rising } right now, power 0 in the day and deep night
+function sunGlow(hour = currentHour()) {
+  const none = { power: 0, low: [0, 0, 0], high: [0, 0, 0], rising: hour < 12 };
+  for (let i = 0; i < SUN_TIMES.length - 1; i++) {
+    const a = SUN_TIMES[i];
+    const b = SUN_TIMES[i + 1];
+    if (hour < a.hour || hour >= b.hour) continue;
+    const k = (hour - a.hour) / (b.hour - a.hour);
+    const from = a.low ? a : b;
+    const to = b.low ? b : a;
+    if (!from.low) return none;
+    return {
+      power: a.power + (b.power - a.power) * k,
+      low: mixRgb(hexRgb(from.low), hexRgb(to.low), k),
+      high: mixRgb(hexRgb(from.high), hexRgb(to.high), k),
+      rising: hour < 12,
+    };
+  }
+  return none;
+}
+
+// 0 when the sun is up high, 1 when it's at the ground. Used to put the sun low in the sky
+function sunDown(hour = currentHour()) {
+  if (hour < 12) return Math.min(1, Math.max(0, (8.2 - hour) / 1.6));
+  return Math.min(1, Math.max(0, (hour - 17) / 2.4));
+}
+
 // ---------- dreams and the scrapbook ----------
 
 const STORY_LEVELS = [3, 6, 9, 12, 15];
@@ -355,7 +409,7 @@ const GARDEN_GIFTS = {
     ],
   },
   gardenlamp: {
-    name: "Garden lamp", from: "moth", light: { x: 0, y: 2, r: 18 },
+    name: "Garden lamp", from: "moth", light: { x: 2, y: 2, r: 24 },
     colors: { o: "#2e2a28", y: "#e8c860" },
     rows: [
       ".ooo.",
@@ -470,6 +524,7 @@ function roomLights(roomId, decor, bedroomLampOn) {
   const lights = [];
   const lamp = CEILING_LAMPS[roomId];
   if (lamp && lampOn(roomId)) lights.push({ x: lamp.x + 4, y: 9, r: 44 });
+  if (roomId === "garden") lights.push(...gardenLights());
   if (roomId === "bedroom" && bedroomLampOn) lights.push({ x: 18, y: 32, r: 36 });
   lights.push(...propLights(roomId));
   const spots = spotsFor(state.pet, roomId);
@@ -489,12 +544,15 @@ const nightCtx = nightLayer.getContext("2d");
 const nightPixels = nightCtx.createImageData(128, 72);
 
 // dims the room with a blue night, and leaves round pools of light around the lamps.
-// indoors with no lamp on, it's dark even in the day
+// indoors with no lamp on, it's dark even in the day.
+// outside the moon helps, so the night is softer and a bit bluer than indoors
 function drawDarkness(ctx, roomId, lights) {
   const outside = darkness();
-  const indoorDim = roomId !== "garden" && lights.length === 0 ? 0.35 : 0;
-  const base = Math.min(0.8, Math.max(outside * 0.75, indoorDim + outside * 0.6));
+  const outdoor = roomId === "garden";
+  const indoorDim = !outdoor && lights.length === 0 ? 0.35 : 0;
+  const base = outdoor ? outside * 0.58 : Math.min(0.8, Math.max(outside * 0.75, indoorDim + outside * 0.6));
   if (base <= 0.01) return;
+  const tint = outdoor ? [20, 28, 64] : [14, 16, 40];
   const data = nightPixels.data;
   for (let y = 0; y < 72; y++) {
     for (let x = 0; x < 128; x++) {
@@ -506,9 +564,9 @@ function drawDarkness(ctx, roomId, lights) {
         alpha = Math.min(alpha, base * (1 - lit));
       }
       const i = (y * 128 + x) * 4;
-      data[i] = 14;
-      data[i + 1] = 16;
-      data[i + 2] = 40;
+      data[i] = tint[0];
+      data[i + 1] = tint[1];
+      data[i + 2] = tint[2];
       data[i + 3] = alpha * 255;
     }
   }
@@ -527,15 +585,44 @@ function drawLampGlow(ctx, lights, strength) {
 
 const STARS = [[3, 2], [9, 5], [15, 1], [6, 9], [13, 11], [18, 7], [2, 13]];
 
+// plain sky colour for a window, with sunrise and sunset bands near the bottom.
+// day is the colour in the middle of the day
+function paintSky(ctx, x, y, w, h, day = "#8e9c9a") {
+  const dark = darkness();
+  const sky = dark > 0.7 ? "#1e2030" : dark > 0.3 ? "#5a5a70" : dark > 0 ? "#8a7a80" : day;
+  px(ctx, x, y, w, h, sky);
+  const glow = sunGlow();
+  if (glow.power <= 0) return;
+  // the sky turns from the high colour at the top to the low colour by the ground
+  const base = hexRgb(sky);
+  const bands = Math.min(h, 4);
+  for (let b = 0; b < bands; b++) {
+    const k = b / (bands - 1 || 1);
+    const c = mixRgb(base, mixRgb(glow.high, glow.low, k), glow.power * 0.85);
+    const top = Math.round(h * b / bands);
+    px(ctx, x, y + top, w, Math.round(h * (b + 1) / bands) - top, rgbHex(c));
+  }
+  // the sun sitting low, on the left in the morning and the right in the evening
+  const down = sunDown();
+  if (down < 1 && weatherNow() !== "rain" && weatherNow() !== "snow") {
+    const sx = glow.rising ? x + 2 : x + w - 5;
+    const sy = y + Math.round(1 + (h - 3) * down);
+    const tall = Math.min(3, y + h - sy);
+    if (tall > 0) {
+      px(ctx, sx, sy, 3, tall, "#f8d890");
+      if (tall > 1) px(ctx, sx + 1, sy + 1, 1, 1, "#fff0c0");
+    }
+  }
+}
+
 // the sky you see through a window
 function drawWindowSky(ctx, x, y, w, h) {
   const dark = darkness();
-  const sky = dark > 0.7 ? "#1e2030" : dark > 0.3 ? "#5a5a70" : dark > 0 ? "#8a7a80" : "#8e9c9a";
-  px(ctx, x, y, w, h, sky);
+  paintSky(ctx, x, y, w, h);
   if (dark > 0.7) {
     for (const [sx, sy] of STARS) if (sx < w && sy < h) px(ctx, x + sx, y + sy, 1, 1, "#d8d0a8");
     px(ctx, x + w - 6, y + 2, 3, 3, "#d8c890");
-  } else if (dark === 0) {
+  } else if (dark === 0 && sunGlow().power === 0) {
     px(ctx, x + 2, y + 2, 4, 2, "#b8c4bc");
   }
   // today's weather outside, see js/garden.js
@@ -554,6 +641,58 @@ function drawWindowSky(ctx, x, y, w, h) {
       px(ctx, x + 1, y + h - 2, Math.max(1, Math.floor(w / 3)), 1, "#e4e2de");
     }
   }
+}
+
+// fairy lights strung across the garden from the fence to the tree, and a lantern in the tree.
+// They switch on by themselves when the evening comes
+const FAIRY_COLORS = ["#e8c860", "#c98a7e", "#efe4d0", "#b0683a"];
+const FAIRY_FROM = 0;
+const FAIRY_TO = 94;
+const FAIRY_Y = 22;
+const TREE_LANTERN = { x: 114, y: 20 };
+
+function fairySag(x) {
+  const span = (FAIRY_TO - FAIRY_FROM) / 2;
+  return Math.round(Math.sin(((x - FAIRY_FROM) % span) / span * Math.PI) * 5);
+}
+
+function fairyBulbs() {
+  const bulbs = [];
+  for (let x = FAIRY_FROM + 5; x < FAIRY_TO; x += 10) bulbs.push({ x, y: FAIRY_Y + fairySag(x) + 2 });
+  return bulbs;
+}
+
+function gardenLightsOn() {
+  return darkness() > 0.1;
+}
+
+function drawGardenLights(ctx) {
+  const on = gardenLightsOn();
+  const t = performance.now() / 1000;
+  for (let x = FAIRY_FROM; x < FAIRY_TO; x++) px(ctx, x, FAIRY_Y + fairySag(x), 1, 1, "#4a3220");
+  fairyBulbs().forEach((b, n) => {
+    // they twinkle a little, one at a time
+    const dim = on && Math.sin(t * 1.6 + n * 1.7) < -0.85;
+    px(ctx, b.x, b.y - 1, 1, 1, "#3e2818");
+    px(ctx, b.x - 1, b.y, 3, 2, !on ? "#5a4a3e" : dim ? "#8a6a48" : FAIRY_COLORS[n % FAIRY_COLORS.length]);
+    if (on && !dim) px(ctx, b.x, b.y, 1, 1, "#fff4d0");
+  });
+  // the lantern hanging from the tree
+  const l = TREE_LANTERN;
+  px(ctx, l.x + 2, l.y - 2, 1, 2, "#2e2a28");
+  px(ctx, l.x, l.y, 5, 1, "#2e2a28");
+  px(ctx, l.x, l.y + 1, 5, 4, "#2e2a28");
+  px(ctx, l.x + 1, l.y + 1, 3, 3, on ? "#e8c860" : "#6a5a3e");
+  if (on) px(ctx, l.x + 2, l.y + 2, 1, 1, "#fff4d0");
+  px(ctx, l.x + 1, l.y + 5, 3, 1, "#2e2a28");
+}
+
+// where the garden's own lights shine, for drawDarkness
+function gardenLights() {
+  if (!gardenLightsOn()) return [];
+  const lights = fairyBulbs().map(b => ({ x: b.x, y: b.y + 1, r: 13 }));
+  lights.push({ x: TREE_LANTERN.x + 2, y: TREE_LANTERN.y + 3, r: 22 });
+  return lights;
 }
 
 // stars over the garden, drawn on top of the darkness so they shine

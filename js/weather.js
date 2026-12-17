@@ -47,6 +47,7 @@ function drawWeatherLook(ctx, id, w = 128, h = 72) {
   if (weather === "snow") snowLook(ctx, id, w, h);
   else if (weather === "rain") rainLook(ctx, id, w, h);
   else if (weather === "sunny") sunLook(ctx, w, h);
+  sunsetLook(ctx, id, w, h);
 }
 
 function groundTop(id) {
@@ -168,6 +169,44 @@ function sunLook(ctx, w, h) {
   ctx.fillStyle = "#f8e0a0";
   ctx.fillRect(0, 0, w, h);
   ctx.restore();
+}
+
+// sunrise and sunset: the sky goes pink and orange near the ground with a low sun,
+// everything else gets a warm glow. Grey days get a weaker glow and no sun
+function sunsetLook(ctx, id, w = 128, h = 72) {
+  const glow = sunGlow();
+  if (glow.power <= 0) return;
+  const weather = weatherNow();
+  const grey = weather === "rain" || weather === "snow" || weather === "cloudy";
+  const power = glow.power * (grey ? 0.5 : 1);
+  const ground = groundTop(id);
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  // the sun, low over the hills, left in the morning and right in the evening
+  const down = sunDown();
+  const sun = !grey && down < 1 && ground > 0
+    ? { x: glow.rising ? 30 : 64, y: Math.round(ground * 0.25 + (ground - 4 - ground * 0.25) * down) }
+    : null;
+  for (let y = 0; y < h; y++) {
+    const k = ground > 0 ? Math.min(1, y / ground) : 1;
+    const skyColor = mixRgb(glow.high, glow.low, k);
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (y < ground && isSky(d, i)) {
+        const r = sun ? Math.hypot(x - sun.x, y - sun.y) : 99;
+        if (r < 2.5) setPixel(d, i, 0xff, 0xf0, 0xc0, 1);
+        else if (r < 4) setPixel(d, i, 0xf8, 0xd8, 0x90, 1);
+        else setPixel(d, i, skyColor[0], skyColor[1], skyColor[2], power * 0.8);
+      } else {
+        // warm light on the ground and things, a bit like looking through orange glass
+        const m = power * 0.22;
+        d[i] = d[i] * (1 - m) + d[i] * glow.low[0] / 200 * m;
+        d[i + 1] = d[i + 1] * (1 - m) + d[i + 1] * glow.low[1] / 200 * m;
+        d[i + 2] = d[i + 2] * (1 - m) + d[i + 2] * glow.low[2] / 200 * m;
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
 }
 
 // what you see through the open front door: sky, weather and the path outside

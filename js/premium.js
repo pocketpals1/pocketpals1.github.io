@@ -294,10 +294,10 @@ Object.assign(PROPS, {
 // the sky through a window, with the weather
 function drawSky(ctx, x, y, w, h) {
   const night = isNight();
-  px(ctx, x, y, w, h, night ? "#1e2236" : weatherNow() === "sunny" ? "#8ab0c0" : "#8e9aa0");
+  paintSky(ctx, x, y, w, h, weatherNow() === "sunny" ? "#8ab0c0" : "#8e9aa0");
   if (night) {
     for (let i = 0; i < w * h / 40; i++) px(ctx, x + (i * 37 + 5) % w, y + (i * 23 + 3) % h, 1, 1, "#d8d0a8");
-  } else {
+  } else if (sunGlow().power === 0) {
     px(ctx, x + w / 4, y + h / 3, 8, 2, "#d8dcd8");
     px(ctx, x + w / 4 + 2, y + h / 3 - 1, 4, 1, "#d8dcd8");
   }
