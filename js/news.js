@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.12",
+    on: "2026-12-17",
+    items: [
+      "No more long waits in town! Everything in the café, salon, library, pond, boutique, vet, park and supermarket is ready again in 10 seconds",
+      "Each thing gives its treats a few times a day, after that you can still do it just for fun",
+    ],
+  },
+  {
     version: "1.11",
     on: "2026-12-17",
     items: [

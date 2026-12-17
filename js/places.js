@@ -39,31 +39,34 @@ Object.assign(ROOM_START, {
   market_gifts: { x: 30, y: 48 },
 });
 
-// what each thing does. wait: seconds before your Pal can do the same thing again
+// what each thing does. wait: seconds before your Pal can do the same thing again.
+// Only the first perDay times a day (OUTSIDE_PER_DAY if not set) give stats, xp, Sparkles and candy,
+// after that it's just for fun. Same as rewards_per_day in sql/021_short_waits.sql
+const OUTSIDE_PER_DAY = 5;
 const OUTSIDE = {
-  swing:      { name: "Swings",           fun: 15, energy: -4, xp: 3, wait: 45 },
-  slide:      { name: "Slide",            fun: 20, energy: -6, clean: -3, xp: 3, wait: 45 },
-  sandbox:    { name: "Sandbox",          fun: 12, clean: -12, xp: 3, wait: 45 },
-  bench:      { name: "Bench",            energy: 10, xp: 1, wait: 120 },
-  ducks:      { name: "Ducks",            fun: 6, xp: 1, wait: 30 },
-  icecream:   { name: "Ice cream",        price: 6, hunger: 15, fun: 15, xp: 2, wait: 60 },
-  trolley:    { name: "Trolley ride",     fun: 10, energy: -3, xp: 2, wait: 45 },
-  gumball:    { name: "Gumball",          price: 2, fun: 5, candy: 1, wait: 20 },
+  swing:      { name: "Swings",           fun: 15, energy: -4, xp: 3, wait: 10 },
+  slide:      { name: "Slide",            fun: 20, energy: -6, clean: -3, xp: 3, wait: 10 },
+  sandbox:    { name: "Sandbox",          fun: 12, clean: -12, xp: 3, wait: 10 },
+  bench:      { name: "Bench",            energy: 10, xp: 1, wait: 10 },
+  ducks:      { name: "Ducks",            fun: 6, xp: 1, wait: 10 },
+  icecream:   { name: "Ice cream",        price: 6, hunger: 15, fun: 15, xp: 2, wait: 10 },
+  trolley:    { name: "Trolley ride",     fun: 10, energy: -3, xp: 2, wait: 10 },
+  gumball:    { name: "Gumball",          price: 2, fun: 5, candy: 1, wait: 10 },
   // the lake
-  boat:       { name: "Rowboat",          fun: 18, energy: -5, xp: 3, wait: 60 },
-  fountain:   { name: "Wishing fountain", price: 1, fun: 8, xp: 1, wait: 30 },
-  stones:     { name: "Stepping stones",  fun: 10, energy: -3, clean: -4, xp: 2, wait: 45 },
-  picnic:     { name: "Picnic",           price: 4, hunger: 20, energy: 6, fun: 6, xp: 2, wait: 120 },
+  boat:       { name: "Rowboat",          fun: 18, energy: -5, xp: 3, wait: 10 },
+  fountain:   { name: "Wishing fountain", price: 1, fun: 8, xp: 1, wait: 10 },
+  stones:     { name: "Stepping stones",  fun: 10, energy: -3, clean: -4, xp: 2, wait: 10 },
+  picnic:     { name: "Picnic",           price: 4, hunger: 20, energy: 6, fun: 6, xp: 2, wait: 10 },
   // the meadow
-  kite:       { name: "Kite",             fun: 14, energy: -3, xp: 3, wait: 60 },
-  seesaw:     { name: "Seesaw",           fun: 15, energy: -4, xp: 3, wait: 45 },
-  roundabout: { name: "Roundabout",       fun: 18, energy: -6, xp: 3, wait: 45 },
-  hopscotch:  { name: "Hopscotch",        fun: 10, energy: -4, xp: 2, wait: 45 },
+  kite:       { name: "Kite",             fun: 14, energy: -3, xp: 3, wait: 10 },
+  seesaw:     { name: "Seesaw",           fun: 15, energy: -4, xp: 3, wait: 10 },
+  roundabout: { name: "Roundabout",       fun: 18, energy: -6, xp: 3, wait: 10 },
+  hopscotch:  { name: "Hopscotch",        fun: 10, energy: -4, xp: 2, wait: 10 },
   // the bakery and the gift corner
-  sample:     { name: "Free sample",      hunger: 6, fun: 4, xp: 1, wait: 90 },
-  scale:      { name: "Big scale",        fun: 5, xp: 1, wait: 30 },
-  photo:      { name: "Photo booth",      price: 3, fun: 12, xp: 2, wait: 60 },
-  duckride:   { name: "Duck ride",        price: 2, fun: 15, energy: -2, xp: 2, wait: 45 },
+  sample:     { name: "Free sample",      hunger: 6, fun: 4, xp: 1, wait: 10 },
+  scale:      { name: "Big scale",        fun: 5, xp: 1, wait: 10 },
+  photo:      { name: "Photo booth",      price: 3, fun: 12, xp: 2, wait: 10 },
+  duckride:   { name: "Duck ride",        price: 2, fun: 15, energy: -2, xp: 2, wait: 10 },
 };
 
 // two foods are half price every day, the same for everyone. Only foods that cost 2 or more,

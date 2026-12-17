@@ -666,6 +666,12 @@ class LocalBackend {
     if (now - last < rule.wait * 1000) {
       throw new Error("Your Pal wants to try something else first. Again in " + Math.ceil((rule.wait * 1000 - (now - last)) / 1000) + " s");
     }
+    const today = this.today().counters;
+    if ((today["out_" + kind] || 0) >= (rule.perDay || OUTSIDE_PER_DAY)) {
+      pet.outsideAt[kind] = now;
+      this.write();
+      return { ...this.state(), justForFun: true };
+    }
     if (rule.price) {
       if (pet.sparkles < rule.price) throw new Error("Not enough Sparkles");
       pet.sparkles -= rule.price;
@@ -673,6 +679,7 @@ class LocalBackend {
     for (const need of NEEDS) if (rule[need]) this.change(pet, need, rule[need]);
     if (rule.candy) pet.pantry.candy = (pet.pantry.candy || 0) + rule.candy;
     pet.outsideAt[kind] = now;
+    this.dayAdd("out_" + kind);
     this.giveXp(rule.xp || 0);
     this.bump("outside");
     this.bump(kind);

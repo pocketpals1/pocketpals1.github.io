@@ -1698,6 +1698,7 @@ async function outsideWork(kind) {
     toast("The scale says " + kg + " kg of fluff!");
   } else if (OUTSIDE_TOASTS[kind]) toast(OUTSIDE_TOASTS[kind]);
   townDone(kind);
+  if (result.justForFun) toast("Just for fun now! " + OUTSIDE[kind].name + " gives no treats until tomorrow, try something else or play a game.");
 }
 
 const SHELF_TITLES = {
