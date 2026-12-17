@@ -99,6 +99,11 @@ const music = {
     if (kind === "knock") { this.note(40, t, 0.08, "triangle", 0.15); this.note(40, t + 0.15, 0.08, "triangle", 0.15); }
     if (kind === "dingdong") { this.note(79, t, 0.5, "sine", 0.08); this.note(75, t + 0.35, 0.7, "sine", 0.08); }
     if (kind === "whistle") this.note(93, t, 0.6, "sine", 0.05);
+    if (kind === "firework") {
+      [79, 81, 83, 86, 88].forEach((n, i) => this.note(n, t + i * 0.07, 0.08, "sine", 0.025));
+      this.note(43, t + 0.45, 0.35, "triangle", 0.16);
+      [96, 91, 94].forEach((n, i) => this.note(n, t + 0.5 + i * 0.09, 0.05, "square", 0.012));
+    }
   },
 
   // short sound effects

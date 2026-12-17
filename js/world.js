@@ -622,6 +622,7 @@ function drawWindowSky(ctx, x, y, w, h) {
   if (dark > 0.7) {
     for (const [sx, sy] of STARS) if (sx < w && sy < h) px(ctx, x + sx, y + sy, 1, 1, "#d8d0a8");
     px(ctx, x + w - 6, y + 2, 3, 3, "#d8c890");
+    if (typeof drawWindowFireworks === "function") drawWindowFireworks(ctx, x, y, w, h);
   } else if (dark === 0 && sunGlow().power === 0) {
     px(ctx, x + 2, y + 2, 4, 2, "#b8c4bc");
   }

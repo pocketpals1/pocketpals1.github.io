@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.62",
+    on: "2026-12-17",
+    items: [
+      "Fireworks for New Year! On 31 December and 1 January they light up the sky outside every night",
+      "At midnight there's a big show, a countdown and Happy New Year",
+      "In your garden, tap the night sky to send up your own firework",
+    ],
+  },
+  {
     version: "1.61",
     on: "2026-12-17",
     items: [

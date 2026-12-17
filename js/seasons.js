@@ -14,6 +14,21 @@ const SEASONS = {
   },
 };
 
+// Events have no shop, something just happens in the world on those days.
+// They follow the player's own clock, so New Year's Eve is their New Year's Eve.
+// ?event=newyear in the address turns one on any day to try it
+const EVENTS = {
+  newyear: { name: "New Year", starts: "12-31", ends: "01-01" },
+};
+
+function eventOn(id, date = new Date()) {
+  const e = EVENTS[id];
+  if (!e) return false;
+  if (new URLSearchParams(location.search).get("event") === id) return true;
+  const today = String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  return e.starts <= e.ends ? today >= e.starts && today <= e.ends : today >= e.starts || today <= e.ends;
+}
+
 // ?season=christmas in the address opens that shop on any day to try it (the database still checks)
 function seasonOpen(id, date = new Date()) {
   const s = SEASONS[id];

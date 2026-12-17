@@ -811,6 +811,7 @@ function roomPointerDown(x, y) {
     return;
   }
   if (room === "garden" && tapGarden(x, y)) return;
+  if (tapFireworkSky(x, y)) return;
   if (room === "living" || room === "garden" || room === "hallway" || PREMIUM[room]) {
     if (overPal(x, y)) tickle();
   } else if (room === "kitchen") {
@@ -987,7 +988,11 @@ function drawHome() {
     drawFurniture(ctx, room, decor, spotsFor(pet, room));
     drawMoveHandles(ctx);
   }
-  if (isOutdoorRoom(room)) drawWeatherLook(ctx, room);
+  if (isOutdoorRoom(room)) {
+    rememberSky(ctx, room);
+    drawWeatherLook(ctx, room);
+    skyAfterWeather(ctx);
+  }
 
   const t = performance.now() / 1000;
   if (room === "garden") {
@@ -1031,6 +1036,7 @@ function drawHome() {
 
   if (place) drawPlaceFront(ctx);
   // the park and the pond get dark at night like the garden, the shops always have their lights on
+  if (isOutdoorRoom(room)) skyBeforeNight(ctx);
   if (place && place.outdoor) drawDarkness(ctx, "garden", place.lights || []);
   else if (!place) drawDarkness(ctx, room, roomLights(room, decor, room === "bedroom" && !roomState.lightsOff));
   if (room === "garden") {
@@ -1042,6 +1048,7 @@ function drawHome() {
       drawVisitor(ctx, "fireflies", spot.x, spot.y, false);
     }
   }
+  if (isOutdoorRoom(room)) drawFireworks(ctx, room);
 
   if (photoSnap) return;
 
