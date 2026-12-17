@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#241a18">
+  <title>Pocket Pals admin</title>
+  <link rel="stylesheet" href="style.css?v=49fa633b54">
+  <link rel="stylesheet" href="admin.css?v=49fa633b54">
+</head>
+<body class="admin">
+  <h1>Pocket Pals admin</h1>
+
+  <section id="a-offline" class="box screen hidden">
+    <p>The admin page only works with the online game (CONFIG.mode "supabase").</p>
+  </section>
+
+  <section id="a-signin" class="box screen hidden">
+    <h2>Sign in</h2>
+    <label>Email <input id="a-email" type="email" autocomplete="email"></label>
+    <label>Password <input id="a-password" type="password" autocomplete="current-password"></label>
+    <div class="row"><button id="a-signin-btn">Sign in</button></div>
+  </section>
+
+  <section id="a-not-admin" class="box screen hidden">
+    <p>This account is not an admin.</p>
+    <div class="row"><button class="light a-signout">Sign out</button></div>
+  </section>
+
+  <section id="a-enroll" class="box screen hidden">
+    <h2>Set up 2FA</h2>
+    <p>Admins need an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password...).
+      Scan this with the app, then type the 6 digit code it shows.</p>
+    <img id="a-qr" alt="QR code for the authenticator app">
+    <p class="small">Can't scan? Type this key into the app: <code id="a-secret"></code></p>
+  </section>
+
+  <section id="a-code" class="box screen hidden">
+    <h2>Authenticator code</h2>
+    <label>6 digit code from your app <input id="a-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    <div class="row">
+      <button id="a-code-btn">Check</button>
+      <button class="light a-signout">Sign out</button>
+    </div>
+  </section>
+
+  <p id="a-msg" class="msg screen"></p>
+
+  <section id="a-stats" class="screen hidden">
+    <div class="row">
+      <button id="a-refresh">Refresh</button>
+      <button id="a-give" class="light">Give my account everything (for testing)</button>
+      <button class="light a-signout">Sign out</button>
+      <a href="./">Back to the game</a>
+    </div>
+    <div id="a-out"></div>
+  </section>
+
+  <script src="js/config.js?v=49fa633b54"></script>
+  <script src="js/backend-supabase.js?v=49fa633b54"></script>
+  <script src="js/admin.js?v=49fa633b54"></script>
+</body>
+</html>

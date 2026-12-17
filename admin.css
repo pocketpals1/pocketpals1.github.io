@@ -1,0 +1,18 @@
+/* admin page only */
+body.admin .screen { max-width: 1000px; }
+body.admin a { color: #d8b060; align-self: center; }
+.a-section { margin-bottom: 12px; overflow-x: auto; }
+.a-section h3 { margin: 10px 0 4px; font-size: 15px; }
+.a-tiles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.a-tile { background: #3a2820; border: 2px solid #4a2a16; border-radius: 6px; padding: 6px 10px; min-width: 110px; }
+.a-tile b { display: block; font-size: 22px; color: #d8b060; }
+.a-tile span { font-size: 13px; opacity: 0.85; }
+.a-section table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.a-section th, .a-section td { text-align: left; padding: 3px 8px; border-bottom: 1px solid #4a2a16; white-space: nowrap; }
+.a-section th { color: #d8b060; }
+.a-bars { width: 100%; max-height: 160px; display: block; }
+.a-bars rect { fill: #d8b060; }
+.a-bars text { fill: #e6cfa8; font-size: 6px; text-anchor: middle; font-family: "Courier New", monospace; }
+.a-bars text.a-day { font-size: 5px; opacity: 0.7; }
+#a-qr { width: 200px; height: 200px; background: #fff; padding: 8px; border-radius: 6px; }
+#a-secret { word-break: break-all; }
