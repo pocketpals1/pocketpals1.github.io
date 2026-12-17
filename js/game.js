@@ -508,21 +508,64 @@ async function greetVisitor(id) {
   state = result.state;
   refreshPanel();
   const t = TALKS[id];
-  let lines = t.chats[Math.floor(Math.random() * t.chats.length)];
-  if (result.first) lines = t.first;
-  if (result.gift && t.gift) lines = t.gift;
-  lines = [...lines];
-  // good friends and grumpy visitors say so first
+  let lines;
+  const again = !result.first && !(result.gift && t.gift);
+  if (result.first) lines = [...t.first];
+  else if (result.gift && t.gift) lines = [...t.gift];
+  else lines = visitAgainLines(id);
+  // grumpy visitors always say so first, good friends only sometimes so it doesn't get old
   const mood = friendMood(friendshipWith(id));
-  if (mood) lines.unshift({ v: VISITOR_MOODS[id][mood] });
+  if (mood && again && (mood === "grumpy" || Math.random() < 0.4)) lines[0] = { v: VISITOR_MOODS[id][mood] };
+  else if (mood && !again) lines.unshift({ v: VISITOR_MOODS[id][mood] });
   lines.push({ choose: "goodbye" });
   talk = { id, lines, step: 0, result, speaker: "v", choosing: false, log: [], answer: null };
   showTalkLine();
 }
 
+function pickOne(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+// which topic each visitor talked about last, so the next chat is a different one
+const lastTopics = {};
+
+// a chat with a visitor you already know: a hello that fits the weather, the time or how well you know
+// each other, sometimes how your Pal feels, then a topic that wasn't the last one
+function visitAgainLines(id) {
+  const extra = VISITOR_EXTRA[id];
+  const t = TALKS[id];
+  if (!extra) return [...pickOne(t.chats)];
+  const lines = [];
+
+  const visits = (state.pet.visitors && state.pet.visitors[id]) || 0;
+  const hellos = [...extra.hello[visits >= 10 ? "old" : visits >= 5 ? "regular" : "new"]];
+  const weather = extra.weather[weatherNow()];
+  if (weather) hellos.push(weather);
+  const hour = currentHour();
+  if (isNight()) hellos.push(extra.time.night);
+  else if (hour >= 5 && hour < 11) hellos.push(extra.time.morning);
+  lines.push({ v: pickOne(hellos) });
+  lines.push({ p: pickOne(PAL_HELLOS[state.pet.skin] || PAL_HELLOS.dog) });
+
+  const stats = currentStats();
+  const feeling = stats.hunger < 35 ? "hungry" : stats.energy < 35 ? "tired" : stats.fun < 35 ? "bored" : null;
+  if (feeling && Math.random() < 0.6) {
+    lines.push({ p: pickOne(PAL_FEELINGS[feeling]) }, { v: extra.care });
+  }
+
+  const topics = [...t.chats, ...extra.chats];
+  if (extra.friendChat && friendshipWith(id) >= RULES.visitorAnswers.friendAt) topics.push(extra.friendChat);
+  const fresh = topics.filter(topic => topic !== lastTopics[id]);
+  const topic = pickOne(fresh.length ? fresh : topics);
+  lastTopics[id] = topic;
+  return lines.concat(topic);
+}
+
 function talkText(text) {
   const voice = PAL_VOICE[state.pet.skin];
-  return text.replace("{greet}", voice.greet).replace("{happy}", voice.happy).replace("{name}", state.pet.name);
+  const short = talk && VISITOR_EXTRA[talk.id] ? VISITOR_EXTRA[talk.id].short : "friend";
+  return text.replace("{greet}", voice.greet).replace("{happy}", voice.happy)
+    .replaceAll("{name}", state.pet.name).replaceAll("{short}", short);
 }
 
 function showTalkLine() {
@@ -578,16 +621,21 @@ function showGoodbyeChoice() {
   talk.speaker = "p";
   $("talk-name").textContent = state.pet.name;
   $("talk-text").textContent = "How should " + state.pet.name + " say goodbye?";
+  const extra = VISITOR_EXTRA[talk.id];
   for (const option of GOODBYES) {
+    let words = option.p;
+    if (GOODBYE_WORDS[option.id]) words = talkText(pickOne(GOODBYE_WORDS[option.id]));
+    if (option.id === "kind" && extra && Math.random() < 0.35) words = extra.ask;
+    const answers = [VISITOR_MOODS[talk.id][option.id], ...((extra && extra.bye[option.id]) || [])];
     const b = document.createElement("button");
     b.className = "light";
-    b.textContent = option.p;
+    b.textContent = words;
     const cost = -RULES.visitorAnswers[option.id].sparkles;
     if (cost > 0 && state.pet.sparkles < cost) b.disabled = true;
     b.onclick = e => {
       e.stopPropagation();
       talk.answer = option.id;
-      talk.lines.splice(talk.step + 1, 0, { p: option.p }, { v: VISITOR_MOODS[talk.id][option.id] });
+      talk.lines.splice(talk.step + 1, 0, { p: words }, { v: pickOne(answers) });
       talk.step++;
       showTalkLine();
     };

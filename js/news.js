@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.8",
+    on: "2026-12-17",
+    items: [
+      "Visitors have lots more to say: new hellos, new things to chat about and different goodbyes",
+      "They notice the weather and the time of day, and talk differently once you know them well",
+      "Good friends tell you secrets they don't tell anyone else",
+    ],
+  },
+  {
     version: "1.7",
     on: "2026-12-17",
     items: [
