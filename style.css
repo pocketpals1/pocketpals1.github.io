@@ -159,6 +159,10 @@ label { display: block; }
 }
 .popup-card canvas { width: 200px; border: none; background: transparent; margin: 0 auto 8px; }
 
+#guest-row { margin-top: 14px; border-top: 2px dashed #4a2a16; padding-top: 10px; }
+#guest-note { margin: 4px 0; font-size: 14px; color: #d8b060; }
+#guest-note button { font-size: 13px; padding: 2px 8px; }
+
 #hint { margin: 4px 0; font-size: 14px; opacity: 0.85; }
 
 #level-box { display: flex; align-items: center; gap: 6px; }

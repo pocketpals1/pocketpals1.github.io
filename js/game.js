@@ -1,6 +1,12 @@
-const backend = CONFIG.mode === "supabase"
+const online = CONFIG.mode === "supabase";
+const accountBackend = online
   ? new SupabaseBackend(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey)
   : new LocalBackend();
+let backend = accountBackend;
+let guest = false;
+
+// these need a real account on the server
+const ACCOUNT_ONLY = ["market-box", "profile-box", "code-box"];
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -65,8 +71,10 @@ async function act(work) {
 // ---------- starting up ----------
 
 async function start() {
-  $("signout-btn").classList.toggle("hidden", CONFIG.mode !== "supabase");
-  $("player-name-label").classList.toggle("hidden", CONFIG.mode !== "supabase");
+  $("signout-btn").classList.toggle("hidden", !online || guest);
+  $("player-name-label").classList.toggle("hidden", !online || guest);
+  $("guest-row").classList.toggle("hidden", !online);
+  $("guest-note").classList.toggle("hidden", !guest);
 
   if (backend.needsSignIn()) {
     showScreen("signin");
@@ -118,6 +126,23 @@ async function signInOrUp(isNew) {
 }
 
 $("signin-btn").onclick = () => signInOrUp(false);
+$("guest-btn").onclick = () => {
+  guest = true;
+  backend = new LocalBackend(true);
+  $("signin-msg").textContent = "";
+  start();
+};
+
+function leaveGuest() {
+  if (!confirm("Your guest Pal won't be saved. Go to sign up?")) return;
+  guest = false;
+  backend = accountBackend;
+  state = null;
+  shownLevel = null;
+  closeBoxes();
+  start();
+}
+$("guest-signup").onclick = leaveGuest;
 $("show-password").onclick = () => {
   const input = $("password");
   const show = input.type === "password";
@@ -1194,6 +1219,10 @@ function openBox(id) {
 document.querySelectorAll("[data-open]").forEach(button => {
   button.onclick = () => {
     const id = button.dataset.open;
+    if (guest && ACCOUNT_ONLY.includes(id)) {
+      toast("Sign up to use this! Guests can't use the Market, Profile or secret codes.");
+      return;
+    }
     openBox(id);
     if (id === "skins-box") fillSkins();
     if (id === "special-box") fillSpecialShops();

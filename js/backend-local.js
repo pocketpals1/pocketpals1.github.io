@@ -76,14 +76,17 @@ const PRETEND_CARDS = {
 };
 
 class LocalBackend {
-  constructor() {
-    this.save = upgradeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || "null"));
+  // guest: lives only in memory, gone when the page closes
+  constructor(guest = false) {
+    this.guest = guest;
+    this.save = guest ? null : upgradeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || "null"));
     if (this.save) this.write();
   }
 
   needsSignIn() { return false; }
 
   write() {
+    if (this.guest) return;
     localStorage.setItem(SAVE_KEY, JSON.stringify(this.save));
   }
 
