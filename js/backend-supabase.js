@@ -151,6 +151,7 @@ class SupabaseBackend {
 
   // the phone, sql/037_phone.sql
   phoneView() { return this.rpc("phone_view"); }
+  sendGift(folk, food) { return this.rpc("send_gift", { folk, food }); }
   phoneUnread() { return this.rpc("phone_unread"); }
   phoneChat(code) { return this.rpc("phone_chat", { friend: code }); }
   phoneTown() { return this.rpc("phone_town"); }

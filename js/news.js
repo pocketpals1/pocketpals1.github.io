@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.60",
+    on: "2026-12-17",
+    items: [
+      "Paw Express on your phone: order snacks and clothes, watch the van drive to your door",
+      "Send presents to Barley and the other townsfolk, they text you back",
+      "New phone apps: Weather, Calendar and Trails with a step counter",
+    ],
+  },
+  {
     version: "1.59",
     on: "2026-12-17",
     items: [

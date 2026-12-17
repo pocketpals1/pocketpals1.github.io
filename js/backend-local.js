@@ -1048,6 +1048,20 @@ class LocalBackend {
     return { name, ...(PRETEND_CARDS[name] || PRETEND_CARDS.Hazel) };
   }
 
+  // a food from the fridge to someone in town, same as send_gift in sql/039_folk_gifts.sql
+  async sendGift(folk, food) {
+    if (!FOLK_PHONE[folk]) throw new Error("Paw Express doesn't know where they live");
+    const day = todayString();
+    const g = this.gifts && this.gifts.day === day ? this.gifts : (this.gifts = { day, n: 0 });
+    if (g.n >= 5) throw new Error("You sent 5 presents today, that's the most. More tomorrow!");
+    const have = (this.state().pet.pantry || {})[food] || 0;
+    if (have <= 0) throw new Error("You don't have that in the fridge");
+    this.save.pet.pantry[food] = have - 1;
+    g.n++;
+    this.write();
+    return this.state();
+  }
+
   // ---------- phone ----------
   // Local mode has no other players, so pretend friends answer with a phrase and a sticker.
   // Photos sent here only live until the page closes

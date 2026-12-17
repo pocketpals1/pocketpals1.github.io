@@ -29,7 +29,10 @@ const PHONE_APPS = [
   { id: "photos",  name: "Photos" },
   { id: "ads",     name: "Pawgram" },
   { id: "news",    name: "News" },
-  { id: "parcels", name: "Parcels" },
+  { id: "parcels", name: "Paw Express" },
+  { id: "weather", name: "Weather" },
+  { id: "calendar", name: "Calendar" },
+  { id: "trails", name: "Trails" },
   { id: "settings", name: "Settings" },
 ];
 
@@ -117,6 +120,48 @@ const PHONE_ICONS = {
     "..wwwwwwww..",
     "..w.wwww.w..",
     ".....ww.....",
+    "............",
+  ]},
+  weather: { bg: "#6a9ac8", colors: { y: "#e8c860", w: "#f4ead8" }, rows: [
+    "............",
+    "...y........",
+    ".y.yyy.y....",
+    "..yyyyy.....",
+    ".yyyyyyy....",
+    "..yyyywww...",
+    ".y.yywwwwww.",
+    "...wwwwwwwww",
+    "..wwwwwwwww.",
+    "............",
+    "............",
+    "............",
+  ]},
+  calendar: { bg: "#e8dcc4", colors: { r: "#a8443a", k: "#241a18", w: "#f8f2e6", g: "#8a7a6a" }, rows: [
+    "............",
+    "..k.....k...",
+    ".rrrrrrrrrr.",
+    ".rrrrrrrrrr.",
+    ".wwwwwwwwww.",
+    ".wgwgwgwgww.",
+    ".wwwwwwwwww.",
+    ".wgwgwrrgww.",
+    ".wwwwwrrwww.",
+    ".wgwgwgwgww.",
+    ".wwwwwwwwww.",
+    "............",
+  ]},
+  trails: { bg: "#6e8a4a", colors: { r: "#c4405a", w: "#f4ead8", b: "#5a8ad8", g: "#8aa05a" }, rows: [
+    "............",
+    "....rrr.....",
+    "...rrwrr....",
+    "...rrrrr....",
+    "....rrr.....",
+    ".....r......",
+    "..b..r......",
+    ".b.b........",
+    "b...b..bb...",
+    ".....bb..b..",
+    "..........b.",
     "............",
   ]},
   parcels: { bg: "#6e4e30", colors: { b: "#c8904a", d: "#8a5a2a", r: "#a8443a", k: "#241a18" }, rows: [
@@ -454,7 +499,8 @@ function showApp(app, arg) {
   const draw = {
     lock: drawLock, settings: drawSettings,
     home: drawPhoneHome, chat: drawFriends, talk: drawChat, town: drawChat,
-    photos: drawPhotos, ads: drawAds, news: drawNews, parcels: drawParcels,
+    photos: drawPhotos, ads: drawAds, news: drawNews, parcels: drawExpress,
+    weather: drawWeatherApp, calendar: drawCalendar, trails: drawTrails,
   }[app];
   draw(screen, arg);
 }
@@ -1285,18 +1331,10 @@ function phoneParcels() {
 }
 
 function parcelsWaiting() {
-  return phoneParcels().filter(p => p.status === "at the door").length;
+  return phoneParcels().filter(p => p.status === "at the door").length + (typeof expressWaiting === "function" ? expressWaiting() : 0);
 }
 
-function drawParcels(screen) {
-  appHeader(screen, "Parcels");
-  const body = pel("div", "phone-body");
-  screen.append(body);
-  const list = phoneParcels();
-  if (!list.length) {
-    body.append(pel("p", "phone-note", "No parcels yet. Sometimes a parcel comes to your door, check back later!"));
-    return;
-  }
+function drawParcelRows(body, list) {
   list.forEach((p, i) => {
     const row = pel("div", "phone-parcel " + p.status.replace(/ /g, "-"));
     const c = phoneIcon("parcels");

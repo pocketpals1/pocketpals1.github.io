@@ -6,6 +6,7 @@
 
 const FOLK_PHONE = {
   goose: {
+    fav: "bread", favThanks: ["...Bread. For the ducks? No. For ME. HONK. Thank you."], thanks: ["Hmph. A present. Fine. Thank you. Don't make it a habit."],
     texts: [
       "HONK. Someone left a sandwich on MY bench. Was it you.",
       "The ducks are being loud again. I am not. I am never loud. HONK.",
@@ -22,6 +23,7 @@ const FOLK_PHONE = {
     photo: ["Is that a bench in the back? Nice bench."],
   },
   otter: {
+    fav: "fish", favThanks: ["A FISH! For me?! Best. Friend. Ever!"], thanks: ["A present! Riddle: what do you call a happy otter? Me, right now!"],
     texts: [
       "Riddle time! What has hands but can't clap? Answer: a clock! Hah!",
       "The lake is super sparkly today, come row with me!",
@@ -38,6 +40,7 @@ const FOLK_PHONE = {
     photo: ["Ooh nice! Not as nice as the lake, but nice!"],
   },
   lamb: {
+    fav: "berries", favThanks: ["...berries... for me...? (very happy whisper)"], thanks: ["...a present... thank you... (blushes)"],
     texts: [
       "...hi... (just wanted to say hi)",
       "...the daisies are open today... (whisper)",
@@ -54,6 +57,7 @@ const FOLK_PHONE = {
     photo: ["...oh, pretty..."],
   },
   cashier: {
+    fav: "cookie", favThanks: ["A cookie! For ME! Oh I must tell the till! And the mittens!"], thanks: ["Oh a present, dear! You shouldn't have! Well, you should. Thank you!"],
     many: true,
     texts: [
       "Hello dear! Guess what! Apples are on special! Well, not today. But they WERE!",
@@ -72,6 +76,7 @@ const FOLK_PHONE = {
     more: ["And another thing!", "Oh and the milk is fresh today!", "Anyway, where was I?", "Did I mention the mittens?"],
   },
   rabbit: {
+    fav: "carrot", favThanks: ["A carrot! I'll bake it into the best carrot cake ever!"], thanks: ["Ooh, a parcel! Thank you, it smells lovely!"],
     oven: true,
     texts: [
       "Fresh buns are out! Come quick before they're gone!",
@@ -89,6 +94,7 @@ const FOLK_PHONE = {
     photo: ["Lovely! Is that a crumb? I hope it's a crumb."],
   },
   ferret: {
+    fav: "candy", favThanks: ["CANDY!! I'm wrapping it again so I can open it twice!!"], thanks: ["A present!! For ME!! I don't even need to wrap it!!"],
     texts: [
       "I wrapped 40 presents today!! My paws are tired but happy!!",
       "I made a bow so big it fell over!!",
@@ -105,6 +111,7 @@ const FOLK_PHONE = {
     photo: ["SO NICE!! Can I wrap it??"],
   },
   bear: {
+    fav: "pancake", favThanks: ["Pancakes... my favourite... thank you, friend. Zzz... happy zzz."], thanks: ["A present? For old Barley? That's... very kind. Thank you."],
     sleepy: true,
     texts: [
       "Cocoa's warm... come by... zzz",
@@ -122,6 +129,7 @@ const FOLK_PHONE = {
     photo: ["Nice and cozy. I like it."],
   },
   alpaca: {
+    fav: "milk", favThanks: ["Milk! Darling, good for the fur! You know me SO well."], thanks: ["A gift! How chic of you, darling!"],
     texts: [
       "Darling! Fur fashion tip of the day: fluff it UP!",
       "Pink streaks are SO in this week. Just saying.",
@@ -138,6 +146,7 @@ const FOLK_PHONE = {
     photo: ["Love the lighting! Very you."],
   },
   owl: {
+    fav: "cheese", favThanks: ["cheese. how thoughtful. thank you. (quietly delighted)"], thanks: ["a parcel. thank you. no noise when you open it, i know."],
     texts: [
       "shh. new books came in. come read. quietly.",
       "someone returned a book with jam on it. i am not angry. i am disappointed.",
@@ -154,6 +163,7 @@ const FOLK_PHONE = {
     photo: ["lovely. please don't take photos in the library though."],
   },
   frog: {
+    fav: "cookie", favThanks: ["One is delighted. A royal cookie! One thanks you."], thanks: ["One accepts your gift. One is most grateful. Ribbit."],
     royal: true,
     texts: [
       "One has decided to have a lovely day. One recommends it.",
@@ -171,6 +181,7 @@ const FOLK_PHONE = {
     photo: ["One shall hang it in the royal pond."],
   },
   keeper: {
+    fav: "yogurt", favThanks: ["Yogurt! I'll eat it under my favourite lamp. Merci!"], thanks: ["A gift! How lovely. It goes with the lamp."],
     lamp: true,
     texts: [
       "New velvet came in. So soft. Like a lamp. Oh, I love lamps.",
@@ -188,6 +199,7 @@ const FOLK_PHONE = {
     photo: ["Gorgeous. The light in it! Was there a lamp?"],
   },
   doctor: {
+    fav: "apple", favThanks: ["An apple... a day... keeps... me... happy. Thank you."], thanks: ["A present... how... kind. Thank you."],
     slow: true,
     texts: [
       "Hello... remember... to drink... water.",
@@ -205,6 +217,7 @@ const FOLK_PHONE = {
     photo: ["Very... nice... picture."],
   },
   hedgehog: {
+    fav: "cookie", favThanks: ["A Christmas cookie! Merry merry thank you!"], thanks: ["A present! It's like Christmas! It IS Christmas!"],
     season: "christmas",
     texts: [
       "Hot chestnuts! Hot chestnuts! Come to the market!",
@@ -221,6 +234,7 @@ const FOLK_PHONE = {
     photo: ["How cozy! Merry merry!"],
   },
   badger: {
+    fav: "bread", favThanks: ["Bread! I'll make gingerbread... bread! Thank you!"], thanks: ["A gift for my stall! Thank you kindly!"],
     season: "christmas",
     texts: [
       "Painted 30 baubles today. One looks like you!",
@@ -237,6 +251,7 @@ const FOLK_PHONE = {
     photo: ["Lovely! Going on the stall wall!"],
   },
   reindeer: {
+    fav: "carrot", favThanks: ["A CARROT! Reindeer fuel! Wheee, thank you!"], thanks: ["Presents! Jingle jingle, thank you!"],
     season: "christmas",
     texts: [
       "The carousel is spinning! Wheee!",
@@ -441,4 +456,17 @@ if (typeof talkToFolk === "function") {
     }
     return talkInTown.apply(this, arguments);
   };
+}
+
+// a present from Paw Express: they say thank you when it arrives, a bit later
+function folkGotGift(id, food) {
+  const f = FOLK_PHONE[id];
+  const s = folkStore();
+  if (!s.met.includes(id) && !FOLK_PHONE_START.includes(id)) s.met.push(id);
+  const at = Date.now() + 45000;
+  const fav = food === f.fav;
+  folkPush(id, { mine: true, text: "(sent a present: " + food + ")", at: Date.now() });
+  folkPush(id, { mine: false, text: folkTextPick(fav ? f.favThanks : f.thanks, Date.now()), at });
+  folkPush(id, { mine: false, sticker: state.pet.skin + ":" + (fav ? "love" : "thanks"), at: at + 1500 });
+  saveFolk();
 }

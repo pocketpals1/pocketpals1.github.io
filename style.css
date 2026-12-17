@@ -949,6 +949,50 @@ button.phone-app { background: none; border: 0; box-shadow: none; color: #f4ead8
 .phone-lock-time, .phone-lock-date { background: rgba(20, 14, 10, 0.38); padding: 2px 12px; border-radius: 10px; }
 .phone-lock-date { margin-top: 4px; }
 .phone-lock-hint { background: rgba(20, 14, 10, 0.38); padding: 2px 10px; border-radius: 8px; }
+
+/* Paw Express, Weather, Calendar, Trails */
+.phone-shop { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.phone-shop-item { background: #f8f2e6; border: 2px solid #c8b090; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; font-size: 12px; }
+.phone-shop-item canvas { width: 48px; height: 48px; image-rendering: pixelated; }
+.phone-shop-item button { width: 100%; }
+.phone-track { background: #f8f2e6; border: 2px solid #c8b090; border-radius: 8px; padding: 8px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+.phone-van-map { width: 100% !important; image-rendering: pixelated; border: 2px solid #4a2a16 !important; border-radius: 6px !important; }
+.phone-trail-map { cursor: pointer; }
+.phone-steps { display: flex; gap: 2px; font-size: 10px; }
+.phone-steps span { flex: 1; text-align: center; padding: 3px 1px; background: #e0d0b0; color: #8a7060; border-radius: 4px; }
+.phone-steps span.done { background: #8a9a52; color: #f4ead8; }
+.phone-steps span.now { background: #d8b060; color: #241a18; font-weight: bold; }
+.phone-gift-who { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; }
+.phone-screen button.phone-gift-face { display: flex; flex-direction: column; align-items: center; padding: 3px; min-width: 58px; font-size: 10px; }
+.phone-gift-face canvas { width: 36px; height: 36px; image-rendering: pixelated; border-radius: 50% !important; }
+.phone-weather { background: linear-gradient(#a8c8e8, #e6cfa8 60%); }
+.phone-weather-icon { image-rendering: pixelated; height: auto; }
+.phone-weather-now { display: flex; align-items: center; gap: 12px; padding: 10px 4px; }
+.phone-weather-now > div { display: flex; flex-direction: column; }
+.phone-temp { font-size: 42px; font-weight: bold; line-height: 1; }
+.phone-tip { background: rgba(248, 242, 230, 0.85); border-radius: 8px; padding: 6px 8px; margin: 6px 0; font-size: 13px; }
+.phone-forecast { display: flex; flex-direction: column; gap: 3px; }
+.phone-day { display: flex; align-items: center; gap: 8px; background: rgba(248, 242, 230, 0.7); border-radius: 6px; padding: 3px 8px; }
+.phone-day > b:first-child { width: 36px; }
+.phone-day > span { flex: 1; }
+.phone-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.phone-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.phone-cal-dow { color: #8a7060; font-size: 11px; }
+.phone-screen button.phone-cal-day { padding: 4px 0; font-size: 12px; background: #f8f2e6; box-shadow: none; border: 1px solid #c8b090; border-radius: 6px; position: relative; }
+.phone-screen button.phone-cal-day.season { background: #f0d8d0; }
+.phone-screen button.phone-cal-day.event::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: #a8443a; }
+.phone-screen button.phone-cal-day.today { border: 2px solid #a8443a; }
+.phone-screen button.phone-cal-day.picked { background: #d8b060; }
+.phone-cal-info { background: #f8f2e6; border-radius: 8px; padding: 8px; margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.phone-cal-event { background: #f4e0a0; border-radius: 6px; padding: 3px 8px; font-size: 12px; margin: 2px 0; }
+.phone-route { background: #f8f2e6; border: 2px solid #5a8ad8; border-radius: 8px; padding: 6px 8px; margin: 6px 0; display: flex; flex-direction: column; gap: 3px; }
+.phone-stepcard { background: #f8f2e6; border: 2px solid #8a9a52; border-radius: 10px; padding: 8px; margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.phone-step-bar { height: 10px; background: #e0d0b0; border-radius: 5px; overflow: hidden; }
+.phone-step-bar i { display: block; height: 100%; background: #8a9a52; }
+.phone-week { display: flex; gap: 4px; height: 60px; align-items: flex-end; margin-top: 4px; }
+.phone-week-day { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: 10px; }
+.phone-week-day i { width: 70%; background: #c8b090; border-radius: 3px 3px 0 0; }
+.phone-week-day.today i { background: #8a9a52; }
 /* the town book */
 .book-page { margin-bottom: 14px; }
 .book-page h3 { margin-bottom: 2px; }
