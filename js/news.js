@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.2",
+    on: "2026-12-17",
+    items: [
+      "A brand new welcome page with all the Pals saying hi. Who's hiding in the bush?",
+    ],
+  },
+  {
     version: "1.1",
     on: "2026-12-17",
     items: [
