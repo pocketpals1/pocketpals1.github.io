@@ -1021,7 +1021,7 @@ function drawHome() {
 
   if (place) drawPlaceFront(ctx);
   // the park and the pond get dark at night like the garden, the shops always have their lights on
-  if (place && place.outdoor) drawDarkness(ctx, "garden", []);
+  if (place && place.outdoor) drawDarkness(ctx, "garden", place.lights || []);
   else if (!place) drawDarkness(ctx, room, roomLights(room, decor, room === "bedroom" && !roomState.lightsOff));
   if (room === "garden") {
     drawGardenStars(ctx);

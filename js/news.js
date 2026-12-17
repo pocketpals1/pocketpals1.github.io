@@ -5,6 +5,16 @@
 
 const RELEASES = [
   {
+    version: "1.31",
+    on: "2026-12-17",
+    items: [
+      "The Christmas market is here! Find it on the Map in the town square",
+      "Hot chestnuts, a carousel, carolers, a snowman, a wish tree and lots of townsfolk out shopping",
+      "Meet Hazel the hedgehog, Bramwell the toymaker and Juniper the reindeer",
+      "It's only here until 6 January, then it packs up until next Christmas",
+    ],
+  },
+  {
     version: "1.30",
     on: "2026-12-17",
     items: [

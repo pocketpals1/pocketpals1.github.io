@@ -688,7 +688,7 @@ button.version-label {
 .game-card.quest-pick { outline: 3px solid #e8c860; outline-offset: 2px; }
 
 /* seasonal shop */
-button.season-button { background: #9a3a30; color: #f4ead8; border: 2px solid #e8c860; }
+button.season-button, button.season-place { background: #9a3a30; color: #f4ead8; border: 2px solid #e8c860; }
 .season-banner { width: 100%; max-width: 512px; display: block; margin: 0 auto 8px; border-color: #6e4a2a; }
 .season-countdown { color: #e8c860; font-weight: bold; font-size: 1.1em; text-align: center; }
 
