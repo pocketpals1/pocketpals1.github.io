@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.63",
+    on: "2026-12-17",
+    items: [
+      "New game: Snowman Contest! Find the sign with the blue ribbon in Lantern lane at the Christmas market",
+      "Roll snowballs to the right size, then dress the snowman just like Sprig's card for a ribbon",
+    ],
+  },
+  {
     version: "1.62",
     on: "2026-12-17",
     items: [

@@ -38,12 +38,13 @@ const XMAS_SCREENS = {
   },
   xmas_lane: {
     name: "Lantern lane", start: { x: 60, y: 48 },
-    hint: "Ride the carousel, sing along with the carolers or build a snowman. Tap Sprig to chat.",
+    hint: "Ride the carousel, sing along with the carolers or build a snowman. Tap the contest sign for the Snowman Contest. Tap Sprig to chat.",
     lights: [{ x: 22, y: 22, r: 22 }, { x: 64, y: 12, r: 12 }, { x: 100, y: 12, r: 12 }],
     things: {
       carousel: { box: { x: 2,  y: 8,  w: 40, h: 46 }, act: "carousel" },
       carols:   { box: { x: 46, y: 24, w: 34, h: 24 }, act: "carols" },
-      snowman:  { box: { x: 100, y: 22, w: 24, h: 30 }, act: "snowman" },
+      snowman:  { box: { x: 100, y: 22, w: 20, h: 30 }, act: "snowman" },
+      contest:  { box: { x: 119, y: 26, w: 9, h: 26 }, tap: () => askToPlay("snowman") },
     },
   },
 };
@@ -531,6 +532,14 @@ function drawXmasLane(ctx) {
   px(ctx, 107, 19, 8, 3, "#2a2420");
   px(ctx, 106, 21, 10, 1, "#2a2420");
   for (const by of [33, 36, 41, 44]) px(ctx, 110, by, 1, 1, "#2a1e18");
+  // the Snowman Contest sign with a blue ribbon, tap it to play
+  px(ctx, 123, 34, 1, 16, "#5a3a24");
+  px(ctx, 120, 28, 8, 8, "#8a6040");
+  px(ctx, 121, 29, 6, 6, "#c9a85a");
+  px(ctx, 122, 30, 4, 3, "#4e6a7a");
+  px(ctx, 123, 31, 2, 1, "#e8c860");
+  px(ctx, 122, 33, 1, 2, "#4e6a7a");
+  px(ctx, 125, 33, 1, 2, "#4e6a7a");
   drawReindeer(ctx, 84, 26);
 }
 
