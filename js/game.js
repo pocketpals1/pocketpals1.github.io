@@ -116,6 +116,7 @@ async function start() {
     if ($("popup").classList.contains("hidden")) showPopup("Welcome gift!", welcome, state.pet.skin);
     else $("popup-text").textContent += " " + welcome;
   }
+  await loadGuides();
   maybeStartTour();
 }
 
@@ -957,7 +958,7 @@ let currentGame = null;
 
 let currentLevel = 1;
 
-function startGame(id, level = 1) {
+function startGame(id, level = 1, showGuide = false) {
   if (busy || minigame) return;
   closeBoxes();
   window.scrollTo(0, 0);
@@ -970,7 +971,9 @@ function startGame(id, level = 1) {
   currentLevel = level;
   minigame = GAMES[id].make(state.pet.skin, state.pet.outfit, endMinigame, level);
   music.start("game");
-  if (!localStorage.getItem(gameGuideKey(id))) startGameGuide(id, null);
+  $("game-help").classList.remove("hidden");
+  if (showGuide) startGameGuide(id, null);
+  else maybeStartGameGuide(id);
 }
 
 // the Games page: how to play, your best score and the achievements of each game
@@ -1026,8 +1029,7 @@ function fillGames() {
     guide.className = "light";
     guide.textContent = "How to play";
     guide.onclick = () => {
-      localStorage.removeItem(gameGuideKey(id));
-      startGame(id, 1);
+      startGame(id, 1, true);
     };
     card.append(title, how, score, goals, levelInfo, levels, guide);
     box.append(card);
@@ -1118,6 +1120,7 @@ async function endMinigame(score) {
   setTimeout(() => {
     minigame = null;
     $("hud").classList.add("hidden");
+    $("game-help").classList.add("hidden");
     $("home-panel").classList.remove("hidden");
     if (!result) return;
     state = result.state;

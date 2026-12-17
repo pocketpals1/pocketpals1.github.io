@@ -82,6 +82,9 @@ class SupabaseBackend {
 
   getState() { return this.rpc("get_state"); }
 
+  hiddenGuides() { return this.rpc("hidden_guides"); }
+  setGuideHidden(guide, hide) { return this.rpc("set_guide_hidden", { guide, hide }); }
+
   createPal(playerName, palName, skinId) {
     return this.rpc("create_pal", { player: playerName, pal: palName, skin: skinId });
   }

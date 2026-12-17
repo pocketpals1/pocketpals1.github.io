@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.3",
+    on: "2026-12-17",
+    items: [
+      "The house tour and game guides don't pop up every time anymore. Tick \"Don't show this again\", and tap Help (or ? in a game) whenever you need them",
+    ],
+  },
+  {
     version: "1.2",
     on: "2026-12-17",
     items: [

@@ -432,6 +432,19 @@ select { font: inherit; padding: 4px; }
 #tour-text { margin: 6px 0; font-size: 16px; }
 #tour .row { margin: 4px 0 0; justify-content: flex-end; }
 #tour-skip { margin-right: auto; }
+.tour-hide { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.tour-hide input { width: 18px; height: 18px; margin: 0; }
+
+#game-help {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 2px 10px;
+  font-weight: bold;
+}
 
 .tour-glow { animation: tour-glow 0.9s ease-in-out infinite alternate; }
 @keyframes tour-glow {

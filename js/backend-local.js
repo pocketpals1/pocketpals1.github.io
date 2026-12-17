@@ -75,6 +75,8 @@ const PRETEND_CARDS = {
   Bramble: { petName: "Sunny", avatar: "redfox", frame: "silver", title: "bath_25", titleName: "Squeaky clean", motto: "bubbles", level: 6, animals: 2, visitors: 7, achievements: 9 },
 };
 
+const GUIDES_KEY = "pocket-pals-guides-hidden";
+
 class LocalBackend {
   // guest: lives only in memory, gone when the page closes
   constructor(guest = false) {
@@ -545,6 +547,23 @@ class LocalBackend {
   }
 
   async signOut() {}
+
+  // guides you turned off with "Don't show this again", a guest's are forgotten with the page
+  guideList() {
+    if (this.guest) return [...(this.guides || [])];
+    return JSON.parse(localStorage.getItem(GUIDES_KEY) || "[]");
+  }
+
+  async hiddenGuides() { return this.guideList(); }
+
+  async setGuideHidden(guide, hide) {
+    const guides = new Set(this.guideList());
+    if (hide) guides.add(guide);
+    else guides.delete(guide);
+    if (this.guest) this.guides = [...guides];
+    else localStorage.setItem(GUIDES_KEY, JSON.stringify([...guides]));
+    return [...guides];
+  }
 
   // ---------- places outside ----------
 

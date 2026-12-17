@@ -1,7 +1,7 @@
 // A short guided tour the first time you play. It walks your Pal through the house and
-// points at the things you can tap. Shown once per browser, Help starts it again
-
-const TOUR_KEY = "pocket-pals-tour-done";
+// points at the things you can tap. Shown by itself only until you tick "Don't show this again"
+// (ticked already, so normally just once). Help starts it again any time.
+// Which guides are turned off is saved with your account, so it works on every device
 
 const TOUR_STEPS = [
   {
@@ -72,40 +72,76 @@ const TOUR_STEPS = [
 ];
 
 let tour = null;
+let hiddenGuides = new Set();
 
 function tourActive() {
   return tour !== null;
 }
 
-// steps: the cards to show, key: remembered in this browser once done, onDone: runs at the end
-function runGuide(steps, key, onDone) {
+// older versions remembered a finished guide in this browser only, under these keys
+function oldGuideKey(guide) {
+  return guide === "tour" ? "pocket-pals-tour-done" : "pocket-pals-" + guide;
+}
+
+async function loadGuides() {
+  try {
+    hiddenGuides = new Set(await backend.hiddenGuides());
+  } catch (e) {
+    // can't tell right now, better not to pop up guides at someone who's seen them
+    hiddenGuides = new Set(["tour", ...Object.keys(GAMES).map(gameGuideId)]);
+    return;
+  }
+  for (const guide of ["tour", ...Object.keys(GAMES).map(gameGuideId)]) {
+    const key = oldGuideKey(guide);
+    if (!localStorage.getItem(key)) continue;
+    localStorage.removeItem(key);
+    if (!guest) setGuideHidden(guide, true);
+  }
+}
+
+function setGuideHidden(guide, hide) {
+  if (hide) hiddenGuides.add(guide);
+  else hiddenGuides.delete(guide);
+  backend.setGuideHidden(guide, hide).catch(() => {});
+}
+
+// steps: the cards to show, guide: its name for "Don't show this again", onDone: runs at the end
+function runGuide(steps, guide, onDone) {
   closeBoxes();
-  tour = { steps, step: 0, key, onDone };
+  tour = { steps, step: 0, guide, onDone };
+  $("tour-hide").checked = true;
   $("tour").classList.remove("hidden");
   showTourStep();
 }
 
 function startTour() {
-  runGuide(TOUR_STEPS, TOUR_KEY, () => goToRoom("living"));
+  if (tour) return;
+  runGuide(TOUR_STEPS, "tour", () => goToRoom("living"));
 }
 
 function maybeStartTour() {
-  if (!localStorage.getItem(TOUR_KEY)) startTour();
+  if (!hiddenGuides.has("tour")) startTour();
 }
 
 // how to play a minigame, the first time you play it. The game waits until you're done
-function gameGuideKey(game) {
-  return "pocket-pals-howto-" + game;
+function gameGuideId(game) {
+  return "howto-" + game;
 }
 
 function startGameGuide(game, onDone) {
-  runGuide(GAMES[game].guide, gameGuideKey(game), onDone);
+  if (tour) return;
+  runGuide(GAMES[game].guide, gameGuideId(game), onDone);
+}
+
+function maybeStartGameGuide(game) {
+  if (!hiddenGuides.has(gameGuideId(game))) startGameGuide(game, null);
 }
 
 function endTour() {
   const done = tour;
   tour = null;
-  localStorage.setItem(done.key, "yes");
+  const hide = $("tour-hide").checked;
+  if (hide !== hiddenGuides.has(done.guide)) setGuideHidden(done.guide, hide);
   $("tour").classList.add("hidden");
   document.querySelectorAll(".tour-glow").forEach(el => el.classList.remove("tour-glow"));
   if (done.onDone) done.onDone();
@@ -154,3 +190,6 @@ document.getElementById("tour-next").onclick = () => tourMove(1);
 document.getElementById("tour-back").onclick = () => tourMove(-1);
 document.getElementById("tour-skip").onclick = endTour;
 document.getElementById("help-btn").onclick = startTour;
+document.getElementById("game-help").onclick = () => {
+  if (minigame && !minigame.over) startGameGuide(currentGame, null);
+};
