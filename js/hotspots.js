@@ -8,7 +8,7 @@ const HINT_COLOR = "#f4e2b8";
 const noHover = window.matchMedia ? window.matchMedia("(hover: none)").matches : false;
 
 function placeSpots() {
-  const boxes = { park: PARK, park_lake: LAKE, park_meadow: MEADOW, market: MARKET, market_bakery: BAKERY, market_gifts: GIFTS }[room];
+  const boxes = { park: PARK, park_lake: LAKE, park_meadow: MEADOW, market: MARKET, market_bakery: BAKERY, market_gifts: GIFTS }[room] || premiumBoxes(room);
   return boxes ? Object.values(boxes) : [];
 }
 
@@ -63,7 +63,7 @@ function hotspotAt(x, y) {
 function canClickAt(x, y) {
   if (talk || tourActive()) return false;
   if (hotspotAt(x, y)) return true;
-  if (ROOM_ORDER.includes(room) && y > 28 && y < 44 && (x < 8 || x > 120)) return true;
+  if (!PLACES[room] && y > 28 && y < 44 && (x < 8 || x > 120)) return true;
   return overPal(x, y);
 }
 

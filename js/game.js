@@ -369,15 +369,17 @@ function goToRoom(id) {
   const index = order.indexOf(id);
   $("room-name").textContent = ROOMS[id].name;
   $("prev-room").disabled = index <= 0;
-  $("next-room").disabled = index === order.length - 1;
+  $("next-room").disabled = index === order.length - 1 && (!!PLACES[id] || !lockedRooms().length);
   $("hint").textContent = ROOMS[id].hint;
   if (!$("room-box").classList.contains("hidden")) fillRoom();
 }
 
 function walk(step) {
-  if (PLACES[room] && outsideBusy()) return;
+  if (outsideBusy()) return;
   const order = roomOrder(room);
   const index = order.indexOf(room) + step;
+  // past the last room of the house are the rooms you can still unlock
+  if (index === order.length && !PLACES[room] && lockedRooms().length) return openBox("premium-box");
   if (index >= 0 && index < order.length) goToRoom(order[index]);
 }
 
@@ -795,7 +797,7 @@ function roomPointerDown(x, y) {
     return;
   }
   if (room === "garden" && tapGarden(x, y)) return;
-  if (room === "living" || room === "garden" || room === "hallway") {
+  if (room === "living" || room === "garden" || room === "hallway" || PREMIUM[room]) {
     if (overPal(x, y)) tickle();
   } else if (room === "kitchen") {
     if (pal.anim) return;
@@ -865,7 +867,8 @@ function updateHome(dt) {
   if (pal.yuck > 0) pal.yuck -= dt;
   updateProps(dt);
   if (room === "garden" && !busy && performance.now() - (checkVisitors.last || 0) > 60000) checkVisitors();
-  if (PLACES[room]) updatePlace(dt);
+  updatePremium(dt);
+  if (PLACES[room] || outsideAct) updatePlace(dt);
   if (!pal.anim && currentWarmth(state.pet) > 80 && Math.random() < dt * 0.6) {
     pal.floaters.push({ icon: "drop", x: pal.x + 3 + Math.random() * 12, y: pal.y + 2, life: 0.6, fall: true });
   }
@@ -956,6 +959,7 @@ function drawHome() {
   }
   if (room === "kitchen") drawKitchen(ctx, decor, roomState.dragging && roomState.dragging.food, pet.pantry);
   if (room === "bathroom") drawBathroom(ctx, decor, ownedSoaps(), pickedSoap());
+  if (PREMIUM[room] && !place) drawPremiumRoom(ctx, room, decor);
   if (room === "bedroom") {
     drawBedroom(ctx, decor, roomState.lightsOff);
     drawPotionShelf(ctx, pet.potions || {});
@@ -1001,6 +1005,7 @@ function drawHome() {
     px(ctx, pal.x + s.x, y + s.y, 1, 1, "#f4ead8");
   }
   if (room === "bathroom") drawTubFront(ctx);
+  if (PREMIUM[room] && !place) drawPremiumFront(ctx);
   if (room === "bedroom" && roomState.inBed) drawBlanket(ctx);
   if (room === "garden") {
     pet.garden.forEach((plot, i) => drawPlot(ctx, i, plot));
@@ -1048,6 +1053,7 @@ function drawHome() {
     return;
   }
   drawRoomArrows(ctx, roomOrder(room).indexOf(room), roomOrder(room).length);
+  drawLockedRoomArrow(ctx);
   drawHotspotHints(ctx);
   drawQuestPointer(ctx);
   drawTourHighlight(ctx);
@@ -1371,6 +1377,7 @@ function openBox(id) {
   if (id === "map-box") fillMap();
   if (id === "supermarket-box") fillSupermarket();
   if (id === "boutique-box") fillBoutique();
+  if (id === "premium-box") fillPremium();
   if (id === "season-box") fillSeasonShop();
   if (id === "quests-box") {
     fillQuests();
@@ -1662,14 +1669,14 @@ function fillMap() {
   const draw = () => {
     if ($("map-box").classList.contains("hidden")) return;
     drawMapPicture(c);
-    drawWeatherLook(c, "map");
+    drawWeatherLook(c, "map", 128, canvas.height);
     requestAnimationFrame(draw);
   };
   draw();
   canvas.onclick = e => {
     const r = canvas.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width * 128;
-    const y = (e.clientY - r.top) / r.height * 72;
+    const y = (e.clientY - r.top) / r.height * canvas.height;
     for (const [id, box] of Object.entries(MAP_SPOTS)) {
       if (inBox(x, y, box)) travel(id === "home" ? "garden" : id);
     }
@@ -1692,6 +1699,7 @@ function travel(id) {
     return;
   }
   if (busy || talk || pal.anim || outsideBusy()) return;
+  if (PREMIUM[id] && !hasPlace(id)) return openBox("premium-box");
   $("loading").classList.remove("hidden", "fade");
   showLoading(new Promise(done => setTimeout(done, 900)), TRAVEL_TEXTS[id] || PLACES[id].travel, state.pet.skin, () => goToRoom(id));
 }
@@ -1735,6 +1743,8 @@ function placePointerDown(x, y) {
     kind = tapFirst(GIFTS, ["photo", "duckride"]);
   } else if (TOWN_IDS.includes(room) && townPointerDown(x, y)) {
     return;
+  } else if (PREMIUM[room] && premiumPointerDown(x, y)) {
+    return;
   }
   if (kind) return doIt(kind);
   if (overPal(x, y)) tickle();
@@ -1772,6 +1782,7 @@ async function outsideWork(kind) {
     toast("The scale says " + kg + " kg of fluff!");
   } else if (OUTSIDE_TOASTS[kind]) toast(OUTSIDE_TOASTS[kind]);
   townDone(kind);
+  premiumDone(kind);
   if (result.justForFun) toast("Just for fun now! " + OUTSIDE[kind].name + " gives no treats until tomorrow, try something else or play a game.");
 }
 

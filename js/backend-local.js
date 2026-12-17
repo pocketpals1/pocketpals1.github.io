@@ -567,7 +567,7 @@ class LocalBackend {
   }
 
   async setLayout(roomId, positions) {
-    if (!ROOM_SPOTS[roomId]) throw new Error("Unknown room");
+    if (!ROOM_SPOTS[roomId] || (PREMIUM[roomId] && !this.save.items.includes(roomId))) throw new Error("Unknown room");
     if (!Array.isArray(positions) || positions.length > ROOM_SPOTS[roomId].length) throw new Error("Too many spots");
     for (const p of positions) {
       if (p === null) continue;
@@ -583,7 +583,7 @@ class LocalBackend {
 
   async setDecor(roomId, wall, floor, spots, curtain = "none") {
     if (!CURTAINS[curtain]) throw new Error("Unknown curtains");
-    if (!ROOM_SPOTS[roomId]) throw new Error("Unknown room");
+    if (!ROOM_SPOTS[roomId] || (PREMIUM[roomId] && !this.save.items.includes(roomId))) throw new Error("Unknown room");
     if (!WALLS[wall] || !FLOORS[floor]) throw new Error("Unknown wallpaper or floor");
     for (const id of [wall, floor]) if (ITEMS[id] && !this.save.items.includes(id)) throw new Error("Buy that one first");
     if (spots.length > ROOM_SPOTS[roomId].length) throw new Error("Too many spots");
@@ -716,6 +716,7 @@ class LocalBackend {
   async outside(kind) {
     const rule = OUTSIDE[kind];
     if (!rule) throw new Error("Unknown thing to do");
+    if (rule.place && !this.save.items.includes(rule.place)) throw new Error("Unlock " + ITEMS[rule.place].name + " first");
     this.settle();
     const pet = this.save.pet;
     const now = Date.now();
@@ -739,7 +740,7 @@ class LocalBackend {
     this.dayAdd("out_" + kind);
     if (WARMTH.outside[kind]) this.warmBy(WARMTH.outside[kind]);
     this.giveXp(rule.xp || 0);
-    this.bump("outside");
+    if (!rule.home) this.bump("outside");
     this.bump(kind);
     this.award();
     this.write();

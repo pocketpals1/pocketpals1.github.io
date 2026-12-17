@@ -671,6 +671,12 @@ button.version-label {
 #quest-list .milestone { font-size: 15px; padding: 6px 0; }
 #quest-list .quest-prize { float: right; color: #d8b060; }
 #quest-bonus { margin-top: 10px; }
+
+/* rooms and buildings to unlock */
+.premium-card { width: 200px; max-width: calc(50% - 8px); box-sizing: border-box; }
+.premium-card canvas { width: 100%; image-rendering: pixelated; }
+.premium-card .premium-name { font-weight: bold; }
+.premium-card p.small { margin: 4px 0; }
 #quest-list .quest-go { margin-left: 8px; padding: 2px 12px; }
 .game-card.quest-pick { outline: 3px solid #e8c860; outline-offset: 2px; }
 

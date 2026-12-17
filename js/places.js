@@ -26,7 +26,7 @@ const PLACE_ORDER = {
 };
 
 function roomOrder(id) {
-  return PLACES[id] ? PLACE_ORDER[PLACES[id].group] : ROOM_ORDER;
+  return PLACES[id] ? PLACE_ORDER[PLACES[id].group] : homeOrder();
 }
 
 for (const [id, place] of Object.entries(PLACES)) ROOMS[id] = { name: place.name, hint: place.hint };
@@ -910,6 +910,7 @@ function drawMapPicture(ctx) {
   px(ctx, 110, 62, 10, 6, "#4e6a7a");
   px(ctx, 112, 63, 3, 2, "#ece4d8");
   drawTownMap(ctx);
+  drawPremiumMap(ctx);
   // where you are now
   const spot = MAP_SPOTS[PLACES[room] ? PLACES[room].group : "home"];
   const here = [Math.round(spot.x + spot.w / 2), spot.y + 4];

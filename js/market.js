@@ -6,7 +6,7 @@
 function marketTradeable(t) {
   if (t.kind === "skin") return !!SKINS[t.id] && SKINS[t.id].unlock === "code";
   const item = ITEMS[t.id];
-  return !!item && item.price > 0 && !item.gift && item.slot !== "wall" && item.slot !== "floor";
+  return !!item && item.price > 0 && !item.gift && item.slot !== "wall" && item.slot !== "floor" && item.slot !== "place";
 }
 
 function thingName(t) {

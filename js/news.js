@@ -5,6 +5,16 @@
 
 const RELEASES = [
   {
+    version: "1.22",
+    on: "2026-12-17",
+    items: [
+      "Big things to save up for: new rooms for your house and new buildings in town!",
+      "Rooms: attic playroom, greenhouse, music room, aquarium and an observatory",
+      "On the Map: Pixel Paws arcade and Moonpetal spa",
+      "Find them in the Shop, or walk right from the bedroom",
+    ],
+  },
+  {
     version: "1.21",
     on: "2026-12-17",
     items: [
