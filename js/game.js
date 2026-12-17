@@ -1154,6 +1154,8 @@ document.addEventListener("visibilitychange", () => {
 // stop in the middle, no score and no Sparkles, nothing lost either
 function quitGame() {
   if (!minigame) return;
+  // the how-to-play cards belong to the game, close them with it
+  if (tourActive()) endTour();
   pauseGame(false);
   minigame = null;
   music.start(PLACES[room] ? PLACES[room].tune : "home");

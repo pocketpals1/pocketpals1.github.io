@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.65",
+    on: "2026-12-17",
+    items: [
+      "Fixed: quitting a game while its how-to-play cards were open left the cards and a blinking box on the screen",
+    ],
+  },
+  {
     version: "1.64",
     on: "2026-12-17",
     items: [
