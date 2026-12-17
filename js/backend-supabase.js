@@ -98,6 +98,7 @@ class SupabaseBackend {
   chatWith(who) { return this.rpc("chat_with", { folk: who }); }
   townErrands() { return this.rpc("town_errands"); }
   errandStep(id, step) { return this.rpc("errand_step", { errand_id: id, step }); }
+  surpriseCaught(id) { return this.rpc("surprise_caught", { surprise: id }); }
   warmUp(source) { return this.rpc("warm_up", { source }); }
   shopFood(food, count) { return this.rpc("shop_food", { food, count }); }
   shopItem(item) { return this.rpc("shop_item", { item }); }

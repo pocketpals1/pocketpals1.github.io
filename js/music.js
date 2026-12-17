@@ -97,6 +97,7 @@ const music = {
     if (kind === "chime") [72, 76, 79, 84].forEach((n, i) => this.note(n, t + i * 0.12, 0.4, "sine", 0.06));
     if (kind === "tick") this.note(96, t, 0.03, "square", 0.02);
     if (kind === "knock") { this.note(40, t, 0.08, "triangle", 0.15); this.note(40, t + 0.15, 0.08, "triangle", 0.15); }
+    if (kind === "dingdong") { this.note(79, t, 0.5, "sine", 0.08); this.note(75, t + 0.35, 0.7, "sine", 0.08); }
     if (kind === "whistle") this.note(93, t, 0.6, "sine", 0.05);
   },
 

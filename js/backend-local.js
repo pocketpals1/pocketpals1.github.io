@@ -767,6 +767,25 @@ class LocalBackend {
     return this.state();
   }
 
+  // same rules as surprise_caught in sql/032_surprises.sql
+  async surpriseCaught(id) {
+    const rule = SURPRISES[id];
+    if (!rule) throw new Error("Unknown surprise");
+    this.settle();
+    const pet = this.save.pet;
+    const now = Date.now();
+    const done = this.today().counters.surprise || 0;
+    if (done >= SURPRISE_PER_DAY || now - (pet.outsideAt.surprise || 0) < SURPRISE_GAP * 1000) {
+      return { sparkles: 0, justForFun: true, state: this.state() };
+    }
+    pet.sparkles += rule.sparkles;
+    this.change(pet, "fun", rule.fun);
+    pet.outsideAt.surprise = now;
+    this.dayAdd("surprise");
+    this.write();
+    return { sparkles: rule.sparkles, justForFun: false, state: this.state() };
+  }
+
   // a heart once a day per townsfolk, Sparkles at 3, 6 and 10 hearts. Same as chat_with in sql/026_town_friends.sql
   async chatWith(who) {
     if (!FOLK[who]) throw new Error("Nobody by that name here");

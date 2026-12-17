@@ -5,6 +5,16 @@
 
 const RELEASES = [
   {
+    version: "1.40",
+    on: "2026-12-17",
+    items: [
+      "Surprises at home! Every few minutes something happens in the house. Be quick and tap it",
+      "Catch a sneaky mouse, find a lost sock, pop bath bubbles, catch flying popcorn or a butterfly",
+      "At night look for shooting stars in the garden and make a wish",
+      "Ding dong! Parcels come to the front door. Hurry to the hallway to open them",
+    ],
+  },
+  {
     version: "1.39",
     on: "2026-12-17",
     items: [

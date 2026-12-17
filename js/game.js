@@ -768,6 +768,7 @@ function showVisitorPopup(title, text, id) {
 function roomPointerDown(x, y) {
   pal.idleTime = 0;
   if (moving) return movePointerDown(x, y);
+  if (tapSurprise(x, y)) return;
   if (PLACES[room]) return placePointerDown(x, y);
   if (y > 28 && y < 44 && (x < 8 || x > 120)) {
     walk(x < 8 ? -1 : 1);
@@ -873,6 +874,7 @@ function updateHome(dt) {
   if (pal.hop > 0) pal.hop -= dt;
   if (pal.yuck > 0) pal.yuck -= dt;
   updateProps(dt);
+  updateSurprise(dt);
   if (room === "garden" && !busy && performance.now() - (checkVisitors.last || 0) > 60000) checkVisitors();
   updatePremium(dt);
   if (PLACES[room] || outsideAct) updatePlace(dt);
@@ -1059,6 +1061,7 @@ function drawHome() {
     drawTalkScene();
     return;
   }
+  drawSurprise(ctx);
   drawRoomArrows(ctx, roomOrder(room).indexOf(room), roomOrder(room).length);
   drawLockedRoomArrow(ctx);
   drawHotspotHints(ctx);
