@@ -35,6 +35,7 @@ const MILESTONES = [
 const FOOD_FAN_NAMES = {
   apple: "Apple", cookie: "Cookie", candy: "Candy", fish: "Fish", carrot: "Carrot",
   bread: "Bread", cheese: "Cheese", berries: "Berry", milk: "Milk", pancake: "Pancake", yogurt: "Yogurt",
+  croissant: "Croissant", cupcake: "Cupcake", cocoa: "Cocoa", melon: "Melon", pretzel: "Pretzel",
 };
 for (const [food, name] of Object.entries(FOOD_FAN_NAMES)) {
   COUNTERS["eat_" + food] = name + " eaten";
@@ -102,6 +103,27 @@ MILESTONES.push(
   milestone("icecream_10", "Brain freeze",      "icecream", 10, 30, "Outside"),
   milestone("trolley_10",  "Trolley racer",     "trolley", 10, 25, "Outside"),
   milestone("gumball_10",  "Gumball fan",       "gumball", 10, 20, "Outside"),
+);
+
+// the park lake, the meadow, the bakery and the gift corner. Same rows in sql/018_bigger_town.sql
+Object.assign(COUNTERS, {
+  boat: "Boat rides", fountain: "Wishes", stones: "Stepping stone hops", picnic: "Picnics",
+  kite: "Kites flown", seesaw: "Seesaw rides", roundabout: "Roundabout spins", hopscotch: "Hopscotch games",
+  sample: "Free samples", scale: "Times on the scale", photo: "Photo booth visits", duckride: "Duck rides",
+});
+MILESTONES.push(
+  milestone("boat_10",       "Captain",        "boat", 10, 25, "Outside"),
+  milestone("fountain_20",   "Wish maker",     "fountain", 20, 20, "Outside"),
+  milestone("stones_15",     "Frog hopper",    "stones", 15, 25, "Outside"),
+  milestone("picnic_10",     "Picnic pro",     "picnic", 10, 30, "Outside"),
+  milestone("kite_10",       "High flyer",     "kite", 10, 25, "Outside"),
+  milestone("seesaw_15",     "Up and down",    "seesaw", 15, 25, "Outside"),
+  milestone("roundabout_15", "Dizzy",          "roundabout", 15, 25, "Outside"),
+  milestone("hopscotch_15",  "Hop champ",      "hopscotch", 15, 25, "Outside"),
+  milestone("sample_10",     "Taste tester",   "sample", 10, 20, "Outside"),
+  milestone("scale_10",      "Fluff weigher",  "scale", 10, 15, "Outside"),
+  milestone("photo_5",       "Say cheese",     "photo", 5, 20, "Outside"),
+  milestone("duckride_10",   "Duck rider",     "duckride", 10, 25, "Outside"),
 );
 
 // milestones you reach with these counters, that you don't have yet

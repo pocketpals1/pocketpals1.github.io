@@ -19,6 +19,12 @@ const RULES = {
     milk:    { price: 1, hunger: 10, fun: 0 },
     pancake: { price: 5, hunger: 40, fun: 5 },
     yogurt:  { price: 4, hunger: 30, fun: 5, label: "Yogurt bowl" },
+    // only sold at the supermarket bakery, see js/places.js
+    croissant: { price: 6, hunger: 35, fun: 10, marketOnly: true },
+    cupcake:   { price: 7, hunger: 25, fun: 20, marketOnly: true },
+    cocoa:     { price: 5, hunger: 15, fun: 15, marketOnly: true, label: "Hot cocoa" },
+    melon:     { price: 4, hunger: 25, fun: 5, marketOnly: true, label: "Melon slice" },
+    pretzel:   { price: 5, hunger: 30, fun: 5, marketOnly: true },
   },
   // a favourite food gives extra fun, a food it doesn't like fills it up only half
   likedFun: 10,

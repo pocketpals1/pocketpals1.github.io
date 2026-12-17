@@ -313,18 +313,20 @@ function goToRoom(id) {
   if (id === "garden") checkVisitors();
   outsideAct = null;
   if (music.ctx) music.start(placeTune());
-  const index = ROOM_ORDER.indexOf(id);
+  const order = roomOrder(id);
+  const index = order.indexOf(id);
   $("room-name").textContent = ROOMS[id].name;
   $("prev-room").disabled = index <= 0;
-  $("next-room").disabled = index < 0 || index === ROOM_ORDER.length - 1;
+  $("next-room").disabled = index === order.length - 1;
   $("hint").textContent = ROOMS[id].hint;
   if (!$("room-box").classList.contains("hidden")) fillRoom();
 }
 
 function walk(step) {
-  if (!ROOM_ORDER.includes(room)) return;
-  const index = ROOM_ORDER.indexOf(room) + step;
-  if (index >= 0 && index < ROOM_ORDER.length) goToRoom(ROOM_ORDER[index]);
+  if (PLACES[room] && outsideBusy()) return;
+  const order = roomOrder(room);
+  const index = order.indexOf(room) + step;
+  if (index >= 0 && index < order.length) goToRoom(order[index]);
 }
 
 $("prev-room").onclick = () => walk(-1);
@@ -820,8 +822,7 @@ function drawHome() {
 
   const decor = decorFor(pet, room);
   const place = PLACES[room];
-  if (room === "park") drawPark(ctx);
-  if (room === "market") drawMarket(ctx);
+  if (place) drawPlace(ctx);
   if (room === "garden") {
     drawGarden(ctx, roomState.ballX);
     drawWeatherGround(ctx);
@@ -882,10 +883,9 @@ function drawHome() {
     drawWeather(ctx, { x: 0, y: 0, w: 128, h: 72 });
   }
 
-  if (room === "park") drawParkFront(ctx);
-  if (room === "market") drawMarketFront(ctx);
+  if (place) drawPlaceFront(ctx);
   // the park gets dark at night like the garden, the supermarket always has its lights on
-  if (room === "park") drawDarkness(ctx, "garden", []);
+  if (place && place.outdoor) drawDarkness(ctx, "garden", []);
   else if (!place) drawDarkness(ctx, room, roomLights(room, decor, room === "bedroom" && !roomState.lightsOff));
   if (room === "garden") {
     drawGardenStars(ctx);
@@ -920,7 +920,7 @@ function drawHome() {
     drawTalkScene();
     return;
   }
-  if (ROOM_ORDER.includes(room)) drawRoomArrows(ctx, ROOM_ORDER.indexOf(room));
+  drawRoomArrows(ctx, roomOrder(room).indexOf(room), roomOrder(room).length);
   drawHotspotHints(ctx);
   drawTourHighlight(ctx);
 
@@ -1534,9 +1534,9 @@ const TRAVEL_TEXTS = {
 // the lantern walk from the loading screen, then the new place
 function travel(id) {
   closeBoxes();
-  const home = ROOM_ORDER.includes(room);
-  if (id === room || (id === "garden" && home)) {
-    if (id === "garden" && room !== "garden") goToRoom("garden");
+  const here = PLACES[room] ? PLACES[room].group : "garden";
+  if (id === here) {
+    if (room !== id && !outsideBusy()) goToRoom(id);
     return;
   }
   if (busy || talk || pal.anim || outsideBusy()) return;
@@ -1544,25 +1544,68 @@ function travel(id) {
   showLoading(new Promise(done => setTimeout(done, 900)), TRAVEL_TEXTS[id], state.pet.skin, () => goToRoom(id));
 }
 
+// which part of the supermarket the shelves window shows: food, bakery or gifts
+let shelf = "food";
+
+function openShelf(kind) {
+  shelf = kind;
+  openBox("supermarket-box");
+}
+
 function placePointerDown(x, y) {
   if (outsideBusy()) return;
-  const doIt = kind => outsideWork(kind);
-  if (room === "park") {
-    for (const kind of ["swing", "slide", "icecream", "bench", "sandbox", "ducks"]) {
-      if (inBox(x, y, PARK[kind])) return doIt(kind);
-    }
-  } else if (room === "market") {
-    if (inBox(x, y, MARKET.shelves)) return openBox("supermarket-box");
-    if (inBox(x, y, MARKET.trolley)) return doIt("trolley");
-    if (inBox(x, y, MARKET.gumball)) return doIt("gumball");
-    if (inBox(x, y, MARKET.cashier)) {
-      toast("Cashier: " + CASHIER_LINES[Math.floor(Math.random() * CASHIER_LINES.length)]);
-      music.sfx("pop");
-      return;
-    }
+  const order = roomOrder(room);
+  const index = order.indexOf(room);
+  if (y > 28 && y < 44 && ((x < 8 && index > 0) || (x > 120 && index < order.length - 1))) {
+    walk(x < 8 ? -1 : 1);
+    return;
   }
+  const doIt = kind => outsideWork(kind);
+  const tapFirst = (boxes, kinds) => kinds.find(kind => inBox(x, y, boxes[kind]));
+  const say = (who, lines) => {
+    toast(who + ": " + lines[Math.floor(Math.random() * lines.length)]);
+    music.sfx("pop");
+  };
+  let kind = null;
+  if (room === "park") {
+    kind = tapFirst(PARK, ["swing", "slide", "icecream", "bench", "sandbox", "ducks"]);
+  } else if (room === "park_lake") {
+    kind = tapFirst(LAKE, ["fountain", "picnic", "stones", "boat"]);
+  } else if (room === "park_meadow") {
+    kind = tapFirst(MEADOW, ["kite", "seesaw", "roundabout", "hopscotch"]);
+  } else if (room === "market") {
+    if (inBox(x, y, MARKET.shelves)) return openShelf("food");
+    if (inBox(x, y, MARKET.cashier)) return say("Cashier", CASHIER_LINES);
+    kind = tapFirst(MARKET, ["trolley", "gumball"]);
+  } else if (room === "market_bakery") {
+    if (inBox(x, y, BAKERY.baker)) {
+      say("Baker", BAKER_LINES);
+      return openShelf("bakery");
+    }
+    if (inBox(x, y, BAKERY.crates)) return openShelf("food");
+    kind = tapFirst(BAKERY, ["sample", "scale"]);
+  } else if (room === "market_gifts") {
+    if (inBox(x, y, GIFTS.rack)) return openShelf("gifts");
+    kind = tapFirst(GIFTS, ["photo", "duckride"]);
+  }
+  if (kind) return doIt(kind);
   if (overPal(x, y)) tickle();
 }
+
+const OUTSIDE_TOASTS = {
+  icecream: "Yum, ice cream!",
+  fountain: "Plink! Your Pal made a wish.",
+  picnic: "A little picnic by the lake.",
+  boat: "Row, row, row the boat!",
+  stones: "Hop, hop, hop! The frog is impressed.",
+  kite: "Up, up and away!",
+  seesaw: "Up and down with the squirrel!",
+  roundabout: "Wheee! Round and round!",
+  hopscotch: "One, two, three... nine!",
+  sample: "A free sample from the bakery. Tasty!",
+  photo: "Click! Click! Click! What a cute photo.",
+  duckride: "Quack quack, giddy up!",
+};
 
 async function outsideWork(kind) {
   const result = await act(() => backend.outside(kind));
@@ -1576,21 +1619,40 @@ async function outsideWork(kind) {
     gumballs.push({ x: MARKET.gumball.x + 5, y: MARKET.gumball.y + 20, life: 1.5, color: colors[Math.floor(Math.random() * 4)] });
     toast("A gumball! It's a candy for the fridge.");
   }
-  if (kind === "icecream") toast("Yum, ice cream!");
+  if (kind === "scale") {
+    const kg = 2 + Math.round(((state.pet.hunger || 50) / 100) * 3 + Math.random() * 3);
+    toast("The scale says " + kg + " kg of fluff!");
+  } else if (OUTSIDE_TOASTS[kind]) toast(OUTSIDE_TOASTS[kind]);
 }
+
+const SHELF_TITLES = {
+  food: "Supermarket shelves",
+  bakery: "Bakery, only at the supermarket",
+  gifts: "Gift corner, only at the supermarket",
+};
 
 function fillSupermarket() {
   const deals = todaysDeals();
   const name = f => RULES.foods[f].label || f[0].toUpperCase() + f.slice(1);
-  $("deals-text").textContent = "Today's deals: " + deals.map(name).join(" and ") +
-    " are half price today. Everything goes straight into your fridge.";
+  $("supermarket-title").textContent = SHELF_TITLES[shelf];
   const box = $("supermarket-list");
   box.innerHTML = "";
-  for (const food of Object.keys(RULES.foods)) {
+  if (shelf === "gifts") {
+    $("deals-text").textContent = "Clothes you can't buy anywhere else. They fit every animal.";
+    for (const id of Object.keys(ITEMS)) if (ITEMS[id].marketOnly) box.append(itemCard(id, state.pet.skin, fillSupermarket));
+    return;
+  }
+  $("deals-text").textContent = shelf === "bakery"
+    ? "Fresh treats from the baker. You can't buy them anywhere else, they go on the treat shelf in your kitchen."
+    : "Today's deals: " + deals.map(name).join(" and ") + " are half price today. Everything goes straight into your fridge.";
+  const foods = Object.keys(RULES.foods).filter(f => !!RULES.foods[f].marketOnly === (shelf === "bakery"));
+  for (const food of foods) {
+    const rule = RULES.foods[food];
     const price = marketPrice(food);
     const deal = deals.includes(food);
     const have = state.pet.pantry[food] || 0;
-    const el = card(c => drawIcon(c, food, 10, 10), name(food) + (deal ? ", deal!" : "") + " You have " + have,
+    const effect = rule.marketOnly ? " Fills " + rule.hunger + ", fun +" + rule.fun + "." : "";
+    const el = card(c => drawIcon(c, food, 10, 10), name(food) + (deal ? ", deal!" : "") + effect + " You have " + have,
       "Buy 1 for " + price, () => backend.shopFood(food, 1), deal);
     const five = document.createElement("button");
     five.className = "light";
@@ -1775,6 +1837,10 @@ function fillFridge() {
       drawIcon(c, food, 6, 8);
       if (have > 1) drawIcon(c, food, 14, 12);
     };
+    if (rule.marketOnly) {
+      if (have > 0) box.append(card(draw, name + ", " + have + " left", "Only at the supermarket", null));
+      continue;
+    }
     const el = card(draw, name + ", " + have + " left", "Buy 1 for " + rule.price,
       () => backend.buyFood(food, 1), taste.likes === food);
     const five = document.createElement("button");
@@ -2139,9 +2205,12 @@ function itemCard(id, skinId, refresh) {
   } else if (item.minLevel && levelFromXp(pet.xp) < item.minLevel) {
     button.textContent = "Unlocks at level " + item.minLevel + " (" + itemPrice(item) + ")";
     button.disabled = true;
+  } else if (item.marketOnly && !PLACES[room]) {
+    button.textContent = "Only at the supermarket";
+    button.disabled = true;
   } else {
     button.textContent = "Buy " + itemPrice(item);
-    work = () => backend.buyItem(id);
+    work = () => item.marketOnly ? backend.shopItem(id) : backend.buyItem(id);
   }
   button.onclick = async () => {
     const result = await act(work);

@@ -22,8 +22,12 @@ const ROOM_START = {
   bedroom:  { x: 34, y: 44 },
 };
 
-// every food has its place on the counter
-const KITCHEN_FOODS = Object.keys(RULES.foods).map((food, i) => ({ food, x: 28 + i * 7, y: 33 }));
+// every food has its place on the counter, treats from the supermarket bakery go on the wall shelf
+const KITCHEN_FOODS = [
+  ...Object.keys(RULES.foods).filter(f => !RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 28 + i * 7, y: 33, countY: 42 })),
+  ...Object.keys(RULES.foods).filter(f => RULES.foods[f].marketOnly).map((food, i) => ({ food, x: 60 + i * 7, y: 22, countY: 29 })),
+];
+const TREAT_SHELF = { x: 58, y: 27, w: 37 };
 
 const FRIDGE = { x: 4, y: 12, w: 18, h: 38 };
 const SOAP_SHELF = { x: 30, y: 26, step: 4 };
@@ -108,6 +112,12 @@ function drawKitchen(ctx, decor, draggedFood, pantry) {
   px(ctx, 74 + wobble, 9, 3, 1, "#5e4430");
   px(ctx, 89 + wobble, 8, 4, 1, "#5e4430");
 
+  // the treat shelf shows up once you bought something at the bakery
+  if (KITCHEN_FOODS.some(f => f.y === 22 && (pantry[f.food] || 0) > 0)) {
+    px(ctx, TREAT_SHELF.x, TREAT_SHELF.y, TREAT_SHELF.w, 2, "#5e4430");
+    px(ctx, TREAT_SHELF.x + 2, TREAT_SHELF.y + 2, 1, 2, "#3e2a1a");
+    px(ctx, TREAT_SHELF.x + TREAT_SHELF.w - 3, TREAT_SHELF.y + 2, 1, 2, "#3e2a1a");
+  }
   for (const f of KITCHEN_FOODS) {
     if (foodLeft(f.food, draggedFood, pantry) > 0) drawIcon(ctx, f.food, f.x, f.y);
   }
@@ -124,8 +134,8 @@ function drawKitchenCounts(ctx, draggedFood, pantry) {
     const left = foodLeft(f.food, draggedFood, pantry);
     if (left <= 0) continue;
     const width = String(left).length * 4 - 1;
-    px(ctx, f.x, 42, width + 2, 7, "#2a1e16");
-    drawNumber(ctx, left, f.x + 1, 43, "#e6cfa8");
+    px(ctx, f.x, f.countY, width + 2, 7, "#2a1e16");
+    drawNumber(ctx, left, f.x + 1, f.countY + 1, "#e6cfa8");
   }
 }
 
@@ -300,12 +310,12 @@ function drawHallway(ctx, decor) {
 }
 
 // little arrows on the sides of the screen
-function drawRoomArrows(ctx, index) {
+function drawRoomArrows(ctx, index, count = ROOM_ORDER.length) {
   const color = "#e6cfa8";
   if (index > 0) {
     for (let i = 0; i < 4; i++) px(ctx, 2 + i, 36 - i, 1, 1 + i * 2, color);
   }
-  if (index < ROOM_ORDER.length - 1) {
+  if (index < count - 1) {
     for (let i = 0; i < 4; i++) px(ctx, 125 - i, 36 - i, 1, 1 + i * 2, color);
   }
 }

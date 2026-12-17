@@ -296,6 +296,69 @@ const ITEMS = {
     ],
   },
 
+  // ---------- only sold in the gift corner of the supermarket ----------
+  sm_bakerhat: {
+    name: "Baker hat", marketOnly: true,
+    slot: "hat", price: 80,
+    x: 5, y: -6,
+    colors: { w: "#ece4d8", W: "#c8bca8" },
+    rows: [
+      ".ww.ww....",
+      "wwwwwwww..",
+      "wwwwwwwww.",
+      ".wwwwwww..",
+      ".WWWWWWW..",
+    ],
+  },
+  sm_beanie: {
+    name: "Bobble beanie", marketOnly: true,
+    slot: "hat", price: 65,
+    x: 4, y: -3,
+    colors: { m: "#c8984a", M: "#a8783a", o: "#ece4d8" },
+    rows: [
+      ".....oo.....",
+      "...mmmmmm...",
+      "..mmmmmmmm..",
+      ".MMMMMMMMMM.",
+    ],
+  },
+  sm_hearts: {
+    name: "Heart glasses", marketOnly: true,
+    slot: "eyes", price: 75,
+    x: 4, y: 4,
+    colors: { r: "#c45a6a", k: "#2a2018" },
+    rows: [
+      "rr.rr..rr.rr",
+      "rrrrrkkrrrrr",
+      ".rrr....rrr.",
+      "..r......r..",
+    ],
+  },
+  sm_bowtie: {
+    name: "Bow tie", marketOnly: true,
+    slot: "neck", price: 55,
+    x: 6, y: 10,
+    colors: { b: "#4a6070", B: "#6e8aa0", k: "#2e3e4a" },
+    rows: [
+      "bb....bb",
+      "bBbkkbBb",
+      "bb....bb",
+    ],
+  },
+  sm_apron: {
+    name: "Checked apron", marketOnly: true,
+    slot: "top", price: 90,
+    x: 0, y: 9, onBody: "bl",
+    colors: { r: "#a8443a", c: "#d8c8b0", w: "#ece4d8" },
+    rows: [
+      "rcrcrcrcrcrcrcrcrcrc",
+      "crcrcrcrcrcrcrcrcrcr",
+      "rcrcrcrcwwwwrcrcrcrc",
+      "crcrcrcrwwwwcrcrcrcr",
+      "rcrcrcrcrcrcrcrcrcrc",
+    ],
+  },
+
   // ---------- presents for reaching a level, they can't be bought ----------
   leafcrown: {
     name: "Leaf crown", levelReward: 5, gift: true,

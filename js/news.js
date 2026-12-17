@@ -5,6 +5,16 @@
 
 const RELEASES = [
   {
+    version: "1.4",
+    on: "2026-12-17",
+    items: [
+      "The play park is bigger: walk right to the lake and the meadow",
+      "Row a boat, make a wish, hop the stones, have a picnic, fly a kite, seesaw, roundabout and hopscotch",
+      "The supermarket is bigger too: a bakery and a gift corner",
+      "Treats and clothes you can only buy at the supermarket",
+    ],
+  },
+  {
     version: "1.3",
     on: "2026-12-17",
     items: [

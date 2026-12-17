@@ -96,6 +96,7 @@ class SupabaseBackend {
   water(i) { return this.rpc("water", { plot_no: i }); }
   outside(kind) { return this.rpc("outside", { activity: kind }); }
   shopFood(food, count) { return this.rpc("shop_food", { food, count }); }
+  shopItem(item) { return this.rpc("shop_item", { item }); }
   setProfile(avatar, frame, title, motto) { return this.rpc("set_profile", { avatar, frame, title, motto }); }
   drinkPotion(id) { return this.rpc("drink_potion", { potion: id }); }
   harvest(i) { return this.rpc("harvest", { plot_no: i }); }

@@ -8,9 +8,8 @@ const HINT_COLOR = "#f4e2b8";
 const noHover = window.matchMedia ? window.matchMedia("(hover: none)").matches : false;
 
 function placeSpots() {
-  if (room === "park") return Object.values(PARK);
-  if (room === "market") return Object.values(MARKET);
-  return [];
+  const boxes = { park: PARK, park_lake: LAKE, park_meadow: MEADOW, market: MARKET, market_bakery: BAKERY, market_gifts: GIFTS }[room];
+  return boxes ? Object.values(boxes) : [];
 }
 
 // everything in the current room you can tap, as boxes in canvas pixels

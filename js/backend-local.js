@@ -189,6 +189,7 @@ class LocalBackend {
   async buyFood(food, count) {
     const rule = RULES.foods[food];
     if (!rule) throw new Error("Unknown food " + food);
+    if (rule.marketOnly) throw new Error("That one is only sold at the supermarket");
     if (![1, 5].includes(count)) throw new Error("Buy 1 or 5");
     const pet = this.save.pet;
     const cost = rule.price * count;
@@ -495,9 +496,22 @@ class LocalBackend {
   }
 
   async buyItem(itemId) {
-    const pet = this.save.pet;
     const item = ITEMS[itemId];
     if (!item || item.price === 0) throw new Error("You can't buy that");
+    if (item.marketOnly) throw new Error("That one is only sold at the supermarket");
+    return this.payForItem(itemId);
+  }
+
+  // the gift corner at the supermarket sells only its own things
+  async shopItem(itemId) {
+    const item = ITEMS[itemId];
+    if (!item || !item.marketOnly) throw new Error("The supermarket doesn't sell that");
+    return this.payForItem(itemId);
+  }
+
+  payForItem(itemId) {
+    const pet = this.save.pet;
+    const item = ITEMS[itemId];
     if (this.save.items.includes(itemId)) throw new Error("You already have that one");
     if (item.minLevel && levelFromXp(pet.xp) < item.minLevel) throw new Error("That unlocks at level " + item.minLevel);
     if (item.animal) {
