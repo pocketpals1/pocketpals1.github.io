@@ -875,16 +875,32 @@ function drawPlaceFront(ctx) {
 // ---------- the map ----------
 
 function drawMapPicture(ctx) {
-  px(ctx, 0, 0, 128, 72, "#5a6a38");
-  for (let i = 0; i < 40; i++) px(ctx, (i * 37) % 128, (i * 23) % 72, 1, 1, "#6e7e44");
-  // roads
-  px(ctx, 0, 44, 128, 6, "#8a7a5a");
-  px(ctx, 60, 20, 6, 26, "#8a7a5a");
+  px(ctx, 0, 0, 128, 96, "#5a6a38");
+  px(ctx, 0, 76, 128, 20, "#4e5e32");
+  for (let i = 0; i < 56; i++) px(ctx, (i * 37) % 128, (i * 23) % 96, 1, 1, "#6e7e44");
+  // roads: the main street, a lane up to the supermarket and one to the library,
+  // a lane down between the boutique and the vet, and the lower street to the spa and arcade
+  const road = "#8a7a5a";
+  px(ctx, 0, 44, 128, 6, road);
+  px(ctx, 60, 19, 6, 25, road);
+  px(ctx, 99, 19, 5, 25, road);
+  px(ctx, 56, 50, 4, 22, road);
+  px(ctx, 0, 72, 128, 4, road);
   for (let x = 2; x < 128; x += 8) px(ctx, x, 46, 4, 1, "#c8b890");
-  // trees in the empty corner
-  for (const [tx, ty] of [[102, 26], [114, 30], [108, 36], [120, 24]]) {
+  // edges so the roads look laid down, not painted
+  px(ctx, 0, 43, 128, 1, "#6e7e44");
+  px(ctx, 0, 76, 128, 1, "#3e4e28");
+  // trees in the corners
+  for (const [tx, ty] of [[108, 24], [118, 30], [110, 35], [120, 20], [2, 2], [36, 4]]) {
     px(ctx, tx + 2, ty + 4, 2, 4, "#4a3220");
     px(ctx, tx, ty, 6, 5, "#3e5a2a");
+  }
+  // a little town square kept free between the spa and the arcade, for seasonal stalls
+  px(ctx, 50, 79, 28, 14, "#7a6e58");
+  for (let x = 52; x < 78; x += 6) px(ctx, x, 81, 2, 2, "#8a7e66");
+  for (const lx of [51, 76]) {
+    px(ctx, lx, 80, 1, 12, "#3e2a1a");
+    px(ctx, lx - 1, 79, 3, 2, "#e8c860");
   }
   // home
   px(ctx, 6, 26, 22, 16, "#8a6e4e");

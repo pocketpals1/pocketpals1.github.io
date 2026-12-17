@@ -898,20 +898,12 @@ TUNES.spa = {
 // ---------- on the Map, below the town ----------
 
 Object.assign(MAP_SPOTS, {
-  spa:    { x: 16, y: 74, w: 32, h: 22 },
-  arcade: { x: 80, y: 74, w: 32, h: 22 },
+  spa:    { x: 12, y: 76, w: 32, h: 20 },
+  arcade: { x: 84, y: 76, w: 32, h: 20 },
 });
 
 function drawPremiumMap(ctx) {
-  px(ctx, 0, 72, 128, 24, "#4e5e32");
-  for (let i = 0; i < 16; i++) px(ctx, (i * 29) % 128, 74 + (i * 7) % 22, 1, 1, "#6e7e44");
-  // a little lane down the hill
-  px(ctx, 0, 92, 128, 3, "#8a7a5a");
-  px(ctx, 60, 72, 6, 20, "#8a7a5a");
-  for (const [tx, ty] of [[4, 78], [54, 80], [118, 76], [70, 84]]) {
-    px(ctx, tx + 2, ty + 4, 2, 4, "#4a3220");
-    px(ctx, tx, ty, 6, 5, "#3e5a2a");
-  }
+  // the grass and the lower street are drawn with the rest of the map in js/places.js
   for (const id of PREMIUM_BUILDINGS) {
     const s = MAP_SPOTS[id];
     const open = hasPlace(id);

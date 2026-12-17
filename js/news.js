@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.29",
+    on: "2026-12-17",
+    items: [
+      "The Map is tidier: every road connects, nothing sits on a road, and there's a little town square by the spa and arcade",
+    ],
+  },
+  {
     version: "1.28",
     on: "2026-12-17",
     items: [
