@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.17",
+    on: "2026-12-17",
+    items: [
+      "In winter Willow pond freezes over. Tap the ice to go ice skating!",
+      "You can still fish at the pond through a hole in the ice",
+      "Fixed: the library window shows the real sky now, not always night",
+    ],
+  },
+  {
     version: "1.16",
     on: "2026-12-17",
     items: [

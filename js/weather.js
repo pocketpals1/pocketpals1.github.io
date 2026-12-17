@@ -26,6 +26,11 @@ function isSky(d, i) {
   return b >= r && Math.abs(r - g) < 18 && Math.abs(g - b) < 18 && weatherLum(d, i) > 100;
 }
 
+// water and ice, snow doesn't stay on it
+function isWater(d, i) {
+  return d[i + 2] > d[i] + 16 && d[i + 2] >= d[i + 1];
+}
+
 // little number from a spot so the same pixels stay snowy every frame
 function weatherHash(x, y) {
   return ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -56,7 +61,7 @@ function topEdges(d, w, h, from) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
       const up = i - w * 4;
-      if (weatherLum(d, up) - weatherLum(d, i) > 10 && !isSky(d, i)) edges.push(i);
+      if (weatherLum(d, up) - weatherLum(d, i) > 10 && !isSky(d, i) && !isWater(d, i)) edges.push(i);
     }
   }
   return edges;

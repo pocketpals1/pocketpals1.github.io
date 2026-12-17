@@ -252,7 +252,7 @@ function townPointerDown(x, y) {
     }
     if (inBox(x, y, POND.blanket)) return doIt("pondpicnic");
     if (inBox(x, y, POND.pebbles)) return doIt("pebbles");
-    if (inBox(x, y, POND.water)) return doIt("paddle");
+    if (inBox(x, y, POND.water)) return doIt(iceTap("paddle"));
   } else if (room === "boutique") {
     if (inBox(x, y, BOUTIQUE.rack)) {
       openBox("boutique-box");
@@ -376,7 +376,8 @@ function drawTownFront(ctx) {
       px(ctx, pal.x + 15, pal.y + 8, 3, 3, "#c8d0d0");
       px(ctx, pal.x + 16, pal.y + 8, 1, 1, "#ffffff");
     }
-    for (const f of frogs) drawFrog(ctx, f);
+    // frogs sleep through the winter when the pond is frozen
+    if (!pondFrozen()) for (const f of frogs) drawFrog(ctx, f);
   }
   if (room === "vet") {
     if (a && a.kind === "vetscale") {
@@ -561,10 +562,9 @@ function drawLibrary(ctx) {
       i++;
     }
   }
-  // the window with the moon
+  // the window shows the real sky: day or night and today's weather
   px(ctx, 98, 6, 22, 22, "#5e4430");
-  px(ctx, 100, 8, 18, 18, "#2e2a3a");
-  px(ctx, 110, 11, 4, 4, "#e8e0c8");
+  drawWindowSky(ctx, 100, 8, 18, 18);
   px(ctx, 109, 8, 1, 18, "#5e4430");
   px(ctx, 100, 17, 18, 1, "#5e4430");
   // reading lamp

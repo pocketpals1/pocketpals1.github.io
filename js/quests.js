@@ -59,7 +59,7 @@ QUEST_POOL.push(
     n => n === 1 ? "Pamper your Pal at the pet salon" : "Do 2 things at the pet salon", false, TOWN_QUESTS_FROM),
   quest("library", "outside", ["read"], [1, 2], [10, 15],
     n => n === 1 ? "Read a story at the library" : "Read 2 stories at the library", false, TOWN_QUESTS_FROM),
-  quest("pond", "outside", ["paddle", "pebbles", "pondpicnic"], [1, 2, 3], [10, 15, 20],
+  quest("pond", "outside", ["paddle", "pebbles", "pondpicnic", "skate"], [1, 2, 3], [10, 15, 20],
     n => "Go to Willow pond and do " + plural(n, "fun thing", "fun things") + " there", false, TOWN_QUESTS_FROM),
   quest("twirl", "outside", ["twirl"], [1], [10], () => "Do a twirl at the boutique", false, TOWN_QUESTS_FROM),
   quest("checkup", "outside", ["checkup"], [1], [15], () => "Take your Pal to the vet for a checkup", false, TOWN_QUESTS_FROM),
