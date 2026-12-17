@@ -25,6 +25,9 @@ const RULES = {
   // a bath with a fancy soap is more fun
   soapFun: 5,
 
+  // bath, nap and meal only give XP when that bar is under this (no button mashing for XP)
+  careXpBelow: 70,
+
   care: {
     bath:   { clean: 40, xp: 5 },
     sleep:  { energy: 50, xp: 5 },
@@ -99,6 +102,17 @@ function decayedStats(pet, now = Date.now()) {
     out[need] = clamp(pet[need] - RULES.decayPerHour[need] * hours, 0, 100);
   }
   return out;
+}
+
+// is the Pal tired / dirty / hungry enough for this care to give XP
+function needsCare(stats, need) {
+  return stats[need] < RULES.careXpBelow;
+}
+
+// the bar a care action fills, "energy" for sleep, "clean" for bath
+function careNeed(action) {
+  const rule = RULES.care[action];
+  return rule ? NEEDS.find(n => rule[n] > 0 && rule.xp) || null : null;
 }
 
 function levelFromXp(xp) {

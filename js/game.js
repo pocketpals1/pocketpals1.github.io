@@ -339,6 +339,7 @@ async function tickle() {
 }
 
 async function feed(food) {
+  const hungry = needsCare(decayedStats(state.pet), "hunger");
   const result = await act(() => backend.feed(food));
   if (!result) return;
   state = result;
@@ -353,6 +354,8 @@ async function feed(food) {
   } else if (taste === "dislikes") {
     toast(name + " pulls a face. It doesn't like " + food + " much.");
     pal.yuck = 1.5;
+  } else if (!hungry) {
+    toast(name + " isn't really hungry, so no XP for this snack.");
   }
   if (!state.pet.pantry[food]) toast("That was the last " + food + ". Tap the fridge to buy more.");
   if ($("fridge-box").classList.contains("hidden") === false) fillFridge();
@@ -410,6 +413,7 @@ function climbIntoTub() {
 
 async function finishBath() {
   const soap = pickedSoap();
+  const dirty = needsCare(decayedStats(state.pet), "clean");
   const result = await act(() => backend.care("bath", soap));
   roomState.scrub = 0;
   roomState.suds = [];
@@ -421,7 +425,7 @@ async function finishBath() {
   state = result;
   pal.hop = 0.4;
   pal.floaters.push({ icon: "heart", x: pal.x + 14, y: pal.y - 4, life: 1 });
-  toast(SOAPS[soap].reaction);
+  toast(dirty ? SOAPS[soap].reaction : state.pet.name + " was already clean, so no XP this time.");
   refreshPanel();
 }
 
@@ -437,6 +441,7 @@ async function toggleLamp() {
   }
   const skin = state.pet.skin;
   const pagesBefore = state.pet.pages[skin] || 0;
+  const tired = needsCare(decayedStats(state.pet), "energy");
   const result = await act(() => backend.care("sleep"));
   if (!result) {
     roomState.lightsOff = false;
@@ -453,7 +458,7 @@ async function toggleLamp() {
   } else {
     roomState.dream = { animal: skin, everyday: true, started: performance.now() };
     const what = EVERYDAY_DREAMS[Math.floor(Math.random() * EVERYDAY_DREAMS.length)];
-    toast(state.pet.name + " is dreaming about " + what + ".");
+    toast(state.pet.name + " is dreaming about " + what + "." + (tired ? "" : " Not very tired though, so no XP."));
   }
 }
 
