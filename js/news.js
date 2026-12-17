@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.9",
+    on: "2026-12-17",
+    items: [
+      "The house tour now shows the Map, Quests, Photo and the mailbox. Tap Help to see it again",
+    ],
+  },
+  {
     version: "1.8",
     on: "2026-12-17",
     items: [

@@ -3,6 +3,34 @@
 // (ticked already, so normally just once). Help starts it again any time.
 // Which guides are turned off is saved with your account, so it works on every device
 
+const MAP_STEP = {
+  room: "garden",
+  title: "The Map",
+  text: "Tap Map to go out with your Pal! Walk to the park, the supermarket, the café, the salon, the library, the pond, the boutique and the vet. Every place has its own things to do and buy, and your Pal walks back home from the Map too.",
+  glow: ['[data-open="map-box"]'],
+};
+
+const QUESTS_STEP = {
+  room: "garden",
+  title: "Daily quests",
+  text: "Quests has 4 new little jobs every day. Finish them for prizes, and get a bonus when all 4 are done. A dot on the button means a prize is waiting.",
+  glow: ["#quests-btn"],
+};
+
+const PHOTO_STEP = {
+  room: "garden",
+  title: "Photos",
+  text: "Tap Photo to pose your Pal with stickers and frames, in the room or over your camera. Your photos go in the album.",
+  glow: ["#photo-btn"],
+};
+
+const MAILBOX_STEP = {
+  room: "garden",
+  title: "The mailbox",
+  text: "When the little flag on the mailbox is up, there's a letter for you. Tap it to read news, tips and what's new in the game.",
+  box: MAILBOX,
+};
+
 const TOUR_STEPS = [
   {
     room: "living",
@@ -57,6 +85,10 @@ const TOUR_STEPS = [
     text: "Play minigames to earn Sparkles and XP. Reach the high scores in Achievements to win free clothes.",
     glow: ['[data-open="games-box"]', '[data-open="achievements-box"]'],
   },
+  MAP_STEP,
+  QUESTS_STEP,
+  PHOTO_STEP,
+  MAILBOX_STEP,
   {
     room: "living",
     title: "Shopping",
@@ -69,6 +101,14 @@ const TOUR_STEPS = [
     text: "That's it. Tap Help any time to see this again.",
     glow: ["#help-btn"],
   },
+];
+
+// for players who turned the tour off before the Map and friends were in it, shown once
+const TOUR_NEWS_STEPS = [
+  { ...MAP_STEP, title: "Don't miss the Map!" },
+  QUESTS_STEP,
+  PHOTO_STEP,
+  { ...MAILBOX_STEP, text: MAILBOX_STEP.text + " Tap Help any time to see the whole tour again." },
 ];
 
 let tour = null;
@@ -121,6 +161,7 @@ function startTour() {
 
 function maybeStartTour() {
   if (!hiddenGuides.has("tour")) startTour();
+  else if (!hiddenGuides.has("tour-news")) runGuide(TOUR_NEWS_STEPS, "tour-news", () => goToRoom("living"));
 }
 
 // how to play a minigame, the first time you play it. The game waits until you're done
@@ -142,6 +183,8 @@ function endTour() {
   tour = null;
   const hide = $("tour-hide").checked;
   if (hide !== hiddenGuides.has(done.guide)) setGuideHidden(done.guide, hide);
+  // the full tour already has the Map, so the catch-up cards aren't needed
+  if (done.guide === "tour" && !hiddenGuides.has("tour-news")) setGuideHidden("tour-news", true);
   $("tour").classList.add("hidden");
   document.querySelectorAll(".tour-glow").forEach(el => el.classList.remove("tour-glow"));
   if (done.onDone) done.onDone();

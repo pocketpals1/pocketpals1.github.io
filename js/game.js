@@ -1268,7 +1268,8 @@ window.addEventListener("keyup", e => minigame && minigame.keyUp(e.key));
 
 function closeBoxes() {
   document.querySelectorAll(".box").forEach(b => b.classList.add("hidden"));
-  photoClosed();
+  // photo.js loads after this file, a fast start can get here before it
+  if (typeof photoClosed === "function") photoClosed();
 }
 
 document.querySelectorAll("[data-close]").forEach(b => (b.onclick = closeBoxes));
