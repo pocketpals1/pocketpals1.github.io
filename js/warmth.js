@@ -39,6 +39,7 @@ const WARMTH = {
     sl_earmuffs: 1, sl_scarf: 1, sl_vest: 1, sl_pompom: 1,
     armchair: 1, couch_plum: 1, couch_sage: 1, couch_rust: 1, couch_velvet: 1, couch_star: 1,
     couch_royal: 1, rug_teal: 1, rug_gold: 1, chandelier: 1,
+    pouf: 1, rug_moss: 1, rug_plum: 1, petbed: 1, rocker: 1,
 
     cap: -1, shades: -1, bandana: -1, boater: -1, sweatband: -1, sailortop: -1, fisherhat: -1,
     polkadress: -1, mk_straw: -1, mk_lei: -1, mk_shirt: -1, mk_shades: -1,

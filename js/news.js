@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.44",
+    on: "2026-12-17",
+    items: [
+      "22 new pieces of furniture in the Shop! A rocking chair, dollhouse, lava lamp, record player, cuckoo clock, garden gnome and lots more",
+      "Every room in the house has 2 more spots, so there's space for all of it",
+    ],
+  },
+  {
     version: "1.43",
     on: "2026-12-17",
     items: [
