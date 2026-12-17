@@ -7,18 +7,50 @@ const MAX_PHOTOS = 60;
 const MAX_STICKERS = 30;
 
 const PHOTO_POSES = [
-  { id: "smile", name: "Smile", face: "happy" },
-  { id: "hello", name: "Hello", face: "normal" },
-  { id: "wink", name: "Wink", face: "wink" },
-  { id: "love", name: "Love", face: "happy", icon: "heart" },
-  { id: "jump", name: "Jump", face: "happy", jump: true },
-  { id: "silly", name: "Silly", face: "eat", tilt: -0.22 },
-  { id: "yum", name: "Yum", face: "yum", tilt: 0.12 },
-  { id: "sleepy", name: "Sleepy", face: "sleep", icon: "zzz" },
-  { id: "grumpy", name: "Grumpy", face: "sad" },
+  // every pose moves the body or adds something, so it still shows when glasses hide the eyes
+  // glassesUp pushes glasses onto the head so the face can be seen
+  { id: "smile", name: "Smile", face: "happy", fx: "sparkles" },
+  { id: "hello", name: "Hello", face: "happy", fx: "wave" },
+  { id: "wink", name: "Wink", face: "wink", glassesUp: true, tilt: 0.14, fx: "twinkle" },
+  { id: "love", name: "Love", face: "happy", paws: ["hug", "hug"], fx: "hearts" },
+  { id: "jump", name: "Jump", face: "happy", jump: true, paws: ["up", "up"] },
+  { id: "silly", name: "Silly", face: "eat", glassesUp: true, tilt: -0.22, fx: "dizzy" },
+  { id: "yum", name: "Yum", face: "yum", tilt: 0.12, paws: ["hold"], fx: "cookie" },
+  { id: "sleepy", name: "Sleepy", face: "sleep", glassesUp: true, tilt: 0.18, fx: "zzz" },
+  { id: "grumpy", name: "Grumpy", face: "sad", glassesUp: true, paws: ["cross"], fx: "cloud" },
 ];
 
+const PHOTO_FILTERS = [
+  { id: "none", name: "Normal" },
+  { id: "old", name: "Old photo" },
+  { id: "bw", name: "Black and white" },
+  { id: "cozy", name: "Cozy" },
+  { id: "moon", name: "Moonlight" },
+  { id: "candy", name: "Candy" },
+  { id: "pixel", name: "Pixels" },
+];
+
+// color filters as a 3x3 color mix plus an added amount, per channel
+const FILTER_MIX = {
+  old: [[0.39, 0.77, 0.19], [0.35, 0.69, 0.17], [0.27, 0.53, 0.13], [10, 0, -10]],
+  bw: [[0.3, 0.59, 0.11], [0.3, 0.59, 0.11], [0.3, 0.59, 0.11], [0, 0, 0]],
+  cozy: [[1.12, 0.05, 0], [0.02, 1.02, 0], [0, 0, 0.82], [8, 2, -6]],
+  moon: [[0.62, 0.1, 0.05], [0.08, 0.72, 0.1], [0.1, 0.15, 0.95], [-6, 4, 26]],
+  candy: [[1.25, -0.15, 0.1], [-0.1, 1.1, 0], [0.05, -0.1, 1.25], [18, 0, 14]],
+};
+
+const PAW_ROWS = [".oo.", "obbo", "obbo", ".oo."];
+const WAVE_ROWS = [".oo.", "obbo", "obpo", "obbo", ".obo", "..ob"];
+
 const PHOTO_ICONS = {
+  cloud: { colors: { c: "#6e6a7a", C: "#8a8698", d: "#8aa0a8" }, rows: [
+    "..CCC...",
+    ".CcccCC.",
+    "cccccccc",
+    ".cccccc.",
+    "d..d..d.",
+    ".d..d..d",
+  ]},
   star: { colors: { s: "#e8c860", o: "#b08a3a" }, rows: [
     "..s..",
     ".sss.",
@@ -86,6 +118,7 @@ const photo = {
   pal: { x: 0.5, y: 0.6 },
   stickers: [],
   frame: "none",
+  filter: "none",
   drag: null,
   lastBlob: null,
 };
@@ -352,6 +385,19 @@ function fillPhotoButtons() {
     }
   }
 
+  const filters = $("photo-filters");
+  filters.innerHTML = "";
+  for (const f of PHOTO_FILTERS) {
+    const b = document.createElement("button");
+    b.className = "light" + (f.id === photo.filter ? " picked" : "");
+    b.textContent = f.name;
+    b.onclick = () => {
+      photo.filter = f.id;
+      fillPhotoButtons();
+    };
+    filters.append(b);
+  }
+
   const frames = $("photo-frames");
   frames.innerHTML = "";
   for (const f of PHOTO_FRAMES) {
@@ -410,31 +456,98 @@ function photoUnit(w, h) {
   return photo.where === "camera" ? Math.min(w, h) / 72 : w / 128;
 }
 
+// draws in the Pal's own space, so turning around flips it too
+function inPalSpace(g, x, fn) {
+  g.save();
+  if (photo.flip) {
+    g.translate(x * 2 + 20, 0);
+    g.scale(-1, 1);
+  }
+  fn();
+  g.restore();
+}
+
+const PAW_SPOTS = {
+  up: [{ x: -2, y: 0 }, { x: 18, y: 0 }],
+  hug: [{ x: 3, y: 9 }, { x: 13, y: 9 }],
+  hold: [{ x: 12, y: 9 }],
+  cross: [{ x: 6, y: 10 }, { x: 10, y: 10 }],
+};
+
 function palSprite(pose) {
   const pet = state.pet;
   const c = document.createElement("canvas");
   c.width = 48;
   c.height = 48;
   const g = c.getContext("2d");
+  const dye = activeDye(pet);
+  const colors = dyedColors(SKINS[pet.skin].colors, dye);
   const lift = pose.jump ? 5 : 0;
+  const x = 14;
+  const y = 16 - lift;
+  const glasses = pose.glassesUp ? ITEMS[pet.outfit && pet.outfit.eyes] : null;
+  const outfit = glasses ? { ...pet.outfit, eyes: null } : pet.outfit;
   const face = pose.face === "wink" ? "normal" : pose.face;
-  drawPal(g, pet.skin, 14, 16 - lift, face, photo.flip, pet.outfit, activeDye(pet));
+  drawPal(g, pet.skin, x, y, face, photo.flip, outfit, dye);
   if (pose.face === "wink") {
     // borrow one closed eye from a blinking Pal
     const blink = document.createElement("canvas");
     blink.width = 48;
     blink.height = 48;
-    drawPal(blink.getContext("2d"), pet.skin, 14, 16 - lift, "blink", photo.flip, pet.outfit, activeDye(pet));
-    const ex = 14 + (photo.flip ? 12 : 4);
-    g.clearRect(ex, 16 - lift + 4, 4, 4);
-    g.drawImage(blink, ex, 16 - lift + 4, 4, 4, ex, 16 - lift + 4, 4, 4);
+    drawPal(blink.getContext("2d"), pet.skin, x, y, "blink", photo.flip, outfit, dye);
+    const ex = x + (photo.flip ? 12 : 4);
+    g.clearRect(ex, y + 4, 4, 4);
+    g.drawImage(blink, ex, y + 4, 4, 4, ex, y + 4, 4, 4);
   }
+
+  inPalSpace(g, x, () => {
+    // glasses pushed up on top of the head
+    if (glasses) drawGrid(g, glasses.rows, x + glasses.x, y + glasses.y - 5, glasses.colors);
+    const paws = pose.paws || [];
+    if (pose.fx === "wave") {
+      drawGrid(g, WAVE_ROWS, x - 3, y + 1, colors);
+      px(g, x - 6, y + 1, 1, 2, "#f4ead8");
+      px(g, x - 8, y + 4, 2, 1, "#f4ead8");
+      px(g, x - 7, y - 1, 1, 1, "#f4ead8");
+    }
+    paws.forEach((kind, i) => {
+      const spot = PAW_SPOTS[kind][i] || PAW_SPOTS[kind][0];
+      drawGrid(g, PAW_ROWS, x + spot.x, y + spot.y, colors);
+    });
+    if (pose.fx === "cookie") drawIcon(g, "cookie", x + 13, y + 10);
+    if (pose.fx === "twinkle") {
+      const tx = x - 5;
+      const ty = y + 1;
+      px(g, tx + 2, ty, 1, 5, "#e8c860");
+      px(g, tx, ty + 2, 5, 1, "#e8c860");
+      px(g, tx + 2, ty + 2, 1, 1, "#f4ead8");
+    }
+  });
+
   if (pose.jump) {
     px(g, 16, 31, 3, 1, "#e6cfa8");
     px(g, 29, 31, 3, 1, "#e6cfa8");
     px(g, 22, 33, 4, 1, "#e6cfa8");
   }
-  if (pose.icon) drawIcon(g, pose.icon, photo.flip ? 9 : 34, 8);
+  if (pose.fx === "sparkles") {
+    for (const [sx, sy] of [[7, 12], [38, 9], [40, 26]]) {
+      px(g, sx + 1, sy, 1, 3, "#e8c860");
+      px(g, sx, sy + 1, 3, 1, "#e8c860");
+    }
+  }
+  if (pose.fx === "hearts") {
+    drawIcon(g, "heart", 6, 8);
+    drawIcon(g, "heart", 37, 4);
+    drawIcon(g, "heart", 22, 3);
+  }
+  if (pose.fx === "zzz") drawIcon(g, "zzz", photo.flip ? 8 : 35, 7);
+  if (pose.fx === "dizzy") {
+    for (const [dx, dy, col] of [[16, 9, "#e8c860"], [22, 7, "#c98a9e"], [28, 9, "#8aa0a8"], [33, 6, "#e8c860"]]) px(g, dx, dy, 2, 2, col);
+  }
+  if (pose.fx === "cloud") {
+    const cloud = PHOTO_ICONS.cloud;
+    drawGrid(g, cloud.rows, 20, 2, cloud.colors);
+  }
   return c;
 }
 
@@ -497,7 +610,47 @@ function renderPhoto(g) {
 
   const unit = photoUnit(w, h);
   for (const s of photo.stickers) drawStickerAt(g, s, unit);
+  applyPhotoFilter(g, w, h);
   drawPhotoFrame(g, w, h);
+}
+
+let pixelCanvas = null;
+
+function applyPhotoFilter(g, w, h) {
+  const f = photo.filter;
+  if (f === "none") return;
+  if (f === "pixel") {
+    const sw = Math.max(16, Math.round(w / 10));
+    const sh = Math.max(9, Math.round(h / 10));
+    pixelCanvas = pixelCanvas || document.createElement("canvas");
+    pixelCanvas.width = sw;
+    pixelCanvas.height = sh;
+    const pc = pixelCanvas.getContext("2d");
+    pc.imageSmoothingEnabled = true;
+    pc.drawImage(g.canvas, 0, 0, sw, sh);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(pixelCanvas, 0, 0, w, h);
+    return;
+  }
+  const mix = FILTER_MIX[f];
+  if (!mix) return;
+  const img = g.getImageData(0, 0, w, h);
+  const d = img.data;
+  const [r, gr, b, add] = mix;
+  for (let i = 0; i < d.length; i += 4) {
+    const R = d[i], G = d[i + 1], B = d[i + 2];
+    d[i] = R * r[0] + G * r[1] + B * r[2] + add[0];
+    d[i + 1] = R * gr[0] + G * gr[1] + B * gr[2] + add[1];
+    d[i + 2] = R * b[0] + G * b[1] + B * b[2] + add[2];
+  }
+  g.putImageData(img, 0, 0);
+  if (f === "old" || f === "moon") {
+    const v = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.7);
+    v.addColorStop(0, "rgba(20, 12, 8, 0)");
+    v.addColorStop(1, f === "old" ? "rgba(40, 24, 10, 0.55)" : "rgba(10, 14, 40, 0.5)");
+    g.fillStyle = v;
+    g.fillRect(0, 0, w, h);
+  }
 }
 
 function drawPhotoFrame(g, w, h) {

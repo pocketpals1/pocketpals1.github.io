@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.48",
+    on: "2026-12-17",
+    items: [
+      "Photo poses are easier to see: your Pal waves, hugs, holds a cookie, gets hearts, a twinkle or a grumpy cloud",
+      "Glasses go up on the head for Wink, Silly, Sleepy and Grumpy so you can see the face",
+      "Photo filters: Old photo, Black and white, Cozy, Moonlight, Candy and Pixels",
+    ],
+  },
+  {
     version: "1.47",
     on: "2026-12-17",
     items: [

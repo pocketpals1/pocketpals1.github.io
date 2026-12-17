@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Pocket Pals">
   <title>Pocket Pals</title>
-  <link rel="stylesheet" href="style.css?v=b70a67c988">
+  <link rel="stylesheet" href="style.css?v=aeeb370831">
 </head>
 <body>
   <div id="loading">
@@ -440,6 +440,8 @@
         <button id="photo-undo" class="light">Undo sticker</button>
         <button id="photo-clear" class="light">No stickers</button>
       </div>
+      <h3>Filter</h3>
+      <div id="photo-filters" class="row"></div>
       <h3>Frame</h3>
       <div id="photo-frames" class="row"></div>
       <p class="small">Your photos stay on this device. They are never sent anywhere, not even to us. The camera only turns on when you tap Use camera, and turns off when you close this.</p>
@@ -467,58 +469,58 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=b70a67c988"></script>
-  <script src="js/rules.js?v=b70a67c988"></script>
-  <script src="js/shop-order.js?v=b70a67c988"></script>
-  <script src="js/skins.js?v=b70a67c988"></script>
-  <script src="js/wardrobe.js?v=b70a67c988"></script>
-  <script src="js/art.js?v=b70a67c988"></script>
-  <script src="js/dye.js?v=b70a67c988"></script>
-  <script src="js/decor.js?v=b70a67c988"></script>
-  <script src="js/furniture-more.js?v=b70a67c988"></script>
-  <script src="js/seasons.js?v=b70a67c988"></script>
-  <script src="js/world.js?v=b70a67c988"></script>
-  <script src="js/dream-player.js?v=b70a67c988"></script>
-  <script src="js/props.js?v=b70a67c988"></script>
-  <script src="js/garden.js?v=b70a67c988"></script>
-  <script src="js/weather.js?v=b70a67c988"></script>
-  <script src="js/warmth.js?v=b70a67c988"></script>
-  <script src="js/potions.js?v=b70a67c988"></script>
-  <script src="js/news.js?v=b70a67c988"></script>
-  <script src="js/mail.js?v=b70a67c988"></script>
-  <script src="js/talk.js?v=b70a67c988"></script>
-  <script src="js/visitor-talk.js?v=b70a67c988"></script>
-  <script src="js/rooms.js?v=b70a67c988"></script>
-  <script src="js/music.js?v=b70a67c988"></script>
-  <script src="js/places.js?v=b70a67c988"></script>
-  <script src="js/town.js?v=b70a67c988"></script>
-  <script src="js/folk.js?v=b70a67c988"></script>
-  <script src="js/premium.js?v=b70a67c988"></script>
-  <script src="js/town-screens.js?v=b70a67c988"></script>
-  <script src="js/premium-screens.js?v=b70a67c988"></script>
-  <script src="js/xmas-market.js?v=b70a67c988"></script>
-  <script src="js/move.js?v=b70a67c988"></script>
-  <script src="js/quests.js?v=b70a67c988"></script>
-  <script src="js/backend-local.js?v=b70a67c988"></script>
-  <script src="js/backend-supabase.js?v=b70a67c988"></script>
-  <script src="js/snack-catch.js?v=b70a67c988"></script>
-  <script src="js/bubble-pop.js?v=b70a67c988"></script>
-  <script src="js/fishing.js?v=b70a67c988"></script>
-  <script src="js/lantern-pairs.js?v=b70a67c988"></script>
-  <script src="js/garden-dash.js?v=b70a67c988"></script>
-  <script src="js/games.js?v=b70a67c988"></script>
-  <script src="js/town-games.js?v=b70a67c988"></script>
-  <script src="js/milestones.js?v=b70a67c988"></script>
-  <script src="js/profile.js?v=b70a67c988"></script>
-  <script src="js/sparkle-icon.js?v=b70a67c988"></script>
-  <script src="js/tour.js?v=b70a67c988"></script>
-  <script src="js/game.js?v=b70a67c988"></script>
-  <script src="js/ice.js?v=b70a67c988"></script>
-  <script src="js/title-screen.js?v=b70a67c988"></script>
-  <script src="js/hotspots.js?v=b70a67c988"></script>
-  <script src="js/surprises.js?v=b70a67c988"></script>
-  <script src="js/quest-go.js?v=b70a67c988"></script>
-  <script src="js/market.js?v=b70a67c988"></script>
-  <script src="js/photo.js?v=b70a67c988"></script>
+  <script src="js/config.js?v=aeeb370831"></script>
+  <script src="js/rules.js?v=aeeb370831"></script>
+  <script src="js/shop-order.js?v=aeeb370831"></script>
+  <script src="js/skins.js?v=aeeb370831"></script>
+  <script src="js/wardrobe.js?v=aeeb370831"></script>
+  <script src="js/art.js?v=aeeb370831"></script>
+  <script src="js/dye.js?v=aeeb370831"></script>
+  <script src="js/decor.js?v=aeeb370831"></script>
+  <script src="js/furniture-more.js?v=aeeb370831"></script>
+  <script src="js/seasons.js?v=aeeb370831"></script>
+  <script src="js/world.js?v=aeeb370831"></script>
+  <script src="js/dream-player.js?v=aeeb370831"></script>
+  <script src="js/props.js?v=aeeb370831"></script>
+  <script src="js/garden.js?v=aeeb370831"></script>
+  <script src="js/weather.js?v=aeeb370831"></script>
+  <script src="js/warmth.js?v=aeeb370831"></script>
+  <script src="js/potions.js?v=aeeb370831"></script>
+  <script src="js/news.js?v=aeeb370831"></script>
+  <script src="js/mail.js?v=aeeb370831"></script>
+  <script src="js/talk.js?v=aeeb370831"></script>
+  <script src="js/visitor-talk.js?v=aeeb370831"></script>
+  <script src="js/rooms.js?v=aeeb370831"></script>
+  <script src="js/music.js?v=aeeb370831"></script>
+  <script src="js/places.js?v=aeeb370831"></script>
+  <script src="js/town.js?v=aeeb370831"></script>
+  <script src="js/folk.js?v=aeeb370831"></script>
+  <script src="js/premium.js?v=aeeb370831"></script>
+  <script src="js/town-screens.js?v=aeeb370831"></script>
+  <script src="js/premium-screens.js?v=aeeb370831"></script>
+  <script src="js/xmas-market.js?v=aeeb370831"></script>
+  <script src="js/move.js?v=aeeb370831"></script>
+  <script src="js/quests.js?v=aeeb370831"></script>
+  <script src="js/backend-local.js?v=aeeb370831"></script>
+  <script src="js/backend-supabase.js?v=aeeb370831"></script>
+  <script src="js/snack-catch.js?v=aeeb370831"></script>
+  <script src="js/bubble-pop.js?v=aeeb370831"></script>
+  <script src="js/fishing.js?v=aeeb370831"></script>
+  <script src="js/lantern-pairs.js?v=aeeb370831"></script>
+  <script src="js/garden-dash.js?v=aeeb370831"></script>
+  <script src="js/games.js?v=aeeb370831"></script>
+  <script src="js/town-games.js?v=aeeb370831"></script>
+  <script src="js/milestones.js?v=aeeb370831"></script>
+  <script src="js/profile.js?v=aeeb370831"></script>
+  <script src="js/sparkle-icon.js?v=aeeb370831"></script>
+  <script src="js/tour.js?v=aeeb370831"></script>
+  <script src="js/game.js?v=aeeb370831"></script>
+  <script src="js/ice.js?v=aeeb370831"></script>
+  <script src="js/title-screen.js?v=aeeb370831"></script>
+  <script src="js/hotspots.js?v=aeeb370831"></script>
+  <script src="js/surprises.js?v=aeeb370831"></script>
+  <script src="js/quest-go.js?v=aeeb370831"></script>
+  <script src="js/market.js?v=aeeb370831"></script>
+  <script src="js/photo.js?v=aeeb370831"></script>
 </body>
 </html>
