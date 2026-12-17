@@ -2345,30 +2345,53 @@ function drawBigBook(c, coverId, bookmarkId) {
 
 let bookDream = null;
 
-// plays a dream again in a big picture right under the page you picked
-function watchDream(animal, page) {
-  document.querySelectorAll(".dream-view").forEach(v => v.remove());
+// plays the dream of a page again, as a little film right under the page you picked
+function watchDream(animal, pageNo, pageEl) {
+  document.querySelectorAll(".dream-film").forEach(v => v.remove());
+  const film = document.createElement("div");
+  film.className = "dream-film";
   const view = document.createElement("canvas");
-  view.className = "dream-view";
-  view.width = 24;
-  view.height = 16;
-  page.after(view);
-  view.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  view.width = DREAM_W;
+  view.height = DREAM_H;
+  const caption = document.createElement("p");
+  caption.id = "dream-caption";
+  const buttons = document.createElement("div");
+  buttons.className = "row";
+  const again = document.createElement("button");
+  again.className = "light";
+  again.textContent = "Watch again";
+  const close = document.createElement("button");
+  close.className = "light";
+  close.textContent = "Close the dream";
+  close.onclick = () => {
+    bookDream = null;
+    film.remove();
+  };
+  buttons.append(again, close);
+  film.append(view, caption, buttons);
+  pageEl.after(film);
+  film.scrollIntoView({ behavior: "smooth", block: "nearest" });
   const c = view.getContext("2d");
-  const started = performance.now();
-  bookDream = started;
-  function frame(now) {
-    if (bookDream !== started || $("scrapbook-box").classList.contains("hidden")) return;
-    const t = (now - started) / 1000;
-    if (t > 8) {
-      view.remove();
-      bookDream = null;
-      return;
+
+  function play() {
+    const started = performance.now();
+    bookDream = started;
+    again.disabled = true;
+    function frame(now) {
+      if (bookDream !== started || $("scrapbook-box").classList.contains("hidden")) return;
+      const t = Math.min(DREAM_LENGTH, (now - started) / 1000);
+      drawDreamFilm(c, animal, pageNo, t);
+      dreamCaption(dreamCaptionAt(animal, pageNo, t));
+      if (t >= DREAM_LENGTH) {
+        again.disabled = false;
+        return;
+      }
+      requestAnimationFrame(frame);
     }
-    drawDreamScene(c, 0, 0, animal, false, t);
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  again.onclick = play;
+  play();
 }
 
 function fillScrapbook() {
@@ -2399,7 +2422,7 @@ function fillScrapbook() {
         const watch = document.createElement("button");
         watch.className = "light";
         watch.textContent = "Watch the dream";
-        watch.onclick = () => watchDream(animal, p);
+        watch.onclick = () => watchDream(animal, i + 1, p);
         p.append(watch);
       } else {
         const need = STORY_LEVELS[i];

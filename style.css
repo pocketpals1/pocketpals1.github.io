@@ -229,7 +229,11 @@ select { font: inherit; padding: 4px; }
 .story-page { margin: 4px 0; }
 .story-page.locked { opacity: 0.6; }
 .story-page button { margin-left: 6px; padding: 2px 8px; }
-.dream-view { display: block; width: 240px; max-width: 100%; margin: 6px auto 10px; border: 3px solid #efe4d0; }
+.dream-film { margin: 8px auto 12px; max-width: 480px; text-align: center; }
+.dream-film canvas { display: block; width: 100%; border: 3px solid #efe4d0; box-shadow: 0 0 18px rgba(232, 220, 240, 0.25); }
+#dream-caption { min-height: 3.2em; margin: 8px 4px; font-style: italic; opacity: 0; transition: opacity 0.25s; }
+#dream-caption.show { opacity: 1; }
+.dream-film .row { justify-content: center; }
 .visitor-row { display: flex; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid #5a4636; }
 .visitor-row canvas { width: 72px; border: none; background: #4a3a30; flex: none; }
 .visitor-row p { margin: 2px 0 0; }

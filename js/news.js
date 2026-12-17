@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.32",
+    on: "2026-12-17",
+    items: [
+      "Dreams in the scrapbook are little films now: your Pal falls asleep, the dream plays in the Hollow Wood and it wakes up again",
+      "The story is told under the picture while you watch, and a lantern lights up at the end. Tap Watch again to see it twice",
+    ],
+  },
+  {
     version: "1.31",
     on: "2026-12-17",
     items: [
