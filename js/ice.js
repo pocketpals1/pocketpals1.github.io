@@ -18,6 +18,8 @@ function pondFrozen() {
 // the water on each screen, ice goes on these pixels only
 const ICE_AREAS = {
   pond: { x: 48, y: 44, w: 80, h: 28 },
+  pond_reeds: { x: 0, y: 41, w: 128, h: 31 },
+  pond_bridge: { x: 0, y: 48, w: 128, h: 24 },
 };
 // where your Pal glides around: middle of the loop and how wide
 const SKATE_LOOPS = {
@@ -106,7 +108,7 @@ for (const id of Object.keys(ICE_AREAS)) {
       back(ctx);
       if (!pondFrozen()) return;
       drawIce(ctx, id);
-      drawSkateTrail(ctx, id);
+      if (SKATE_LOOPS[id]) drawSkateTrail(ctx, id);
       if (id === "pond") drawIceHole(ctx);
     },
     ctx => {
@@ -124,6 +126,7 @@ function iceHints() {
   PLACES.pond.hint = ROOMS.pond.hint = frozen
     ? "The pond is frozen! Tap the ice to go skating, the dock to fish through the ice, the blanket for a picnic or the pebbles to look for treasure. Tap Lily the frog to chat."
     : PADDLE_HINT;
+  screenHints();
 }
 iceHints();
 

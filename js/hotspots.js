@@ -8,8 +8,11 @@ const HINT_COLOR = "#f4e2b8";
 const noHover = window.matchMedia ? window.matchMedia("(hover: none)").matches : false;
 
 function placeSpots() {
-  const boxes = { park: PARK, park_lake: LAKE, park_meadow: MEADOW, market: MARKET, market_bakery: BAKERY, market_gifts: GIFTS }[room] || premiumBoxes(room);
-  return boxes ? Object.values(boxes) : [];
+  const boxes = {
+    park: PARK, park_lake: LAKE, park_meadow: MEADOW, market: MARKET, market_bakery: BAKERY, market_gifts: GIFTS,
+    cafe: CAFE, salon: SALON, library: LIBRARY, pond: POND, boutique: BOUTIQUE, vet: VET,
+  }[room] || premiumBoxes(room);
+  return boxes ? Object.values(boxes) : screenSpots();
 }
 
 // everything in the current room you can tap, as boxes in canvas pixels

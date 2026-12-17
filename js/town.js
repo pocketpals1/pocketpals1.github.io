@@ -109,7 +109,8 @@ function updateTown(dt) {
     b.y += b.vy * dt;
     if (b.kind === "splash") b.vy += 80 * dt;
   }
-  if (room === "pond") {
+  updateScreens(dt);
+  if (room === "pond" || room === "pond_reeds") {
     for (const f of frogs) {
       f.hop = Math.max(0, f.hop - dt);
       if (f.hop === 0 && Math.random() < dt * 0.15) f.hop = 0.5;
@@ -250,7 +251,7 @@ function townDone(kind) {
     checkup: "Dr. Bramble listens to " + name + "'s heart. All good!",
     tonic: "A spoon of berry tonic. " + name + " feels much better.",
     lollipop: "A lollipop for being brave! It's a candy for the fridge.",
-  }[kind];
+  }[kind] || screenSay(kind);
   if (say) toast(say);
   if (kind === "pebbles") toast("Found a shiny pebble! You get " + -OUTSIDE.pebbles.price + " Sparkles.");
   if (kind === "vetscale") toast(name + " weighs " + (3 + Math.floor(Math.random() * 40) / 10) + " pocket units. Perfect!");

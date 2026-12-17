@@ -5,6 +5,16 @@
 
 const RELEASES = [
   {
+    version: "1.24",
+    on: "2026-12-17",
+    items: [
+      "Every place in town is bigger! Use the arrows to walk to 2 new spots in each one",
+      "Café terrace and kitchen, paw spa and ribbon bar, story corner and star room",
+      "Reed bank and little bridge at the pond, a catwalk and sewing room at the boutique",
+      "The vet has a waiting room and a teeth and eyes room",
+    ],
+  },
+  {
     version: "1.23",
     on: "2026-12-17",
     items: [

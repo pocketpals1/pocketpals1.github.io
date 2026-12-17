@@ -1742,7 +1742,7 @@ function placePointerDown(x, y) {
   } else if (room === "market_gifts") {
     if (inBox(x, y, GIFTS.rack)) return openShelf("gifts");
     kind = tapFirst(GIFTS, ["photo", "duckride"]);
-  } else if (TOWN_IDS.includes(room) && townPointerDown(x, y)) {
+  } else if (isTownRoom(room) && (screenPointerDown(x, y) || townPointerDown(x, y))) {
     return;
   } else if (PREMIUM[room] && premiumPointerDown(x, y)) {
     return;
