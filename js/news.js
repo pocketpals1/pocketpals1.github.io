@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.49",
+    on: "2026-12-17",
+    items: [
+      "Your Pal has wishes now! Look for the little star over its head and tap it",
+      "It might want to go on the swings, eat a carrot, play a game, or wear its favourite hat",
+      "Tap Let's go and it shows you the way. Make a wish come true for 10 Sparkles",
+    ],
+  },
+  {
     version: "1.48",
     on: "2026-12-17",
     items: [

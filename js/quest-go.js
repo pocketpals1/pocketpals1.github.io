@@ -79,9 +79,15 @@ function questDestination(id) {
 // what the Go button is pointing at now: { room, box, text, until }
 let questPointer = null;
 
-function goToQuest(q) {
+// label: what the hint line says first, Quest or Wish
+function goToQuest(q, label = "Quest") {
   const dest = questDestination(q.id);
   if (!dest) return;
+  goToPlace(dest, q.id, label, questText(q));
+}
+
+// dest: { room, box, note } or { game }, id: what's done when the pointer can go away
+function goToPlace(dest, id, label, text) {
   if (busy || talk || pal.anim || outsideBusy()) {
     toast("Your Pal is busy, try again in a moment");
     return;
@@ -100,7 +106,7 @@ function goToQuest(q) {
     }
     return;
   }
-  questPointer = { questId: q.id, room: dest.room, box: dest.box, text: dest.note || questText(q), until: performance.now() + 45000, arrived: false };
+  questPointer = { questId: id, label, room: dest.room, box: dest.box, text: dest.note || text, until: performance.now() + 45000, arrived: false };
   questTravel(dest.room);
 }
 
@@ -124,7 +130,7 @@ function questTravel(id) {
 function questArrived() {
   if (!questPointer || room !== questPointer.room) return;
   questPointer.arrived = true;
-  $("hint").textContent = "Quest: " + questPointer.text;
+  $("hint").textContent = questPointer.label + ": " + questPointer.text;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 

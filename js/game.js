@@ -63,6 +63,8 @@ async function act(work) {
   try {
     const result = await work();
     noticeCozy(mark, result);
+    // anything you do might make your Pal's wish come true
+    if (wishInfo && wishInfo.wish) checkWishSoon();
     return result;
   } catch (e) {
     toast(e.message);
@@ -248,6 +250,7 @@ function refreshPanel() {
   refreshBars();
   clearTimeout(refreshPanel.questTimer);
   refreshPanel.questTimer = setTimeout(loadQuests, 1200);
+  checkWishSoon();
 }
 
 // achievements for baths, naps, foods and games come with the state, show the new ones
@@ -1070,9 +1073,9 @@ function drawHome() {
   drawTourHighlight(ctx);
 
   const need = needBubbleIcon(stats);
-  if (need && !pal.anim && !roomState.inBed && Math.floor(performance.now() / 1500) % 2 === 0) {
-    drawBubble(ctx, pal.x + 18, pal.y - 17, need);
-  }
+  const needShowing = need && !pal.anim && !roomState.inBed && Math.floor(performance.now() / 1500) % 2 === 0;
+  if (needShowing) drawBubble(ctx, pal.x + 18, pal.y - 17, need);
+  drawWishBubble(ctx, needShowing);
 }
 
 // big Pal on the left, big visitor on the right. Whoever talks bounces a little
@@ -1369,7 +1372,7 @@ canvas.addEventListener("pointerdown", e => {
     nextTalk();
     return;
   }
-  if (state && state.pet) roomPointerDown(canvasX(e), canvasY(e));
+  if (state && state.pet && !wishTap(canvasX(e), canvasY(e))) roomPointerDown(canvasX(e), canvasY(e));
 });
 canvas.addEventListener("pointermove", e => {
   if (minigame) {
@@ -2561,6 +2564,7 @@ function itemCard(id, skinId, refresh) {
 
   const card = document.createElement("div");
   card.className = "skin-card" + (wearing ? " picked" : "");
+  card.dataset.item = id;
   const small = document.createElement("canvas");
   small.width = 28;
   small.height = 28;

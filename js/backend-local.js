@@ -227,6 +227,87 @@ class LocalBackend {
     return this.questList();
   }
 
+  // ---------- your Pal's wishes, same as sql/036_pal_wishes.sql ----------
+
+  wishCount(id) {
+    const t = this.today();
+    return QUESTS[id].counters.reduce((sum, c) => sum + (t.counters[c] || 0), 0);
+  }
+
+  wishDone(w) {
+    if (w.kind === "do") return this.wishCount(w.target) > w.start;
+    if (w.kind === "buy") return this.save.items.includes(w.target);
+    return Object.values(this.save.pet.outfit).includes(w.target);
+  }
+
+  wishJson() {
+    const w = this.save.wish;
+    const day = questDay();
+    const out = { wish: null, left: WISH_RULES.perDay, next_in: 0, sparkles: WISH_RULES.sparkles };
+    if (!w) return out;
+    const made = w.wishesOn === day ? w.wishesToday : 0;
+    const open = !w.closedAt && w.day === day;
+    const nextAt = (w.closedAt || w.madeAt) + WISH_RULES.waitMinutes * 60000;
+    out.left = WISH_RULES.perDay - made;
+    out.next_in = open || made >= WISH_RULES.perDay ? null : Math.max(0, Math.ceil((nextAt - Date.now()) / 1000));
+    if (open) out.wish = { kind: w.kind, target: w.target, done: this.wishDone(w) };
+    return out;
+  }
+
+  makeWish() {
+    const w = this.save.wish;
+    const day = questDay();
+    let made = 0;
+    if (w) {
+      if (!w.closedAt && w.day === day) return;
+      made = w.wishesOn === day ? w.wishesToday : 0;
+      if (made >= WISH_RULES.perDay || (w.closedAt && w.closedAt > Date.now() - WISH_RULES.waitMinutes * 60000)) return;
+    }
+    const before = w ? w.target : null;
+    const pickFrom = list => {
+      const ok = list.filter(id => id !== before);
+      return ok.length ? ok[Math.floor(Math.random() * ok.length)] : null;
+    };
+    const st = { pet: this.save.pet, items: this.save.items };
+    const roll = Math.random();
+    let kind = null;
+    let target = null;
+    if (roll < 0.2) [kind, target] = ["wear", pickFrom(wishWearable(st))];
+    else if (roll < 0.4) [kind, target] = ["buy", pickFrom(wishBuyable(st))];
+    if (!target) [kind, target] = ["do", pickFrom(Object.keys(WISH_DOES).filter(id => QUESTS[id]))];
+    if (!target) return;
+    this.save.wish = {
+      kind, target, day, start: kind === "do" ? this.wishCount(target) : 0,
+      madeAt: Date.now(), closedAt: null, cameTrue: false, wishesOn: day, wishesToday: made + 1,
+    };
+    this.write();
+  }
+
+  async wish() {
+    this.makeWish();
+    return this.wishJson();
+  }
+
+  async grantWish() {
+    const w = this.save.wish;
+    if (!w || w.closedAt || w.day !== questDay()) throw new Error("Your Pal isn't wishing for anything right now");
+    if (!this.wishDone(w)) throw new Error("Not yet! Your Pal is still waiting");
+    w.closedAt = Date.now();
+    w.cameTrue = true;
+    this.save.pet.sparkles += WISH_RULES.sparkles;
+    this.write();
+    return { state: this.state(), sparkles: WISH_RULES.sparkles, wish: this.wishJson() };
+  }
+
+  async skipWish() {
+    const w = this.save.wish;
+    if (w && !w.closedAt) {
+      w.closedAt = Date.now();
+      this.write();
+    }
+    return this.wishJson();
+  }
+
   async claimQuests() {
     const list = this.questList();
     const t = this.today();

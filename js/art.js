@@ -217,6 +217,14 @@ const ICONS = {
     "ppsp.",
     ".p.p.",
   ]},
+  // the star in your Pal's wish bubble
+  wish: { colors: { y: "#e8c860", o: "#b8862e" }, rows: [
+    "..y..",
+    ".yyy.",
+    "yyyyo",
+    ".yoy.",
+    ".o.o.",
+  ]},
   heart: { colors: { r: "#c45a6a" }, rows: [
     ".r.r.",
     "rrrrr",

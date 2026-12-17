@@ -718,3 +718,8 @@ button.season-button, button.season-place { background: #9a3a30; color: #f4ead8;
 .dye-swatch.picked { border-color: #f4ead8; outline: 3px solid #3e2a1a; }
 .dye-styles { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 #dye-buy, #dye-wash { display: block; margin: 6px auto 0; }
+
+.skin-card.quest-pick { outline: 3px solid #e8c860; outline-offset: 2px; }
+.wish-talk { display: flex; gap: 12px; align-items: center; }
+.wish-talk canvas { width: 120px; flex: none; image-rendering: pixelated; }
+.wish-talk p { margin: 0; font-size: 1.1em; }
