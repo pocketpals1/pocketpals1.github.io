@@ -902,6 +902,7 @@ function drawHome() {
     drawFurniture(ctx, room, decor, spotsFor(pet, room));
     drawMoveHandles(ctx);
   }
+  if (isOutdoorRoom(room)) drawWeatherLook(ctx, room);
 
   const t = performance.now() / 1000;
   if (room === "garden") {
@@ -1581,6 +1582,7 @@ function fillMap() {
   const draw = () => {
     if ($("map-box").classList.contains("hidden")) return;
     drawMapPicture(c);
+    drawWeatherLook(c, "map");
     requestAnimationFrame(draw);
   };
   draw();

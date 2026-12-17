@@ -548,6 +548,11 @@ function drawWindowSky(ctx, x, y, w, h) {
       const fy = Math.floor((i * 5 + t * (rain ? 18 : 5)) % (h - 1));
       px(ctx, x + fx, y + fy, 1, rain ? 2 : 1, rain ? "#a8bccc" : "#f4f0ec");
     }
+    // snow piles up on the window sill
+    if (!rain) {
+      px(ctx, x, y + h - 1, w, 1, "#e4e2de");
+      px(ctx, x + 1, y + h - 2, Math.max(1, Math.floor(w / 3)), 1, "#e4e2de");
+    }
   }
 }
 

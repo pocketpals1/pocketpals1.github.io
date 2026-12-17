@@ -94,9 +94,7 @@ const PROPS = {
       draw(ctx) {
         if (!propOn("door")) return;
         // the door swings open and you see outside
-        const dark = darkness();
-        px(ctx, 10, 14, 18, 36, dark > 0.6 ? "#1e2030" : "#7e8a8e");
-        px(ctx, 10, 38, 18, 12, dark > 0.6 ? "#2a3020" : "#5a6a38");
+        drawDoorOutside(ctx, 10, 14, 18, 36);
         px(ctx, 10, 36, 18, 2, "#6e5438");
         px(ctx, 8, 14, 3, 36, "#5e3a24");
       },

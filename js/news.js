@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.11",
+    on: "2026-12-17",
+    items: [
+      "Snowy days cover the whole town in snow, not just your garden",
+      "Rainy days make everything wet, with puddles in the park and by the pond",
+      "Open the front door and you see today's weather outside",
+    ],
+  },
+  {
     version: "1.10",
     on: "2026-12-17",
     items: [
