@@ -243,7 +243,7 @@ function fillSeasonShop() {
     row.append(...cards);
     box.append(heading, row);
   };
-  const ids = Object.keys(ITEMS).filter(i => ITEMS[i].season === id);
+  const ids = itemOrder(Object.keys(ITEMS).filter(i => ITEMS[i].season === id));
   section("Clothes, they fit every animal",
     ids.filter(i => SLOTS[ITEMS[i].slot]).map(i => itemCard(i, state.pet.skin, fillSeasonShop)));
   section("Furniture, put it on a spot in the Shop",
@@ -251,7 +251,7 @@ function fillSeasonShop() {
   section("Wallpaper and floor, pick them in the Shop of any room",
     ids.filter(i => ITEMS[i].slot === "wall" || ITEMS[i].slot === "floor").map(i => seasonThingCard(i)));
 
-  const treats = Object.keys(RULES.foods).filter(f => RULES.foods[f].season === id).map(food => {
+  const treats = shopOrder(Object.keys(RULES.foods).filter(f => RULES.foods[f].season === id), f => RULES.foods[f].price).map(food => {
     const rule = RULES.foods[food];
     const have = state.pet.pantry[food] || 0;
     const el = card(c => drawIcon(c, food, 10, 10), rule.label + ". Fills " + rule.hunger + ", fun +" + rule.fun + ". You have " + have,

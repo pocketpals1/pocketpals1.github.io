@@ -193,7 +193,7 @@ function fillMarketBuy(box) {
   }
   const grid = document.createElement("div");
   grid.className = "skin-grid";
-  for (const l of list) {
+  for (const l of shopOrder(list, l => l.price)) {
     const el = marketCard(l.thing);
     el.append(whoLine("from " + l.seller, l.sellerCard));
     const has = ownsThing(l.thing);

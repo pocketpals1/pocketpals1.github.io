@@ -760,9 +760,8 @@ function mannequinItem() {
 function fillBoutique() {
   const box = $("boutique-list");
   box.innerHTML = "";
-  for (const id of Object.keys(ITEMS)) {
-    if (ITEMS[id].boutique) box.append(itemCard(id, state.pet.skin, fillBoutique));
-  }
+  const ids = Object.keys(ITEMS).filter(id => ITEMS[id].boutique);
+  for (const id of itemOrder(ids)) box.append(itemCard(id, state.pet.skin, fillBoutique));
 }
 
 Object.assign(PLACE_DRAW, {

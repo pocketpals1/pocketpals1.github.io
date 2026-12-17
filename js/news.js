@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.19",
+    on: "2026-12-17",
+    items: [
+      "Every shop and the wardrobe now go from cheapest to most expensive",
+      "Things you can't get yet are at the very end",
+    ],
+  },
+  {
     version: "1.18",
     on: "2026-12-17",
     items: [

@@ -1406,7 +1406,10 @@ function fillRoom() {
 
   const shop = $("furniture-list");
   shop.innerHTML = "";
-  for (const id of Object.keys(FURNITURE)) {
+  const level = levelFromXp(state.pet.xp);
+  const furniture = shopOrder(Object.keys(FURNITURE), id => FURNITURE[id].price,
+    id => !state.items.includes(id) && FURNITURE[id].minLevel > level);
+  for (const id of furniture) {
     const f = FURNITURE[id];
     if (f.price === 0 || f.season) continue;
     const card = document.createElement("div");
@@ -1425,7 +1428,7 @@ function fillRoom() {
     if (f.treasure) addTreasureTag(card, label);
     const button = document.createElement("button");
     const has = state.items.includes(id);
-    const locked = f.minLevel && levelFromXp(state.pet.xp) < f.minLevel;
+    const locked = f.minLevel && level < f.minLevel;
     button.textContent = has ? "Owned" : locked ? "Unlocks at level " + f.minLevel + " (" + f.price + " Sparkles)" : "Buy " + f.price + " Sparkles";
     button.disabled = has || locked;
     button.onclick = async () => {
@@ -1546,7 +1549,7 @@ function fillGardenBox() {
   const free = state.pet.garden.some(p => !p);
   const seeds = $("seed-list");
   seeds.innerHTML = "";
-  for (const id of Object.keys(SEEDS)) {
+  for (const id of shopOrder(Object.keys(SEEDS), id => SEEDS[id].price, id => SEEDS[id].minLevel > level)) {
     const seed = SEEDS[id];
     const locked = seed.minLevel && level < seed.minLevel;
     const gives = seed.food ? seed.amount + " " + seed.food : seed.sparkles + " Sparkles";
@@ -1568,7 +1571,7 @@ function fillGardenBox() {
   const cans = $("can-list");
   cans.innerHTML = "";
   const using = bestCan(state);
-  for (const id of Object.keys(CANS)) {
+  for (const id of shopOrder(Object.keys(CANS), id => CANS[id].price, id => !owns(state, id) && CANS[id].minLevel > level)) {
     const can = CANS[id];
     const has = owns(state, id);
     const locked = can.minLevel && level < can.minLevel;
@@ -1720,13 +1723,14 @@ function fillSupermarket() {
   box.innerHTML = "";
   if (shelf === "gifts") {
     $("deals-text").textContent = "Clothes you can't buy anywhere else. They fit every animal.";
-    for (const id of Object.keys(ITEMS)) if (ITEMS[id].marketOnly) box.append(itemCard(id, state.pet.skin, fillSupermarket));
+    const ids = Object.keys(ITEMS).filter(id => ITEMS[id].marketOnly);
+    for (const id of itemOrder(ids)) box.append(itemCard(id, state.pet.skin, fillSupermarket));
     return;
   }
   $("deals-text").textContent = shelf === "bakery"
     ? "Fresh treats from the baker. You can't buy them anywhere else, they go on the treat shelf in your kitchen."
     : "Today's deals: " + deals.map(name).join(" and ") + " are half price today. Everything goes straight into your fridge.";
-  const foods = Object.keys(RULES.foods).filter(f => !RULES.foods[f].season && !!RULES.foods[f].marketOnly === (shelf === "bakery"));
+  const foods = shopOrder(Object.keys(RULES.foods).filter(f => !RULES.foods[f].season && !!RULES.foods[f].marketOnly === (shelf === "bakery")), marketPrice);
   for (const food of foods) {
     const rule = RULES.foods[food];
     const price = marketPrice(food);
@@ -2017,7 +2021,7 @@ function fillFridge() {
     " and doesn't like " + taste.dislikes + ".";
   const box = $("fridge-list");
   box.innerHTML = "";
-  for (const food of Object.keys(RULES.foods)) {
+  for (const food of shopOrder(Object.keys(RULES.foods), f => RULES.foods[f].price, f => RULES.foods[f].marketOnly)) {
     const rule = RULES.foods[food];
     const have = pet.pantry[food] || 0;
     const name = rule.label || food[0].toUpperCase() + food.slice(1);
@@ -2061,7 +2065,7 @@ function soapCards(box, refresh) {
   const owned = ownedSoaps();
   const picked = pickedSoap();
   box.innerHTML = "";
-  for (const id of Object.keys(SOAPS)) {
+  for (const id of shopOrder(Object.keys(SOAPS), id => SOAPS[id].price, id => SOAPS[id].gift && !owned.includes(id))) {
     const soap = SOAPS[id];
     const has = owned.includes(id);
     const draw = c => {
@@ -2268,7 +2272,7 @@ function fillScrapbook() {
 function bookStyleCards(box) {
   const pet = state.pet;
   box.innerHTML = "";
-  for (const id of Object.keys(BOOK_STYLES)) {
+  for (const id of shopOrder(Object.keys(BOOK_STYLES), id => BOOK_STYLES[id].price)) {
     const style = BOOK_STYLES[id];
     const has = isFreeItem(id) || state.items.includes(id);
     const using = pet.book[style.slot] === id;
@@ -2358,6 +2362,18 @@ function itemPrice(item) {
   return item.price + " " + (item.animal ? currencyName(item.animal) : "Sparkles");
 }
 
+// clothes you can't get here yet: level presents, game prizes, level locked and supermarket only ones
+function itemLocked(id) {
+  const item = ITEMS[id];
+  if (state.items.includes(id)) return false;
+  return !!item.levelReward || item.price === 0 || item.minLevel > levelFromXp(state.pet.xp) ||
+    (item.marketOnly && !PLACES[room]);
+}
+
+function itemOrder(ids) {
+  return shopOrder(ids, id => ITEMS[id].price, itemLocked);
+}
+
 // skinId: which animal to draw the item on
 function itemCard(id, skinId, refresh) {
   const item = ITEMS[id];
@@ -2434,7 +2450,7 @@ function fillWardrobe() {
     heading.textContent = SLOTS[slot];
     const row = document.createElement("div");
     row.className = "skin-grid";
-    for (const id of ids) row.append(itemCard(id, pet.skin, fillWardrobe));
+    for (const id of itemOrder(ids)) row.append(itemCard(id, pet.skin, fillWardrobe));
     box.append(heading, row);
   }
 }
@@ -2453,9 +2469,8 @@ function fillSpecialShops() {
     heading.textContent = SKINS[animal].name + " shop: you have " + (state.wallets[animal] || 0) + " " + currencyName(animal);
     const row = document.createElement("div");
     row.className = "skin-grid";
-    for (const id of Object.keys(ITEMS)) {
-      if (ITEMS[id].animal === animal) row.append(itemCard(id, animal, fillSpecialShops));
-    }
+    const ids = Object.keys(ITEMS).filter(id => ITEMS[id].animal === animal);
+    for (const id of itemOrder(ids)) row.append(itemCard(id, animal, fillSpecialShops));
     box.append(heading, row);
   }
 }
