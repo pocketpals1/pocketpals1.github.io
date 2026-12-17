@@ -206,6 +206,7 @@ select { font: inherit; padding: 4px; }
 .story-page { margin: 4px 0; }
 .story-page.locked { opacity: 0.6; }
 .story-page button { margin-left: 6px; padding: 2px 8px; }
+.dream-view { display: block; width: 240px; max-width: 100%; margin: 6px auto 10px; border: 3px solid #efe4d0; }
 .visitor-row { display: flex; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid #5a4636; }
 .visitor-row canvas { width: 72px; border: none; background: #4a3a30; flex: none; }
 .visitor-row p { margin: 2px 0 0; }

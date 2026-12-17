@@ -1893,21 +1893,27 @@ function drawBigBook(c, coverId, bookmarkId) {
 
 let bookDream = null;
 
-// plays a dream again inside the scrapbook
-function watchDream(animal) {
-  const c = $("scrapbook-canvas").getContext("2d");
+// plays a dream again in a big picture right under the page you picked
+function watchDream(animal, page) {
+  document.querySelectorAll(".dream-view").forEach(v => v.remove());
+  const view = document.createElement("canvas");
+  view.className = "dream-view";
+  view.width = 24;
+  view.height = 16;
+  page.after(view);
+  view.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const c = view.getContext("2d");
   const started = performance.now();
   bookDream = started;
   function frame(now) {
     if (bookDream !== started || $("scrapbook-box").classList.contains("hidden")) return;
     const t = (now - started) / 1000;
-    if (t > 6) {
-      drawBigBook(c, state.pet.book.cover, state.pet.book.bookmark);
+    if (t > 8) {
+      view.remove();
+      bookDream = null;
       return;
     }
-    c.clearRect(0, 0, 48, 24);
-    px(c, 11, 3, 26, 18, "#efe4d0");
-    drawDreamScene(c, 12, 4, animal, false, t);
+    drawDreamScene(c, 0, 0, animal, false, t);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -1941,7 +1947,7 @@ function fillScrapbook() {
         const watch = document.createElement("button");
         watch.className = "light";
         watch.textContent = "Watch the dream";
-        watch.onclick = () => watchDream(animal);
+        watch.onclick = () => watchDream(animal, p);
         p.append(watch);
       } else {
         const need = STORY_LEVELS[i];
