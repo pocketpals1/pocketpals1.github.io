@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.37",
+    on: "2026-12-17",
+    items: [
+      "The pause button in games is now a small pause sign",
+    ],
+  },
+  {
     version: "1.36",
     on: "2026-12-17",
     items: [

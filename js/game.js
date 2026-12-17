@@ -1126,7 +1126,6 @@ function pauseGame(on) {
   if (!minigame || minigame.over) on = false;
   gamePaused = on;
   $("game-paused").classList.toggle("hidden", !on);
-  $("game-pause-btn").textContent = on ? "Paused" : "Pause";
 }
 
 // switching apps or tabs pauses the game
