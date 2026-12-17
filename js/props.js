@@ -162,14 +162,19 @@ const PROPS = {
         px(ctx, 101, 21, 3, 3, "#c98a7e");
       },
       tap() {
-        music.sfx(flipProp("fire") ? "pop" : "click");
+        if (flipProp("fire")) {
+          music.sfx("pop");
+          warmUpBy("fire");
+        } else {
+          music.sfx("click");
+        }
       },
     },
     {
       id: "curtain-living", box: { x: 10, y: 8, w: 28, h: 24 },
       draw() {},
       tap() {
-        flipProp("curtain-living", true);
+        if (!flipProp("curtain-living", true)) warmUpBy("shade");
         music.sfx("click");
       },
     },
@@ -207,7 +212,7 @@ const PROPS = {
       id: "curtain-kitchen", box: { x: 98, y: 4, w: 24, h: 10 },
       draw() {},
       tap() {
-        flipProp("curtain-kitchen", true);
+        if (!flipProp("curtain-kitchen", true)) warmUpBy("shade");
         music.sfx("click");
       },
     },
@@ -277,7 +282,7 @@ const PROPS = {
       id: "curtain-bedroom", box: { x: 38, y: 6, w: 26, h: 22 },
       draw() {},
       tap() {
-        flipProp("curtain-bedroom", true);
+        if (!flipProp("curtain-bedroom", true)) warmUpBy("shade");
         music.sfx("click");
       },
     },

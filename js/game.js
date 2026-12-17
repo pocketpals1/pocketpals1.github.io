@@ -59,8 +59,11 @@ async function act(work) {
   if (busy) return null;
   busy = true;
   document.querySelectorAll("#game button").forEach(b => (b.disabled = true));
+  const mark = cozyMark(state);
   try {
-    return await work();
+    const result = await work();
+    noticeCozy(mark, result);
+    return result;
   } catch (e) {
     toast(e.message);
     if (backend.needsSignIn()) start();
@@ -272,7 +275,51 @@ function refreshBars() {
     bar.style.width = Math.round(stats[need]) + "%";
     bar.classList.toggle("low", stats[need] < 25);
   }
+  refreshWarmth();
 }
+
+function refreshWarmth() {
+  const w = currentWarmth(state.pet);
+  $("warmth-mark").style.left = ((w - WARMTH.min) / (WARMTH.max - WARMTH.min)) * 100 + "%";
+  const word = $("warmth-word");
+  word.textContent = warmthWord(w);
+  word.className = w < WARMTH.comfyLow ? "chilly" : w > WARMTH.comfyHigh ? "hot" : "";
+}
+
+// the bonus for getting your Pal comfy again, the database counts it so we just compare
+function cozyMark(s) {
+  return s && s.pet ? (s.pet.cozyOn || "") + "/" + (s.pet.cozyCount || 0) : null;
+}
+
+function noticeCozy(mark, result) {
+  const fresh = result && (result.pet ? result : result.state);
+  if (!mark || !fresh || !fresh.pet || !fresh.pet.cozyCount || cozyMark(fresh) === mark) return;
+  pal.floaters.push({ icon: "heart", x: pal.x + 8, y: pal.y - 4, life: 1.4 });
+  setTimeout(() => {
+    toast(fresh.pet.name + " feels comfy again! +" + WARMTH.bonusSparkles + " Sparkles");
+    music.sfx("chime");
+  }, 1600);
+}
+
+// the fireplace warms, closing the curtains on a hot day gives shade
+async function warmUpBy(source) {
+  if (!state || !state.pet || busy) return;
+  const w = currentWarmth(state.pet);
+  if (warmedBy(w, WARMTH[source]) === w) return;
+  if (source === "shade" && feelNow() !== "hot") return;
+  const result = await act(() => backend.warmUp(source));
+  if (!result) return;
+  state = result.state;
+  refreshPanel();
+  const name = state.pet.name;
+  if (result.warmed) toast(source === "fire" ? name + " warms up by the fire." : name + " cools down in the shade.");
+  else toast(source === "fire" ? "The fire needs a little while before it warms " + name + " again."
+                               : "The shade needs a little while before it cools " + name + " again.");
+}
+
+$("warmth-bar").onclick = () => {
+  if (state && state.pet) toast(warmthTip(state.pet));
+};
 
 function startAnim(name, seconds) {
   pal.anim = name;
@@ -808,6 +855,9 @@ function updateHome(dt) {
   updateProps(dt);
   if (room === "garden" && !busy && performance.now() - (checkVisitors.last || 0) > 60000) checkVisitors();
   if (PLACES[room]) updatePlace(dt);
+  if (!pal.anim && currentWarmth(state.pet) > 80 && Math.random() < dt * 0.6) {
+    pal.floaters.push({ icon: "drop", x: pal.x + 3 + Math.random() * 12, y: pal.y + 2, life: 0.6, fall: true });
+  }
 
   if (pal.anim) {
     pal.animTime -= dt;
@@ -869,7 +919,11 @@ function needBubbleIcon(stats) {
   for (const need of NEEDS) {
     if (stats[need] < 35 && (!lowest || stats[need] < stats[lowest])) lowest = need;
   }
-  return lowest ? icons[lowest] : null;
+  if (lowest) return icons[lowest];
+  const w = currentWarmth(state.pet);
+  if (w < WARMTH.comfyLow) return "snowflake";
+  if (w > WARMTH.comfyHigh) return "drop";
+  return null;
 }
 
 function drawHome() {
@@ -924,7 +978,9 @@ function drawHome() {
   const breathe = pal.anim === "sleep" ? 0 : Math.floor(performance.now() / 600) % 2;
   const hopY = pal.hop > 0 ? Math.round(Math.sin((pal.hop / 0.4) * Math.PI) * 5) : 0;
   const y = pal.y + breathe - hopY;
-  if (!photoSnap) drawPal(ctx, pet.skin, pal.x, y, face, pal.facingLeft, pet.outfit);
+  // a cold Pal shivers a little
+  const shiver = !pal.anim && !roomState.inBed && currentWarmth(pet) < 20 ? Math.floor(performance.now() / 90) % 2 : 0;
+  if (!photoSnap) drawPal(ctx, pet.skin, pal.x + shiver, y, face, pal.facingLeft, pet.outfit);
 
   if (pal.anim === "feed" && pal.animTime > 0.5 && !photoSnap) drawIcon(ctx, pal.food, pal.x + 8, y + 12);
   if (room === "kitchen") drawKitchenCounts(ctx, roomState.dragging && roomState.dragging.food, pet.pantry);

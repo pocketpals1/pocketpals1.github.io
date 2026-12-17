@@ -200,6 +200,23 @@ const FURNITURE = {
       ".o......o.",
     ],
   },
+  // keeps your Pal cool on hot summer days, see js/warmth.js
+  deskfan: {
+    name: "Desk fan", price: 40,
+    colors: { o: "#2e1e14", g: "#6e8a8e", b: "#a8bcc0", s: "#4a5a5e" },
+    rows: [
+      "..oooooo..",
+      ".obbgbbbo.",
+      "obbbgbbbbo",
+      "ogggsgggo.",
+      "obbbgbbbbo",
+      ".obbbgbbo.",
+      "..oooooo..",
+      "....ss....",
+      "....ss....",
+      "..ssssss..",
+    ],
+  },
   painting: {
     name: "Hill painting", price: 50, wall: 26,
     colors: { o: "#6e4a2a", s: "#8e9c9a", h: "#5e6a4a", y: "#d8b060" },

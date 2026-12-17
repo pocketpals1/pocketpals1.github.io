@@ -5,6 +5,17 @@
 
 const RELEASES = [
   {
+    version: "1.20",
+    on: "2026-12-17",
+    items: [
+      "New warmth meter! On snowy days your Pal gets chilly, on hot summer days too warm",
+      "Scarves, sweaters, the fireplace and hot cocoa warm your Pal up",
+      "Cool clothes, a new desk fan, shade and ice cream cool it down",
+      "Get your Pal comfy again for bonus Sparkles",
+      "The new Christmas jingle scarf and snowflake jumper keep your Pal warm too",
+    ],
+  },
+  {
     version: "1.19",
     on: "2026-12-17",
     items: [

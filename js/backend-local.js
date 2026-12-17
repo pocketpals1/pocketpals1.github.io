@@ -30,6 +30,10 @@ function newPet(palName, skinId) {
     outsideAt: {},
     waiting: ["sparrow"],
     lastVisitAt: Date.now(),
+    warmth: WARMTH.comfy,
+    warmthAt: Date.now(),
+    cozyOn: null,
+    cozyCount: 0,
   };
 }
 
@@ -51,7 +55,8 @@ function upgradeSave(save) {
     fillMissing(save, { skins: [...FREE_SKINS], items: [], bestScores: {}, wallets: {}, wrongCodes: [] });
   }
   if (save.pet) {
-    fillMissing(save.pet, { friends: {}, answered: {}, garden: emptyGarden(), potions: {}, potionDay: null, potionsToday: 0, luckyUntil: 0, outsideAt: {} });
+    fillMissing(save.pet, { friends: {}, answered: {}, garden: emptyGarden(), potions: {}, potionDay: null, potionsToday: 0, luckyUntil: 0, outsideAt: {},
+                               warmth: WARMTH.comfy, warmthAt: Date.now(), cozyOn: null, cozyCount: 0 });
     fillMissing(save, { counters: {}, milestones: [], profile: emptyProfile() });
     save.version = SAVE_VERSION;
   }
@@ -102,6 +107,48 @@ class LocalBackend {
     const pet = this.save.pet;
     Object.assign(pet, decayedStats(pet));
     pet.statsUpdatedAt = Date.now();
+  }
+
+  // brings the warmth up to now, before clothes or furniture change. Like private.settle_warmth
+  settleWarmth() {
+    const pet = this.save.pet;
+    pet.warmth = currentWarmth(pet);
+    pet.warmthAt = Date.now();
+    return pet.warmth;
+  }
+
+  // like private.warm_by: only ever helps, and getting comfy again gives a little bonus
+  warmBy(amount) {
+    const pet = this.save.pet;
+    const before = this.settleWarmth();
+    const after = warmedBy(before, amount);
+    if (after === before) return false;
+    pet.warmth = after;
+    const today = todayString();
+    if (!isComfy(before) && isComfy(after) && (pet.cozyOn !== today || pet.cozyCount < WARMTH.bonusesPerDay)) {
+      pet.cozyCount = pet.cozyOn === today ? pet.cozyCount + 1 : 1;
+      pet.cozyOn = today;
+      pet.sparkles += WARMTH.bonusSparkles;
+      this.change(pet, "fun", WARMTH.bonusFun);
+    }
+    return true;
+  }
+
+  // the fireplace ("fire") and closing curtains ("shade"), once every 20 minutes each
+  async warmUp(source) {
+    const amount = WARMTH[source];
+    if (!["fire", "shade"].includes(source)) throw new Error("Unknown way to warm up");
+    this.settle();
+    const pet = this.save.pet;
+    const key = "warm_" + source;
+    const now = Date.now();
+    if (now - (pet.outsideAt[key] || 0) < WARMTH.waitSeconds * 1000 || !this.warmBy(amount)) {
+      this.write();
+      return { warmed: false, state: this.state() };
+    }
+    pet.outsideAt[key] = now;
+    this.write();
+    return { warmed: true, state: this.state() };
   }
 
   change(pet, need, amount) {
@@ -269,6 +316,7 @@ class LocalBackend {
     this.change(pet, "hunger", effect.hunger);
     this.change(pet, "fun", effect.fun);
     if (hungry) this.giveXp(5);
+    if (WARMTH.foods[food]) this.warmBy(WARMTH.foods[food]);
     this.bump("eat");
     this.bump("eat_" + food);
     this.award();
@@ -543,6 +591,7 @@ class LocalBackend {
       if (id && !(FURNITURE[id] && owns(this.save, id))) throw new Error("Buy that furniture first");
       if (id && FURNITURE[id].outdoor && roomId !== "garden") throw new Error("That one only goes in the garden");
     }
+    this.settleWarmth();
     this.save.pet.decor[roomId] = { wall, floor, spots, curtain };
     this.write();
     return this.state();
@@ -602,7 +651,10 @@ class LocalBackend {
     }
     this.save.items.push(itemId);
     const wearable = item.slot in pet.outfit;
-    if (wearable && (!item.animal || item.animal === pet.skin)) pet.outfit[item.slot] = itemId;
+    if (wearable && (!item.animal || item.animal === pet.skin)) {
+      this.settleWarmth();
+      pet.outfit[item.slot] = itemId;
+    }
     this.write();
     return this.state();
   }
@@ -614,12 +666,14 @@ class LocalBackend {
     if (item.animal && item.animal !== this.save.pet.skin) {
       throw new Error("Only the " + SKINS[item.animal].name + " can wear that");
     }
+    this.settleWarmth();
     this.save.pet.outfit[item.slot] = itemId;
     this.write();
     return this.state();
   }
 
   async takeOff(slot) {
+    this.settleWarmth();
     this.save.pet.outfit[slot] = null;
     this.write();
     return this.state();
@@ -683,6 +737,7 @@ class LocalBackend {
     if (rule.candy) pet.pantry.candy = (pet.pantry.candy || 0) + rule.candy;
     pet.outsideAt[kind] = now;
     this.dayAdd("out_" + kind);
+    if (WARMTH.outside[kind]) this.warmBy(WARMTH.outside[kind]);
     this.giveXp(rule.xp || 0);
     this.bump("outside");
     this.bump(kind);
