@@ -937,15 +937,15 @@ function updateHome(dt) {
 }
 
 function needBubbleIcon(stats) {
-  const icons = { hunger: "apple", energy: "zzz", fun: "ball", clean: "stink" };
+  const icons = { hunger: "hungry", energy: "sleepy", fun: "bored", clean: "dirty" };
   let lowest = null;
   for (const need of NEEDS) {
     if (stats[need] < 35 && (!lowest || stats[need] < stats[lowest])) lowest = need;
   }
   if (lowest) return icons[lowest];
   const w = currentWarmth(state.pet);
-  if (w < WARMTH.comfyLow) return "snowflake";
-  if (w > WARMTH.comfyHigh) return "drop";
+  if (w < WARMTH.comfyLow) return "cold";
+  if (w > WARMTH.comfyHigh) return "hot";
   return null;
 }
 
@@ -1070,7 +1070,7 @@ function drawHome() {
 
   const need = needBubbleIcon(stats);
   if (need && !pal.anim && !roomState.inBed && Math.floor(performance.now() / 1500) % 2 === 0) {
-    drawBubble(ctx, pal.x + 18, pal.y - 14, need);
+    drawBubble(ctx, pal.x + 18, pal.y - 17, need);
   }
 }
 

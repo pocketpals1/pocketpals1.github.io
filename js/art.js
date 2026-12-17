@@ -321,16 +321,76 @@ function drawIcon(ctx, name, x, y) {
   drawGrid(ctx, icon.rows, x, y, icon.colors);
 }
 
-// little white speech bubble with an icon inside
-function drawBubble(ctx, x, y, iconName) {
-  px(ctx, x + 1, y, 7, 1, "#241a18");
-  px(ctx, x + 1, y + 8, 7, 1, "#241a18");
-  px(ctx, x, y + 1, 1, 7, "#241a18");
-  px(ctx, x + 8, y + 1, 1, 7, "#241a18");
-  px(ctx, x + 1, y + 1, 7, 7, "#efe4d0");
-  px(ctx, x + 2, y + 9, 1, 1, "#241a18");
-  px(ctx, x + 1, y + 10, 1, 1, "#241a18");
-  drawIcon(ctx, iconName, x + 2, y + 2);
+// bigger 7 by 7 pictures for the thought bubble over the Pal, so kids can tell right away what it wants
+const NEED_ICONS = {
+  hungry: { colors: { r: "#b8443a", w: "#f0b8a8", s: "#5a3a1e", l: "#6e8a4a" }, rows: [
+    "...sl..",
+    "...s...",
+    ".rrrrr.",
+    "rwrrrrr",
+    "rrrrrrr",
+    "rrrrrrr",
+    ".rr.rr.",
+  ]},
+  sleepy: { colors: { z: "#4a4a8a" }, rows: [
+    "....zz.",
+    ".....z.",
+    ".....zz",
+    "zzzz...",
+    "..z....",
+    ".z.....",
+    "zzzz...",
+  ]},
+  bored: { colors: { r: "#b8443a", y: "#e0c050", b: "#4a6a90" }, rows: [
+    "..rrr..",
+    ".rrrrr.",
+    "yyyyyyy",
+    "bbbbbbb",
+    "yyyyyyy",
+    ".rrrrr.",
+    "..rrr..",
+  ]},
+  dirty: { colors: { o: "#4a7aa8", f: "#9ac0e0", t: "#8a9aa8", T: "#5a6470", k: "#3e2818" }, rows: [
+    "....oo.",
+    "...o..o",
+    ".ff.oo.",
+    "fffffff",
+    "TtttttT",
+    ".TTTTT.",
+    ".k...k.",
+  ]},
+  cold: { colors: { s: "#3a6aa8" }, rows: [
+    "...s...",
+    ".s.s.s.",
+    "..sss..",
+    "sssssss",
+    "..sss..",
+    ".s.s.s.",
+    "...s...",
+  ]},
+  hot: { colors: { o: "#d8803a", y: "#e8c040" }, rows: [
+    "o..o..o",
+    ".ooooo.",
+    ".oyyyo.",
+    "ooyyyoo",
+    ".oyyyo.",
+    ".ooooo.",
+    "o..o..o",
+  ]},
+};
+
+// white thought bubble over the Pal with a need picture inside
+function drawBubble(ctx, x, y, need) {
+  const ink = "#241a18";
+  px(ctx, x + 1, y, 9, 1, ink);
+  px(ctx, x + 1, y + 10, 9, 1, ink);
+  px(ctx, x, y + 1, 1, 9, ink);
+  px(ctx, x + 10, y + 1, 1, 9, ink);
+  px(ctx, x + 1, y + 1, 9, 9, "#f4ecdc");
+  px(ctx, x + 1, y + 12, 2, 2, ink);
+  px(ctx, x - 1, y + 15, 1, 1, ink);
+  const icon = NEED_ICONS[need];
+  drawGrid(ctx, icon.rows, x + 2, y + 2, icon.colors);
 }
 
 function drawLiving(ctx, decor) {

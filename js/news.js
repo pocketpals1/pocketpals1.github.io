@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.45",
+    on: "2026-12-17",
+    items: [
+      "The bubble over your Pal is bigger and easier to read",
+      "A bathtub means bath time, a blue snowflake means cold, a sun means too warm",
+    ],
+  },
+  {
     version: "1.44",
     on: "2026-12-17",
     items: [
