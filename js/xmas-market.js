@@ -72,9 +72,13 @@ const XMAS_ACTS = {
                 say: () => "A carrot nose, two pebble eyes... the snowman is ready!", pose: a => pose(80, 48, Math.floor(a.t * 3) % 2 === 0) },
 };
 
+// your Pal sits still on the front reindeer, both go gently up and down while the carousel turns behind
+function carouselBob(t) {
+  return Math.round(Math.sin(t * 2.5) * 2);
+}
+
 function carouselRide(a, k) {
-  const angle = a.t * 2.4;
-  pose(Math.round(12 + Math.sin(angle) * 10), 26 + Math.round(Math.sin(a.t * 6)), Math.cos(angle) < 0);
+  pose(12, 22 + carouselBob(a.t), false);
 }
 
 for (const [kind, rule] of Object.entries(XMAS_ACTS)) {
@@ -474,19 +478,36 @@ function drawXmasLane(ctx) {
   px(ctx, 21, 4, 2, 2, "#e8c860");
   px(ctx, 4, 46, 36, 4, "#8a6040");
   px(ctx, 4, 46, 36, 1, "#c9a85a");
-  const spin = t * (riding ? 2.4 : 0.8);
+  const spin = t * 0.8;
   for (let i = 0; i < 3; i++) {
     const a = spin + i * 2.1;
     const hx = Math.round(20 + Math.sin(a) * 13);
     if (Math.cos(a) < -0.2) continue;
     const hy = 30 + Math.round(Math.sin(t * 3 + i) * 2);
     px(ctx, hx + 2, 17, 1, 29, "#c9a85a");
+    // while your Pal rides, only the poles turn so nothing crosses its reindeer
+    if (riding) continue;
     px(ctx, hx - 1, hy, 8, 4, "#a8703a");
     px(ctx, hx + 5, hy - 3, 3, 4, "#a8703a");
     px(ctx, hx + 6, hy - 5, 1, 2, "#5a3a24");
     px(ctx, hx, hy + 4, 1, 3, "#a8703a");
     px(ctx, hx + 5, hy + 4, 1, 3, "#a8703a");
     px(ctx, hx + 1, hy - 1, 3, 1, "#9a3a30");
+  }
+  // the big reindeer your Pal rides, in front of the others
+  if (riding) {
+    const b = carouselBob(outsideAct.t);
+    px(ctx, 22, 17, 1, 29, "#c9a85a");
+    px(ctx, 13, 38 + b, 20, 5, "#a8703a");
+    px(ctx, 13, 42 + b, 20, 1, "#8a5a2a");
+    for (const lx of [14, 18, 27, 31]) px(ctx, lx, 43 + b, 2, 3, "#a8703a");
+    px(ctx, 31, 31 + b, 5, 8, "#a8703a");
+    px(ctx, 35, 33 + b, 2, 2, "#8a5a2a");
+    px(ctx, 33, 32 + b, 1, 1, "#2a1e18");
+    px(ctx, 32, 27 + b, 1, 4, "#5a3a24");
+    px(ctx, 31, 27 + b, 3, 1, "#5a3a24");
+    px(ctx, 30, 38 + b, 6, 1, "#9a3a30");
+    px(ctx, 12, 37 + b, 2, 3, "#ece4d8");
   }
   // carolers with a lantern and songbooks, mouths open on the beat
   const sing = Math.floor(t * 2.5) % 2 === 0;

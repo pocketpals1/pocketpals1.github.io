@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.35",
+    on: "2026-12-17",
+    items: [
+      "The carousel at the Christmas market is calmer: your Pal sits on its own wooden reindeer and goes gently up and down",
+    ],
+  },
+  {
     version: "1.34",
     on: "2026-12-17",
     items: [
