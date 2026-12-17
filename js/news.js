@@ -15,6 +15,7 @@ const RELEASES = [
       "Music wakes up again after your laptop sleeps",
       "Things you can tap now glow a little",
       "Treasures: super fancy outfits and furniture to save up for",
+      "Minigames give 1 Sparkle for every 20 points now, so big scores count more",
     ],
   },
   {
