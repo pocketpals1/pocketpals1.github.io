@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.51",
+    on: "2026-12-17",
+    items: [
+      "You got a phone! Tap Phone under the game",
+      "Add friends with your friend code and send them words and Pal stickers. There's a town chat too",
+      "Send your room photos to friends, look at ads and news, and see when a parcel is coming",
+    ],
+  },
+  {
     version: "1.50",
     on: "2026-12-17",
     items: [

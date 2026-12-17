@@ -207,7 +207,44 @@ function render(s) {
 async function loadStats() {
   say("Loading...");
   render(await api.rpc("admin_stats"));
+  renderReports(await api.rpc("admin_phone_reports"));
   say("");
+}
+
+// messages players reported on the phone (sql/037_phone.sql)
+function renderReports(list) {
+  const old = $("a-reports");
+  if (old) old.remove();
+  const rows = list.map((r) => {
+    const what = el("div", {});
+    if (r.phrase) what.append(el("b", {}, phraseText(r.phrase)), " ");
+    if (r.sticker) what.append(el("span", {}, "[sticker " + r.sticker + "] "));
+    if (r.png) {
+      const img = el("img", { class: "a-report-photo", alt: "photo" });
+      img.src = r.png;
+      what.append(img);
+    }
+    const keep = el("button", { class: "light" }, "It's fine");
+    keep.onclick = () => run(async () => renderReports(await api.rpc("admin_phone_report_done", { message: r.id, remove: false })));
+    const del = el("button", {}, "Delete it");
+    del.onclick = () => run(async () => {
+      if (!confirm("Delete this message for everyone?")) return;
+      renderReports(await api.rpc("admin_phone_report_done", { message: r.id, remove: true }));
+    });
+    return el("tr", {},
+      el("td", {}, what),
+      el("td", {}, r.sender + " (reported " + r.sender_reports + "x in total)"),
+      el("td", {}, r.town ? "town chat" : r.receiver),
+      el("td", {}, String(r.reports) + ": " + r.reporters),
+      el("td", {}, when(r.sent_at)),
+      el("td", {}, keep, " ", del));
+  });
+  const box = section("Reported phone messages (" + list.length + ")",
+    list.length
+      ? el("table", {}, el("thead", {}, el("tr", {}, ...["message", "from", "to", "reports", "sent", ""].map((h) => el("th", {}, h)))), el("tbody", {}, ...rows))
+      : el("p", { class: "small" }, "Nothing reported. Players can report a message on the phone, it shows up here."));
+  box.id = "a-reports";
+  $("a-out").prepend(box);
 }
 
 // ---------- buttons ----------

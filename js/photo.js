@@ -1,6 +1,8 @@
 // Photo mode: pose your Pal, add stickers and a frame, snap a picture
 // The background is the room you're in, or the camera if you allow it
-// Photos never leave the device. They go into an album in IndexedDB and you can save them as a file
+// Photos go into an album in IndexedDB on this device and you can save them as a file.
+// Room photos also keep a small png that can be sent to a friend on the phone (js/phone.js),
+// camera photos never leave the device
 
 const PHOTO_DB = "pocket-pals-photos";
 const MAX_PHOTOS = 60;
@@ -168,10 +170,22 @@ async function albumList() {
   return all.sort((a, b) => b.at - a.at);
 }
 
-async function albumAdd(blob, palName) {
+// share: a small png of a room photo that can be sent to friends on the phone (js/phone.js).
+// Camera photos never get one, they stay on this device
+async function albumAdd(blob, palName, share = null, camera = false) {
   const db = await albumDb();
   const store = db.transaction("photos", "readwrite").objectStore("photos");
-  await idbDone(store.add({ owner: albumOwner(), at: Date.now(), pal: palName, blob }));
+  await idbDone(store.add({ owner: albumOwner(), at: Date.now(), pal: palName, blob, share, camera }));
+}
+
+// the room photo again at 256x144, twice the game's own pixels, so it stays small and sharp
+function sharePhotoBlob() {
+  if (photo.where !== "room") return Promise.resolve(null);
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 144;
+  renderPhoto(c.getContext("2d"));
+  return new Promise(resolve => c.toBlob(resolve, "image/png"));
 }
 
 async function albumDelete(id) {
@@ -846,6 +860,8 @@ function snapPhoto() {
   void flash.offsetWidth;
   flash.classList.add("go");
 
+  const camera = photo.where === "camera";
+  const sharing = sharePhotoBlob();
   c.toBlob(async blob => {
     if (!blob) {
       toast("The photo didn't work, try again!");
@@ -859,7 +875,7 @@ function snapPhoto() {
         $("photo-done-text").textContent = "Your album is full (" + MAX_PHOTOS + " photos). Delete some in the scrapbook, or save this one to your device.";
         return;
       }
-      await albumAdd(blob, state.pet.name);
+      await albumAdd(blob, state.pet.name, await sharing, camera);
       $("photo-done-text").textContent = "Snap! It's in the photo album in your scrapbook.";
     } catch (e) {
       $("photo-done-text").textContent = "This browser can't keep photos in the album, but you can save it to your device.";

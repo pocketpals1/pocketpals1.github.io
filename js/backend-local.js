@@ -80,6 +80,9 @@ const PRETEND_CARDS = {
   Bramble: { petName: "Sunny", avatar: "redfox", frame: "silver", title: "bath_25", titleName: "Squeaky clean", motto: "bubbles", level: 6, animals: 2, visitors: 7, achievements: 9 },
 };
 
+// friend codes of the pretend players, for the phone in local mode. Yours is MYPAL2
+const PRETEND_CODES = { Hazel: "HZL7K2", Juniper: "JNP4R8", Moss: "MSS9T3", Bramble: "BRM5L6" };
+
 const GUIDES_KEY = "pocket-pals-guides-hidden";
 
 class LocalBackend {
@@ -960,6 +963,211 @@ class LocalBackend {
   cardFor(name) {
     if (name === "you" || name === this.save.pet.name + "'s owner") return this.myCard();
     return { name, ...(PRETEND_CARDS[name] || PRETEND_CARDS.Hazel) };
+  }
+
+  // ---------- phone ----------
+  // Local mode has no other players, so pretend friends answer with a phrase and a sticker.
+  // Photos sent here only live until the page closes
+
+  phoneData() {
+    if (!this.save.phone) {
+      const at = Date.now() - 3600000;
+      this.save.phone = {
+        nextId: 10, friends: ["Hazel", "Juniper"], asked: ["Moss"], iAsked: [], blocked: [], read: {},
+        chats: { Hazel: [{ id: 1, from: "Hazel", phrase: 2, sticker: "dog:hi", at }] },
+        town: [
+          { id: 2, from: "Bramble", phrase: 31, sticker: null, at: at + 60000 },
+          { id: 3, from: "Moss", phrase: null, sticker: "raccoon:party", at: at + 120000 },
+          { id: 4, from: "Juniper", phrase: 36, sticker: "cat:happy", at: at + 180000 },
+        ],
+      };
+    }
+    return this.save.phone;
+  }
+
+  phoneName(code) {
+    const clean = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return Object.keys(PRETEND_CODES).find(n => PRETEND_CODES[n] === clean) || (clean === "MYPAL2" ? "you" : null);
+  }
+
+  phonePerson(name) {
+    const ph = this.phoneData();
+    const read = ph.read[name] || 0;
+    const unread = (ph.chats[name] || []).filter(m => m.from === name && m.at > read && m.at <= Date.now()).length;
+    return { code: PRETEND_CODES[name], card: this.cardFor(name), unread };
+  }
+
+  phoneMsg(m) {
+    return { id: m.id, mine: m.from === "you", phrase: m.phrase, sticker: m.sticker, photo: m.photo || null, at: m.at,
+             card: m.from === "you" ? this.myCard() : this.cardFor(m.from) };
+  }
+
+  async phoneView() {
+    const ph = this.phoneData();
+    for (const a of ph.iAsked.filter(a => Date.now() - a.at > 5000)) {
+      ph.friends.push(a.name);
+      ph.iAsked = ph.iAsked.filter(x => x !== a);
+    }
+    this.write();
+    return JSON.parse(JSON.stringify({
+      code: "MYPAL2",
+      friends: ph.friends.map(n => this.phonePerson(n)),
+      askedMe: ph.asked.map(n => this.phonePerson(n)),
+      iAsked: ph.iAsked.map(a => this.phonePerson(a.name)),
+      blocked: ph.blocked.map(n => this.phonePerson(n)),
+    }));
+  }
+
+  async phoneUnread() {
+    const ph = this.phoneData();
+    return { messages: ph.friends.reduce((n, f) => n + this.phonePerson(f).unread, 0), asks: ph.asked.length };
+  }
+
+  async phoneChat(code) {
+    const ph = this.phoneData();
+    const name = this.phoneName(code);
+    if (!ph.friends.includes(name)) throw new Error("You're not friends with them (yet)");
+    ph.read[name] = Date.now();
+    this.write();
+    const list = (ph.chats[name] || []).filter(m => m.at <= Date.now()).slice(-60);
+    return JSON.parse(JSON.stringify({ friend: this.phonePerson(name), messages: list.map(m => this.phoneMsg(m)) }));
+  }
+
+  async phoneTown() {
+    const ph = this.phoneData();
+    const list = ph.town.filter(m => m.at <= Date.now() && !ph.blocked.includes(m.from)).slice(-40);
+    return JSON.parse(JSON.stringify({ messages: list.map(m => this.phoneMsg(m)) }));
+  }
+
+  phoneAskName(name) {
+    const ph = this.phoneData();
+    if (!name) throw new Error("No one has that friend code. Check the letters! (Only pretend friends here)");
+    if (name === "you") throw new Error("That's your own friend code!");
+    if (ph.blocked.includes(name)) throw new Error("You blocked them. Unblock them first");
+    if (ph.friends.includes(name)) throw new Error("You're already friends!");
+    if (ph.asked.includes(name)) {
+      ph.asked = ph.asked.filter(n => n !== name);
+      ph.friends.push(name);
+      this.write();
+      return "You're friends now!";
+    }
+    if (ph.iAsked.some(a => a.name === name)) throw new Error("You asked already. Wait for them to say yes");
+    ph.iAsked.push({ name, at: Date.now() });
+    this.write();
+    return "Asked! When they say yes you're friends";
+  }
+
+  async phoneAsk(code) {
+    const message = this.phoneAskName(this.phoneName(code));
+    return { ...(await this.phoneView()), message };
+  }
+
+  async phoneAskTown(id) {
+    const m = this.phoneData().town.find(x => x.id === id);
+    if (!m) throw new Error("That message is gone");
+    const message = this.phoneAskName(m.from);
+    return { ...(await this.phoneView()), message };
+  }
+
+  async phoneAnswer(code, yes) {
+    const ph = this.phoneData();
+    const name = this.phoneName(code);
+    if (ph.asked.includes(name)) {
+      ph.asked = ph.asked.filter(n => n !== name);
+      if (yes) ph.friends.push(name);
+    }
+    this.write();
+    return this.phoneView();
+  }
+
+  async phoneUnfriend(code) {
+    const ph = this.phoneData();
+    const name = this.phoneName(code);
+    ph.friends = ph.friends.filter(n => n !== name);
+    ph.iAsked = ph.iAsked.filter(a => a.name !== name);
+    this.write();
+    return this.phoneView();
+  }
+
+  phoneBlockName(name) {
+    const ph = this.phoneData();
+    if (!name || name === "you") throw new Error("You can't block that one");
+    if (!ph.blocked.includes(name)) ph.blocked.push(name);
+    ph.friends = ph.friends.filter(n => n !== name);
+    ph.asked = ph.asked.filter(n => n !== name);
+    ph.iAsked = ph.iAsked.filter(a => a.name !== name);
+    this.write();
+  }
+
+  async phoneBlock(code) {
+    this.phoneBlockName(this.phoneName(code));
+    return this.phoneView();
+  }
+
+  async phoneBlockTown(id) {
+    const m = this.phoneData().town.find(x => x.id === id);
+    this.phoneBlockName(m && m.from);
+    return this.phoneTown();
+  }
+
+  async phoneUnblock(code) {
+    const ph = this.phoneData();
+    const name = this.phoneName(code);
+    ph.blocked = ph.blocked.filter(n => n !== name);
+    this.write();
+    return this.phoneView();
+  }
+
+  async phoneSend(code, phrase, sticker, photo) {
+    const ph = this.phoneData();
+    if (phrase != null && !PHONE_PHRASES[phrase]) throw new Error("Unknown phrase");
+    if (sticker != null && !stickerValid(sticker)) throw new Error("Unknown sticker");
+    if (phrase == null && sticker == null && photo == null) throw new Error("Pick something to say first");
+    const now = Date.now();
+    const reply = name => {
+      const card = this.cardFor(name);
+      const moods = ["happy", "love", "laugh", "wow", "hi", "party", "shy"];
+      return {
+        id: ph.nextId++, from: name, at: now + 2000 + Math.random() * 3000,
+        phrase: [43, 46, 12, 13, 11, 18, 50, 51, 53, 47][Math.floor(Math.random() * 10)],
+        sticker: Math.random() < 0.7 ? card.avatar + ":" + moods[Math.floor(Math.random() * moods.length)] : null,
+      };
+    };
+    if (code == null) {
+      if (photo) throw new Error("Photos only go to friends");
+      const mine = ph.town.filter(m => m.from === "you");
+      if (mine.length && now - mine[mine.length - 1].at < 10000) throw new Error("Wait a little before the next one");
+      ph.town.push({ id: ph.nextId++, from: "you", phrase, sticker, at: now });
+      ph.town.push(reply(["Hazel", "Juniper", "Moss", "Bramble"].filter(n => !ph.blocked.includes(n))[Math.floor(Math.random() * 3)] || "Hazel"));
+      ph.town = ph.town.slice(-60);
+      this.write();
+      return this.phoneTown();
+    }
+    const name = this.phoneName(code);
+    if (!ph.friends.includes(name)) throw new Error("You're not friends with them (yet)");
+    let photoId = null;
+    if (photo) {
+      if (!/^data:image\/png;base64,/.test(photo) || photo.length > 200000) throw new Error("That photo is too big");
+      this.photos = this.photos || {};
+      photoId = ph.nextId++;
+      this.photos[photoId] = photo;
+    }
+    ph.chats[name] = ph.chats[name] || [];
+    ph.chats[name].push({ id: ph.nextId++, from: "you", phrase, sticker, photo: photoId, at: now });
+    const r = reply(name);
+    if (photo) r.phrase = [18, 11, 13, 19][Math.floor(Math.random() * 4)];
+    ph.chats[name].push(r);
+    ph.chats[name] = ph.chats[name].slice(-60);
+    this.write();
+    return this.phoneChat(code);
+  }
+
+  async phonePhoto(id) {
+    return (this.photos || {})[id] || null;
+  }
+
+  async phoneReport(id) {
+    return { message: "Thanks for telling us. A grown up will look at it" };
   }
 
   // ---------- market ----------

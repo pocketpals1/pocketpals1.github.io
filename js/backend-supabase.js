@@ -147,6 +147,22 @@ class SupabaseBackend {
 
   marketView() { return this.rpc("market_view"); }
 
+  // the phone, sql/037_phone.sql
+  phoneView() { return this.rpc("phone_view"); }
+  phoneUnread() { return this.rpc("phone_unread"); }
+  phoneChat(code) { return this.rpc("phone_chat", { friend: code }); }
+  phoneTown() { return this.rpc("phone_town"); }
+  phoneAsk(code) { return this.rpc("phone_ask", { code }); }
+  phoneAskTown(id) { return this.rpc("phone_ask_town", { message: id }); }
+  phoneAnswer(code, yes) { return this.rpc("phone_answer", { code, yes }); }
+  phoneUnfriend(code) { return this.rpc("phone_unfriend", { code }); }
+  phoneBlock(code) { return this.rpc("phone_block", { code }); }
+  phoneBlockTown(id) { return this.rpc("phone_block_town", { message: id }); }
+  phoneUnblock(code) { return this.rpc("phone_unblock", { code }); }
+  phoneSend(code, phrase, sticker, photo) { return this.rpc("phone_send", { friend: code, phrase, sticker, photo }); }
+  phonePhoto(id) { return this.rpc("phone_photo", { id }); }
+  phoneReport(id) { return this.rpc("phone_report", { message: id }); }
+
   // price for Sparkles, or want = { kind, id } for a swap
   marketList(thing, price, want) {
     return this.rpc("market_list", {
