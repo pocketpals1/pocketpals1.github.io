@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.43",
+    on: "2026-12-17",
+    items: [
+      "Your Pal gets hungry, sleepy and bored faster now, so keep an eye on the bars!",
+      "Fun runs out the quickest, play with your Pal often",
+    ],
+  },
+  {
     version: "1.42",
     on: "2026-12-17",
     items: [

@@ -1,10 +1,10 @@
-// Game numbers. The same numbers live in sql/001_schema.sql, change both!
+// Game numbers. The same numbers live in the sql/ files (need speeds in sql/034_faster_needs.sql), change both!
 
 const RULES = {
   // how much each need drops per hour
-  decayPerHour: { hunger: 5, energy: 4, fun: 6, clean: 3 },
+  decayPerHour: { hunger: 30, energy: 20, fun: 45, clean: 20 },
   // after this long without a save the player is away and needs drop faster,
-  // but time away never takes a bar under awayFloor. Same numbers in sql/022_away_needs.sql
+  // but time away never takes a bar under awayFloor. Same numbers in sql/034_faster_needs.sql
   awayAfterHours: 0.5,
   awayDecayPerHour: { hunger: 7, energy: 6, fun: 7, clean: 6 },
   awayFloor: 20,
