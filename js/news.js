@@ -5,7 +5,17 @@
 
 const RELEASES = [
   {
-    version: "",
+    version: "1.57",
+    on: "2026-12-17",
+    items: [
+      "Your phone has a lock screen and a Settings app: pick a wallpaper, use your own photo, choose which Pal sits on it",
+      "Townsfolk text you now! Mrs. Burrow never stops, Barley falls asleep, Gertie is grumpy. Text them back in Chats",
+      "Ads is now Pawgram: the shops and townsfolk post, you can like posts and see your profile",
+      "Cuter sticker faces, and a battery on your phone (it never runs out)",
+    ],
+  },
+  {
+    version: "1.56",
     on: "2026-12-17",
     items: [
       "New Santa hat on the loading screen! It's smaller and sits right between your Pal's ears, like the other hats",

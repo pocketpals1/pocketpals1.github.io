@@ -36,6 +36,109 @@ function stickerMood(id) {
 const PX = 10;
 const PY = 12;
 
+// eyes and mouth for each mood. The Pal is drawn with a blank face, so fur patterns
+// (the cat's stripes, the raccoon's mask) stay and only clear eyes go on top
+const STICKER_FACES = {
+  happy: ["joy", "open"], love: ["heart", "smile"], laugh: ["squint", "big"], hi: ["joy", "open"],
+  cool: ["glasses", "smirk"], wow: ["wide", "o"], party: ["joy", "open"], thanks: ["joy", "smile"],
+  shy: ["joy", "small"], think: ["up", "small"], sleepy: ["shut", "o"], sad: ["sad", "frown"],
+  cry: ["squint", "big"], angry: ["angry", "grr"],
+};
+
+function stickerEyes(g, x, y, kind) {
+  const k = FIXED_COLORS.k;
+  const w = FIXED_COLORS.w;
+  const red = "#c4405a";
+  for (const [ex, side] of [[x + 5, -1], [x + 13, 1]]) {
+    if (kind === "joy") {
+      px(g, ex - 1, y + 6, 1, 1, k);
+      px(g, ex, y + 5, 2, 1, k);
+      px(g, ex + 2, y + 6, 1, 1, k);
+    } else if (kind === "squint") {
+      // > on the left, < on the right
+      const a = side < 0 ? ex : ex + 1;
+      const b = side < 0 ? ex + 1 : ex;
+      px(g, a, y + 4, 1, 1, k);
+      px(g, b, y + 5, 1, 1, k);
+      px(g, a, y + 6, 1, 1, k);
+      px(g, side < 0 ? ex - 1 : ex + 2, y + 4, 1, 1, k);
+      px(g, side < 0 ? ex - 1 : ex + 2, y + 6, 1, 1, k);
+    } else if (kind === "shut") {
+      px(g, ex - 1, y + 5, 1, 1, k);
+      px(g, ex, y + 6, 2, 1, k);
+      px(g, ex + 2, y + 5, 1, 1, k);
+    } else if (kind === "heart") {
+      const hx = side < 0 ? ex - 1 : ex;
+      px(g, hx, y + 4, 1, 1, red);
+      px(g, hx + 2, y + 4, 1, 1, red);
+      px(g, hx, y + 5, 3, 1, red);
+      px(g, hx + 1, y + 6, 1, 1, red);
+      px(g, hx, y + 4, 1, 1, "#e88a9a");
+    } else if (kind === "wide") {
+      px(g, ex - 1, y + 4, 4, 3, k);
+      px(g, ex, y + 3, 2, 5, k);
+      px(g, ex, y + 4, 1, 1, w);
+      px(g, ex + 1, y + 6, 1, 1, w);
+    } else if (kind === "up") {
+      px(g, ex, y + 4, 2, 3, k);
+      px(g, ex + 1, y + 4, 1, 1, w);
+      px(g, ex, y + 6, 1, 1, w);
+    } else if (kind === "glasses") {
+      px(g, x + 3, y + 4, 14, 1, k);
+      px(g, x + 4, y + 5, 5, 2, k);
+      px(g, x + 11, y + 5, 5, 2, k);
+      px(g, x + 4, y + 5, 2, 1, "#8ab8d8");
+      px(g, x + 11, y + 5, 2, 1, "#8ab8d8");
+      return;
+    } else if (kind === "sad") {
+      px(g, ex, y + 5, 2, 2, k);
+      px(g, ex + (side < 0 ? 1 : 0), y + 5, 1, 1, w);
+      // brows go up in the middle
+      px(g, side < 0 ? ex - 1 : ex + 2, y + 4, 1, 1, k);
+      px(g, side < 0 ? ex : ex + 1, y + 3, 1, 1, k);
+    } else if (kind === "angry") {
+      px(g, ex, y + 5, 2, 2, k);
+      // brows come down in the middle
+      px(g, side < 0 ? ex - 1 : ex + 1, y + 3, 2, 1, k);
+      px(g, side < 0 ? ex + 1 : ex - 1, y + 4, 2, 1, k);
+    }
+  }
+}
+
+function stickerMouth(g, x, y, kind) {
+  const k = FIXED_COLORS.k;
+  const pink = "#c98a7e";
+  const w = FIXED_COLORS.w;
+  if (kind === "open") {
+    px(g, x + 8, y + 8, 4, 2, k);
+    px(g, x + 9, y + 9, 2, 1, pink);
+  } else if (kind === "big") {
+    px(g, x + 8, y + 8, 4, 3, k);
+    px(g, x + 7, y + 8, 6, 1, k);
+    px(g, x + 9, y + 10, 2, 1, pink);
+  } else if (kind === "smile") {
+    px(g, x + 8, y + 8, 1, 1, k);
+    px(g, x + 9, y + 9, 2, 1, k);
+    px(g, x + 11, y + 8, 1, 1, k);
+  } else if (kind === "small") {
+    px(g, x + 9, y + 9, 2, 1, k);
+  } else if (kind === "smirk") {
+    px(g, x + 8, y + 9, 3, 1, k);
+    px(g, x + 11, y + 8, 1, 1, k);
+  } else if (kind === "o") {
+    px(g, x + 9, y + 8, 2, 2, k);
+  } else if (kind === "frown") {
+    px(g, x + 9, y + 8, 2, 1, k);
+    px(g, x + 8, y + 9, 1, 1, k);
+    px(g, x + 11, y + 9, 1, 1, k);
+  } else if (kind === "grr") {
+    px(g, x + 7, y + 8, 6, 2, k);
+    px(g, x + 8, y + 8, 1, 1, w);
+    px(g, x + 11, y + 8, 1, 1, w);
+    px(g, x + 9, y + 9, 2, 1, "#a84a4a");
+  }
+}
+
 function stickerArt(skinId, mood) {
   const c = document.createElement("canvas");
   c.width = 40;
@@ -43,59 +146,44 @@ function stickerArt(skinId, mood) {
   const g = c.getContext("2d");
   const skin = SKINS[skinId];
   const o = skin.colors.o;
-  const k = FIXED_COLORS.k;
   const w = FIXED_COLORS.w;
   const tear = "#7ab0e0";
-  const face = {
-    happy: "happy", love: "normal", laugh: "eat", hi: "happy", cool: "normal", wow: "normal",
-    party: "happy", thanks: "happy", shy: "happy", think: "normal", sleepy: "sleep", sad: "sad",
-    cry: "sleep", angry: "normal",
-  }[mood];
   const lean = mood === "think" || mood === "shy" ? 1 : 0;
-  drawPal(g, skinId, PX + lean, PY, face, mood === "hi");
   const x = PX + lean;
   const y = PY;
-  const eyes = [x + 5, x + 13];
-  const mouth = (rows, color = k) => rows.forEach(([mx, my, mw, mh]) => px(g, x + mx, y + my, mw, mh, color));
-  const clearMouth = () => px(g, x + 7, y + 8, 6, 3, skin.colors.b);
+  const [eyeKind, mouthKind] = STICKER_FACES[mood];
+
+  drawPal(g, skinId, x, y, "blank", mood === "hi");
+  if (mood === "angry") {
+    px(g, x + 2, y + 7, 4, 2, "#c4504a");
+    px(g, x + 14, y + 7, 4, 2, "#c4504a");
+  }
+  stickerEyes(g, x, y, eyeKind);
+  stickerMouth(g, x, y, mouthKind);
 
   if (mood === "happy") {
-    px(g, 5, 13, 1, 3, "#f4ead8");
-    px(g, 4, 14, 3, 1, "#f4ead8");
-    px(g, 35, 13, 1, 1, "#f4ead8");
+    px(g, 5, 13, 1, 3, w);
+    px(g, 4, 14, 3, 1, w);
+    px(g, 35, 13, 1, 1, w);
     px(g, 33, 6, 1, 3, "#e8c860");
     px(g, 32, 7, 3, 1, "#e8c860");
     px(g, 4, 4, 1, 3, "#e8c860");
     px(g, 3, 5, 3, 1, "#e8c860");
   }
   if (mood === "love") {
-    for (const ex of eyes) {
-      px(g, ex - 1, y + 4, 4, 3, skin.colors.b);
-      px(g, ex - 1, y + 4, 1, 1, "#c45a6a");
-      px(g, ex + 1, y + 4, 1, 1, "#c45a6a");
-      px(g, ex - 1, y + 5, 3, 1, "#c45a6a");
-      px(g, ex, y + 6, 1, 1, "#c45a6a");
-    }
-    mouth([[8, 8, 1, 1], [9, 9, 2, 1], [11, 8, 1, 1]]);
     drawIcon(g, "heart", 30, 3);
     drawIcon(g, "heart", 3, 6);
     px(g, 34, 12, 2, 1, "#c45a6a");
     px(g, 34, 13, 1, 1, "#c45a6a");
   }
   if (mood === "laugh") {
-    for (const ex of eyes) {
-      px(g, ex - 1, y + 4, 4, 3, skin.colors.b);
-      px(g, ex - 1, y + 4, 1, 1, k);
-      px(g, ex, y + 5, 1, 1, k);
-      px(g, ex + 1, y + 5, 1, 1, k);
-      px(g, ex + 2, y + 4, 1, 1, k);
-    }
-    for (const [tx, ty] of [[x + 2, y + 5], [x + 18, y + 5], [x + 1, y + 7], [x + 19, y + 7]]) px(g, tx, ty, 1, 2, tear);
-    px(g, 3, 4, 2, 1, k);
-    px(g, 35, 4, 2, 1, k);
+    for (const [tx, ty] of [[x + 2, y + 5], [x + 17, y + 5]]) px(g, tx, ty, 1, 2, tear);
+    px(g, 3, 6, 3, 1, "#e8c860");
+    px(g, 34, 6, 3, 1, "#e8c860");
+    px(g, 4, 3, 1, 2, "#e8c860");
+    px(g, 35, 3, 1, 2, "#e8c860");
   }
   if (mood === "hi") {
-    // a waving paw and swoosh lines (the Pal is turned, so the paw is on the left)
     const b = skin.colors.b;
     drawGrid(g, [".ooo.", "obbbo", "obbbo", "obbbo", ".obo.", ".obo."], x - 3, y + 1, { o, b });
     px(g, x - 6, y + 1, 1, 2, w);
@@ -103,32 +191,17 @@ function stickerArt(skinId, mood) {
     px(g, x - 6, y + 5, 1, 1, w);
   }
   if (mood === "cool") {
-    px(g, x + 3, y + 4, 14, 1, k);
-    px(g, x + 4, y + 5, 5, 2, k);
-    px(g, x + 11, y + 5, 5, 2, k);
-    px(g, x + 4, y + 5, 1, 1, "#8ab8d8");
-    px(g, x + 11, y + 5, 1, 1, "#8ab8d8");
-    clearMouth();
-    mouth([[8, 9, 3, 1], [11, 8, 1, 1]]);
     px(g, 33, 6, 1, 1, w);
     px(g, 32, 7, 3, 1, w);
     px(g, 33, 8, 1, 1, w);
   }
   if (mood === "wow") {
-    for (const ex of eyes) {
-      px(g, ex - 1, y + 4, 4, 4, k);
-      px(g, ex, y + 5, 2, 2, w);
-    }
-    clearMouth();
-    mouth([[9, 8, 2, 3]]);
-    px(g, 9, 9, 1, 1, "#a8443a");
     for (const ex of [3, 34]) {
       px(g, ex, 3, 2, 6, "#e8c860");
       px(g, ex, 10, 2, 2, "#e8c860");
     }
   }
   if (mood === "party") {
-    // party hat and confetti
     const hx = x + 8;
     const hy = y - 8;
     for (let r = 0; r < 7; r++) {
@@ -151,17 +224,9 @@ function stickerArt(skinId, mood) {
       px(g, cx - 1, y + 7, 4, 2, "#d87a80");
       px(g, cx, y + 7, 1, 1, w);
     }
-    clearMouth();
-    mouth([[9, 9, 2, 1]]);
     drawIcon(g, "heart", 31, 6);
   }
   if (mood === "think") {
-    for (const ex of eyes) {
-      px(g, ex - 1, y + 4, 4, 3, skin.colors.b);
-      px(g, ex + 1, y + 4, 2, 2, k);
-    }
-    clearMouth();
-    mouth([[8, 9, 3, 1]]);
     const q = ["oooo", "o..oo", "...oo", "..oo.", "..o..", ".....", "..o.."];
     q.forEach((row, r) => [...row].forEach((ch, cx) => ch === "o" && px(g, 32 + cx, 2 + r, 1, 1, "#e8c860")));
     px(g, x + 15, y + 11, 3, 2, o);
@@ -171,19 +236,16 @@ function stickerArt(skinId, mood) {
     px(g, x + 11, y + 10, 2, 3, "#a8c8e0");
   }
   if (mood === "sad") {
-    px(g, eyes[0], y + 8, 1, 3, tear);
-    for (let i = 0; i < 9; i++) px(g, 27 + i, 3 + (i % 2), 1, 1, "#8a8a9a");
+    px(g, x + 5, y + 7, 1, 3, tear);
     px(g, 26, 4, 11, 3, "#9a9aaa");
     px(g, 28, 3, 6, 1, "#9a9aaa");
-    px(g, 28, 8, 1, 2, tear);
-    px(g, 31, 9, 1, 2, tear);
-    px(g, 34, 8, 1, 2, tear);
+    px(g, 27, 7, 9, 1, "#8a8a9a");
+    px(g, 28, 9, 1, 2, tear);
+    px(g, 31, 10, 1, 2, tear);
+    px(g, 34, 9, 1, 2, tear);
   }
   if (mood === "cry") {
-    clearMouth();
-    mouth([[8, 8, 4, 3]]);
-    px(g, x + 9, y + 10, 2, 1, "#c98a7e");
-    for (const ex of eyes) {
+    for (const ex of [x + 5, x + 13]) {
       px(g, ex, y + 7, 2, 9, tear);
       px(g, ex, y + 7, 1, 9, "#a8d0f0");
     }
@@ -193,26 +255,13 @@ function stickerArt(skinId, mood) {
     px(g, 36, 6, 1, 2, tear);
   }
   if (mood === "angry") {
-    px(g, eyes[0] - 1, y + 3, 2, 1, k);
-    px(g, eyes[0] + 1, y + 4, 2, 1, k);
-    px(g, eyes[1] - 1, y + 4, 2, 1, k);
-    px(g, eyes[1] + 1, y + 3, 2, 1, k);
-    clearMouth();
-    mouth([[8, 9, 4, 1], [8, 8, 1, 1], [11, 8, 1, 1]]);
-    px(g, x + 2, y + 8, 3, 1, "#c4504a");
-    px(g, x + 15, y + 8, 3, 1, "#c4504a");
+    // the cross shaped anger mark, and puffs of steam from the ears
     const red = "#c4302a";
-    px(g, 31, 3, 2, 1, red);
-    px(g, 35, 3, 2, 1, red);
-    px(g, 31, 7, 2, 1, red);
-    px(g, 35, 7, 2, 1, red);
-    px(g, 33, 4, 1, 3, red);
-    px(g, 34, 4, 1, 3, red);
-    px(g, 32, 5, 4, 1, red);
-    for (const sx of [3, 6]) {
-      px(g, sx, 6, 1, 1, "#c8c0b8");
-      px(g, sx + 1, 5, 1, 1, "#c8c0b8");
-      px(g, sx, 4, 1, 1, "#c8c0b8");
+    const mark = [".r.r.", "rr.rr", ".....", "rr.rr", ".r.r."];
+    mark.forEach((row, r) => [...row].forEach((ch, cx) => ch === "r" && px(g, 31 + cx, 2 + r, 1, 1, red)));
+    for (const [sx, sy] of [[3, 3], [6, 1], [34, 11]]) {
+      px(g, sx, sy + 1, 3, 2, "#e8e0d8");
+      px(g, sx + 1, sy, 2, 1, "#e8e0d8");
     }
   }
   return c;

@@ -56,6 +56,8 @@ function drawFace(ctx, x, y, face, outline) {
 
   px(ctx, x + 3, y + 8, 2, 1, cheek);
   px(ctx, x + 15, y + 8, 2, 1, cheek);
+  // stickers (js/stickers.js) draw their own eyes and mouth
+  if (face === "blank") return;
 
   for (const ex of [5, 13]) {
     if (face === "sleep" || face === "blink") {

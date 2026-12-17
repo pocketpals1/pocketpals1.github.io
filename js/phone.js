@@ -24,12 +24,13 @@ const phone = {
 };
 
 const PHONE_APPS = [
-  { id: "chat",    name: "Friends",   account: true },
+  { id: "chat",    name: "Chats" },
   { id: "town",    name: "Town chat", account: true },
   { id: "photos",  name: "Photos" },
-  { id: "ads",     name: "Ads" },
+  { id: "ads",     name: "Pawgram" },
   { id: "news",    name: "News" },
   { id: "parcels", name: "Parcels" },
+  { id: "settings", name: "Settings" },
 ];
 
 // 12x12 pixel app icons
@@ -76,18 +77,18 @@ const PHONE_ICONS = {
     "............",
     "............",
   ]},
-  ads: { bg: "#a8443a", colors: { y: "#e8c860", w: "#f4ead8", k: "#241a18" }, rows: [
+  ads: { bg: "#c45a6a", colors: { w: "#f4ead8", p: "#f4b0b8" }, rows: [
     "............",
-    "........kk..",
-    "......kkyk..",
-    "..kkkkyyyk..",
-    ".kwwwyyyyk..",
-    ".kwwwyyyyk..",
-    "..kkkkyyyk..",
-    "...k..kkyk..",
-    "...k....kk..",
-    "...kk.......",
-    "............",
+    ".wwwwwwwwww.",
+    ".w........w.",
+    ".w.pp..pp.w.",
+    ".w.pppppp.w.",
+    ".w.pppppp.w.",
+    ".w..pppp..w.",
+    ".w...pp...w.",
+    ".w........w.",
+    ".w..www...w.",
+    ".wwwwwwwwww.",
     "............",
   ]},
   news: { bg: "#c8b89a", colors: { k: "#241a18", w: "#f4ead8", g: "#8a7a6a" }, rows: [
@@ -102,6 +103,20 @@ const PHONE_ICONS = {
     ".kwwwwwwwwk.",
     ".kkkkkkkkkk.",
     "............",
+    "............",
+  ]},
+  settings: { bg: "#5a5a64", colors: { w: "#d8d8e0", g: "#9a9aa8", k: "#241a18" }, rows: [
+    "............",
+    ".....ww.....",
+    "..w.wwww.w..",
+    "..wwwwwwww..",
+    "...wwkkww...",
+    ".wwwk..kwww.",
+    ".wwwk..kwww.",
+    "...wwkkww...",
+    "..wwwwwwww..",
+    "..w.wwww.w..",
+    ".....ww.....",
     "............",
   ]},
   parcels: { bg: "#6e4e30", colors: { b: "#c8904a", d: "#8a5a2a", r: "#a8443a", k: "#241a18" }, rows: [
@@ -157,12 +172,263 @@ function openPhone(app = "home") {
   $("phone-box").classList.remove("hidden");
   phone.open = true;
   music.sfx("pop");
-  showApp(app);
+  showApp(app === "home" ? "lock" : app);
   phoneClock();
 }
 
 function phoneIsOpen() {
   return phone.open && !$("phone-box").classList.contains("hidden");
+}
+
+// ---------- how the phone looks: wallpapers, the Pal on it, the lock screen ----------
+// Kept in this browser only (localStorage), one per account, like the photo album
+
+const PHONE_WALLS = {
+  plum:    { name: "Plum",      css: "linear-gradient(#3a2c40, #6e4e30 70%, #8a5a3a)" },
+  night:   { name: "Night sky", css: "radial-gradient(circle at 20% 15%, #f4ead8 0 1px, transparent 2px) 0 0 / 37px 41px, radial-gradient(circle at 70% 60%, #e8c860 0 1px, transparent 2px) 0 0 / 53px 47px, linear-gradient(#101830, #2e2a4a)" },
+  forest:  { name: "Forest",    css: "linear-gradient(#2a3a24, #4e5a30 60%, #6e8a4a)" },
+  ocean:   { name: "Ocean",     css: "linear-gradient(#80aad8, #30506a 60%, #1c2a40)" },
+  sunset:  { name: "Sunset",    css: "linear-gradient(#e8a070, #c86a5a 45%, #5a3a4e)" },
+  berry:   { name: "Berry",     css: "linear-gradient(#d88a9a, #8a4a68)" },
+  mint:    { name: "Mint",      css: "linear-gradient(#c8e8d0, #8cc8a8)" },
+  cocoa:   { name: "Cocoa",     css: "linear-gradient(#8a5a3a, #3a2418)" },
+  snow:    { name: "Snow",      css: "radial-gradient(circle, #fff 0 2px, transparent 3px) 0 0 / 22px 22px, linear-gradient(#a8b8d0, #e0e8f0)" },
+  hearts:  { name: "Hearts",    css: "radial-gradient(circle at 35% 40%, #e88a9a 0 3px, transparent 4px) 0 0 / 28px 28px, radial-gradient(circle at 65% 40%, #e88a9a 0 3px, transparent 4px) 0 0 / 28px 28px, linear-gradient(#f4d8dc, #e8b0b8)" },
+  dots:    { name: "Dots",      css: "radial-gradient(circle, #e8c860 0 4px, transparent 5px) 0 0 / 26px 26px, #6a4a5e" },
+  stripes: { name: "Stripes",   css: "repeating-linear-gradient(45deg, #8cc8a8 0 14px, #f4ead8 14px 28px)" },
+  checks:  { name: "Picnic",    css: "repeating-conic-gradient(#c45a6a 0 25%, #f4ead8 0 50%) 0 0 / 32px 32px" },
+  rainbow: { name: "Rainbow",   css: "linear-gradient(#e88a9a, #e8c860, #8cc8a8, #80aad8, #a890c8)" },
+};
+
+const LOOK_DEFAULT = { lock: { wall: "night", photo: null }, home: { wall: "plum", photo: null }, pal: null, mood: "hi", battery: 100, batteryAt: 0 };
+
+function lookKey() {
+  return "pocket-pals-phone-" + (typeof albumOwner === "function" ? albumOwner() : "local");
+}
+
+function phoneLook() {
+  if (phone.look && phone.lookKey === lookKey()) return phone.look;
+  let look = null;
+  try { look = JSON.parse(localStorage.getItem(lookKey()) || "null"); } catch (e) {}
+  phone.look = { ...LOOK_DEFAULT, ...(look || {}) };
+  phone.lookKey = lookKey();
+  return phone.look;
+}
+
+function saveLook() {
+  try {
+    localStorage.setItem(lookKey(), JSON.stringify(phone.look));
+  } catch (e) {
+    toast("This browser is full, the photo didn't fit. Try a colour instead!");
+    phone.look.lock.photo = phone.look.home.photo = null;
+  }
+}
+
+// "none", or a sticker id. The default is the animal you're playing as
+function lookPal() {
+  const look = phoneLook();
+  if (look.pal === "none") return null;
+  const skin = look.pal && (state.skins || []).includes(look.pal) ? look.pal : state.pet.skin;
+  return skin + ":" + (STICKER_MOODS.some(m => m.id === look.mood) ? look.mood : "hi");
+}
+
+function paintPhoneWall(screen, which) {
+  const w = phoneLook()[which];
+  if (w.photo) {
+    screen.style.background = "url(" + w.photo + ") center / cover, #241a18";
+  } else {
+    screen.style.background = (PHONE_WALLS[w.wall] || PHONE_WALLS.plum).css;
+  }
+}
+
+// a pretend battery, just for fun: goes down while the phone is open, never runs out,
+// fills up again slowly while it's closed
+function batteryNow() {
+  const look = phoneLook();
+  const now = Date.now();
+  const mins = look.batteryAt ? (now - look.batteryAt) / 60000 : 0;
+  let b = look.battery;
+  b += phoneIsOpen() ? -mins / 1.5 : mins / 3;
+  b = Math.max(3, Math.min(100, b));
+  look.battery = b;
+  look.batteryAt = now;
+  return Math.round(b);
+}
+
+function showBattery() {
+  const b = batteryNow();
+  const box = $("phone-battery");
+  box.querySelector("b").textContent = b + "%";
+  const fill = box.querySelector("i");
+  fill.style.width = b + "%";
+  fill.style.background = b <= 15 ? "#c4504a" : b <= 35 ? "#e8c860" : "#8cc8a8";
+  saveLook();
+}
+
+function drawLock(screen) {
+  paintPhoneWall(screen, "lock");
+  const d = new Date();
+  const lock = pel("div", "phone-lock");
+  lock.append(pel("div", "phone-lock-time", String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0")));
+  lock.append(pel("div", "phone-lock-date", d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })));
+  const pal = lookPal();
+  if (pal) {
+    const img = pel("img", "phone-wall-pal");
+    img.src = stickerCanvas(pal, 96).toDataURL();
+    img.alt = "";
+    lock.append(img);
+  }
+  const notes = pel("div", "phone-lock-notes");
+  const note = text => notes.append(pel("div", "phone-lock-note", text));
+  if (phone.asks) note(phone.asks === 1 ? "Someone wants to be your friend" : phone.asks + " friend asks");
+  if (phone.unread) note(phone.unread === 1 ? "1 new message" : phone.unread + " new messages");
+  if (parcelsWaiting()) note("A parcel is at your door!");
+  for (const id of folkContacts()) {
+    const n = folkUnread(id);
+    if (n) note(FOLK[id].name + ": " + previewOf(folkLast(id)));
+  }
+  lock.append(notes);
+  lock.append(pel("div", "phone-lock-hint", "Tap to open"));
+  screen.append(lock);
+  screen.onclick = () => {
+    screen.onclick = null;
+    music.sfx("click");
+    showApp("home");
+  };
+}
+
+function drawSettings(screen) {
+  const look = phoneLook();
+  appHeader(screen, "Settings");
+  const body = pel("div", "phone-body");
+  screen.append(body);
+  const which = phone.settingsFor || "lock";
+
+  const tabs = pel("div", "phone-groups");
+  for (const [id, name] of [["lock", "Lock screen"], ["home", "Home screen"]]) {
+    tabs.append(phoneButton(name, () => { phone.settingsFor = id; showApp("settings"); }, "light small-btn" + (which === id ? " picked" : "")));
+  }
+  body.append(tabs);
+
+  const preview = pel("div", "phone-preview");
+  const w = look[which];
+  preview.style.background = w.photo ? "url(" + w.photo + ") center / cover" : (PHONE_WALLS[w.wall] || PHONE_WALLS.plum).css;
+  const pal = lookPal();
+  if (pal) {
+    const img = pel("img");
+    img.src = stickerCanvas(pal, 72).toDataURL();
+    preview.append(img);
+  }
+  body.append(preview);
+
+  body.append(pel("h4", null, "Wallpaper"));
+  const walls = pel("div", "phone-walls");
+  for (const [id, wall] of Object.entries(PHONE_WALLS)) {
+    const b = pel("button", "phone-wall-pick" + (!w.photo && w.wall === id ? " picked" : ""));
+    b.style.background = wall.css;
+    b.title = wall.name;
+    b.append(pel("span", null, wall.name));
+    b.onclick = () => {
+      look[which] = { wall: id, photo: null };
+      saveLook();
+      showApp("settings");
+    };
+    walls.append(b);
+  }
+  body.append(walls);
+  body.append(phoneButton(w.photo ? "Pick another photo" : "Use one of my photos", () => pickWallPhoto(which), "light"));
+  body.append(phoneButton("Same on both screens", () => {
+    look[which === "lock" ? "home" : "lock"] = { ...look[which] };
+    saveLook();
+    toast("Lock screen and home screen match now!");
+  }, "light"));
+
+  body.append(pel("h4", null, "Pal on the screen"));
+  const skins = pel("div", "phone-groups");
+  const none = phoneButton("None", () => { look.pal = "none"; saveLook(); showApp("settings"); }, "light small-btn" + (look.pal === "none" ? " picked" : ""));
+  skins.append(none);
+  for (const s of STICKER_SKINS.filter(s => (state.skins || []).includes(s))) {
+    const shown = look.pal !== "none" && (look.pal || state.pet.skin) === s;
+    const b = pel("button", "light small-btn phone-skin" + (shown ? " picked" : ""));
+    const c = document.createElement("canvas");
+    c.width = 20;
+    c.height = 22;
+    drawPal(c.getContext("2d"), s, 0, 5, "happy");
+    b.append(c);
+    b.title = SKINS[s].name;
+    b.onclick = () => { look.pal = s; saveLook(); showApp("settings"); };
+    skins.append(b);
+  }
+  body.append(skins);
+  if (look.pal !== "none") {
+    const moods = pel("div", "phone-sticker-grid");
+    const skin = (lookPal() || "dog:hi").split(":")[0];
+    for (const m of STICKER_MOODS) {
+      const b = pel("button", "phone-sticker-pick" + (look.mood === m.id ? " picked" : ""));
+      const img = pel("img");
+      img.src = stickerCanvas(skin + ":" + m.id, 72).toDataURL();
+      img.alt = m.word;
+      b.append(img);
+      b.onclick = () => { look.mood = m.id; saveLook(); showApp("settings"); };
+      moods.append(b);
+    }
+    body.append(moods);
+  }
+  body.append(pel("p", "phone-note", "Battery " + batteryNow() + "%. Don't worry, it never runs out and charges by itself while the phone is closed."));
+}
+
+// any album photo can be a wallpaper, camera ones too: it stays in this browser
+async function pickWallPhoto(which) {
+  let photos = [];
+  try {
+    photos = await albumList();
+  } catch (e) {}
+  if (!photos.length) {
+    toast("No photos yet. Take one with the Photo button first!");
+    return;
+  }
+  const over = pel("div", "phone-over");
+  const box = pel("div", "phone-menu");
+  box.append(pel("b", null, "Pick a photo"));
+  const grid = pel("div", "phone-photo-grid");
+  for (const p of photos.slice(0, 20)) {
+    const url = URL.createObjectURL(p.blob);
+    const cell = pel("button", "phone-photo-cell");
+    const img = pel("img");
+    img.src = url;
+    cell.append(img);
+    cell.onclick = async () => {
+      over.remove();
+      phoneLook()[which] = { wall: phoneLook()[which].wall, photo: await smallPhoto(url) };
+      saveLook();
+      showApp("settings");
+    };
+    grid.append(cell);
+  }
+  box.append(grid, phoneButton("Never mind", () => over.remove(), "light"));
+  over.append(box);
+  $("phone-screen").append(over);
+}
+
+// a phone screen is tall, so keep the middle of the photo, small enough for localStorage
+function smallPhoto(url) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const h = Math.min(480, img.height);
+      const w = Math.round(h * 9 / 16);
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d");
+      const sh = img.height;
+      const sw = sh * 9 / 16;
+      g.drawImage(img, (img.width - sw) / 2, 0, sw, sh, 0, 0, w, h);
+      resolve(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
 }
 
 function phoneClock() {
@@ -173,6 +439,7 @@ function phoneClock() {
   }
   const d = new Date();
   $("phone-clock").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  showBattery();
   setTimeout(phoneClock, 5000);
 }
 
@@ -182,7 +449,10 @@ function showApp(app, arg) {
   const screen = $("phone-screen");
   screen.className = "phone-screen app-" + app;
   screen.innerHTML = "";
+  screen.style.background = "";
+  screen.onclick = null;
   const draw = {
+    lock: drawLock, settings: drawSettings,
     home: drawPhoneHome, chat: drawFriends, talk: drawChat, town: drawChat,
     photos: drawPhotos, ads: drawAds, news: drawNews, parcels: drawParcels,
   }[app];
@@ -201,19 +471,21 @@ function appHeader(screen, title, back = "home") {
 // ---------- home screen ----------
 
 function drawPhoneHome(screen) {
+  paintPhoneWall(screen, "home");
   const wall = pel("div", "phone-wall");
-  const skin = state && state.pet ? state.pet.skin : "dog";
-  const pic = stickerCanvas(skin + ":hi", 96);
-  const img = pel("img", "phone-wall-pal");
-  img.src = pic.toDataURL();
-  img.alt = "";
-  wall.append(img);
+  const pal = lookPal();
+  if (pal) {
+    const img = pel("img", "phone-wall-pal");
+    img.src = stickerCanvas(pal, 96).toDataURL();
+    img.alt = "";
+    wall.append(img);
+  }
   screen.append(wall);
   const grid = pel("div", "phone-apps");
   for (const app of PHONE_APPS) {
     const b = pel("button", "phone-app");
     b.append(phoneIcon(app.id), pel("span", null, app.name));
-    const count = app.id === "chat" ? phone.unread + phone.asks : app.id === "parcels" ? parcelsWaiting() : 0;
+    const count = app.id === "chat" ? phone.unread + phone.asks + folkUnreadAll() : app.id === "parcels" ? parcelsWaiting() : 0;
     if (count > 0) b.append(pel("i", "phone-badge", String(count > 9 ? "9+" : count)));
     b.onclick = () => showApp(app.id);
     grid.append(b);
@@ -236,41 +508,137 @@ async function loadPhoneView() {
 
 function personRow(p, ...buttons) {
   const row = pel("div", "phone-person");
-  const c = document.createElement("canvas");
-  c.width = 32;
-  c.height = 32;
-  drawProfilePicture(c, p.card);
-  row.append(c);
+  if (p.avatar) {
+    const c = document.createElement("canvas");
+    c.width = 24;
+    c.height = 24;
+    c.getContext("2d").drawImage(p.avatar, 0, 0);
+    c.className = "phone-folk-face";
+    row.append(c);
+  } else {
+    const c = document.createElement("canvas");
+    c.width = 32;
+    c.height = 32;
+    drawProfilePicture(c, p.card);
+    row.append(c);
+  }
   const who = pel("div", "phone-who");
-  who.append(pel("b", null, p.card.name), pel("small", null, p.card.petName + ", level " + p.card.level));
+  who.append(pel("b", null, p.card.name), pel("small", null, p.preview != null ? p.preview : p.card.petName + ", level " + p.card.level));
   row.append(who);
   if (p.unread) row.append(pel("i", "phone-badge", String(p.unread)));
   for (const b of buttons) row.append(b);
   return row;
 }
 
+// ---------- profiles on the phone ----------
+
+function myPhoneCard() {
+  const p = myProfile();
+  const pet = state.pet;
+  return {
+    name: guest ? "You (guest)" : "You", petName: pet.name, avatar: p.avatar || pet.skin, frame: p.frame, motto: p.motto,
+    titleName: (titleChoices(state).find(t => t.id === p.title) || STARTER_TITLE).name,
+    level: levelFromXp(pet.xp), animals: state.skins.length,
+    visitors: Object.keys(pet.visitors).length, achievements: (state.milestones || []).length,
+    dye: (p.avatar || pet.skin) === pet.skin ? activeDye() : null, mine: true,
+  };
+}
+
+function showProfile(card) {
+  const over = pel("div", "phone-over");
+  const box = pel("div", "phone-menu phone-profile");
+  const big = document.createElement("canvas");
+  big.width = 32;
+  big.height = 32;
+  drawProfilePicture(big, card);
+  big.className = "phone-profile-pic";
+  box.append(big, profileCard(card));
+  if (card.mine && !guest) box.append(phoneButton("Change my profile", () => { over.remove(); openBox("profile-box"); fillProfile(); }, "big"));
+  box.append(phoneButton("Close", () => over.remove(), "light"));
+  over.append(box);
+  over.onclick = e => { if (e.target === over) over.remove(); };
+  $("phone-screen").append(over);
+}
+
+function myProfileRow() {
+  const card = myPhoneCard();
+  const row = personRow({ card, preview: card.titleName + " \u00b7 " + card.petName + ", level " + card.level });
+  row.classList.add("tap", "phone-me");
+  row.onclick = () => showProfile(card);
+  return row;
+}
+
+function previewOf(m) {
+  if (!m) return "";
+  const text = m.text || (m.phrase ? phraseText(m.phrase) : m.photo ? "Photo" : m.sticker ? "Sticker" : "");
+  return (m.mine ? "You: " : "") + text;
+}
+
 async function drawFriends(screen) {
-  appHeader(screen, "Friends");
-  if (needsAccount()) return signUpNote(screen, "Chatting with friends");
+  appHeader(screen, "Chats");
   const body = pel("div", "phone-body");
   screen.append(body);
-  body.append(pel("p", "phone-note", "Loading..."));
+  body.append(myProfileRow());
+
+  // the townsfolk, newest chat first
+  folkDailyTexts();
+  const folkRows = folkContacts().map(id => ({ id, last: folkLast(id) }))
+    .sort((a, b) => ((b.last && b.last.at) || 0) - ((a.last && a.last.at) || 0));
+  const folkBox = pel("div");
+  folkBox.append(pel("h4", null, "Townsfolk"));
+  for (const { id, last } of folkRows) {
+    const row = personRow({ card: folkCard(id), avatar: folkAvatar(id), unread: folkUnread(id), preview: previewOf(last) || FOLK[id].job });
+    row.classList.add("tap");
+    row.onclick = () => showApp("talk", "folk:" + id);
+    folkBox.append(row);
+  }
+  folkBox.append(pel("p", "phone-note", "Chat with someone in town and they get your number too."));
+
+  if (needsAccount()) {
+    body.append(folkBox);
+    body.append(pel("h4", null, "Friends"));
+    signUpNote(body, "Chatting with other players");
+    return;
+  }
+  const loading = pel("p", "phone-note", "Loading...");
+  body.append(loading, folkBox);
   try {
     await loadPhoneView();
   } catch (e) {
-    body.innerHTML = "";
-    body.append(pel("p", "phone-note", e.message));
+    loading.textContent = e.message;
     return;
   }
   if (phone.app !== "chat") return;
-  body.innerHTML = "";
+  loading.remove();
   const v = phone.view;
+  const top = pel("div");
 
+  if (v.askedMe.length) {
+    top.append(pel("h4", null, "Want to be your friend"));
+    for (const p of v.askedMe) {
+      top.append(personRow(p,
+        phoneButton("Yes", () => phoneDo(() => backend.phoneAnswer(p.code, true), "chat"), "big small-btn"),
+        phoneButton("No", () => phoneDo(() => backend.phoneAnswer(p.code, false), "chat"), "light small-btn")));
+    }
+  }
+  top.append(pel("h4", null, "Friends"));
+  top.prepend(myProfileRow());
+  body.firstChild.remove();
+  if (!v.friends.length) top.append(pel("p", "phone-note", "No friends yet. Add someone with their friend code below, or say hi in the Town chat!"));
+  for (const p of v.friends) {
+    const row = personRow(p);
+    row.classList.add("tap");
+    row.onclick = () => showApp("talk", p.code);
+    top.append(row);
+  }
+  body.prepend(top);
+
+  const more = pel("div");
+  more.append(pel("h4", null, "Add a friend"));
   const mine = pel("div", "phone-code");
   mine.append(pel("small", null, "My friend code"), pel("b", null, v.code));
   mine.append(pel("small", null, "Tell it to a friend you know, and they can add you."));
-  body.append(mine);
-
+  more.append(mine);
   const add = pel("div", "phone-add");
   const input = pel("input");
   input.placeholder = "Friend code";
@@ -279,38 +647,20 @@ async function drawFriends(screen) {
   input.spellcheck = false;
   input.oninput = () => (input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
   add.append(input, phoneButton("Add", () => phoneDo(() => backend.phoneAsk(input.value), "chat"), "big"));
-  body.append(add);
-
-  if (v.askedMe.length) {
-    body.append(pel("h4", null, "Want to be your friend"));
-    for (const p of v.askedMe) {
-      body.append(personRow(p,
-        phoneButton("Yes", () => phoneDo(() => backend.phoneAnswer(p.code, true), "chat"), "big small-btn"),
-        phoneButton("No", () => phoneDo(() => backend.phoneAnswer(p.code, false), "chat"), "light small-btn")));
-    }
-  }
-
-  body.append(pel("h4", null, "Friends"));
-  if (!v.friends.length) body.append(pel("p", "phone-note", "No friends yet. Add someone with their friend code, or say hi in the Town chat!"));
-  for (const p of v.friends) {
-    const row = personRow(p);
-    row.classList.add("tap");
-    row.onclick = () => showApp("talk", p.code);
-    body.append(row);
-  }
-
+  more.append(add);
   if (v.iAsked.length) {
-    body.append(pel("h4", null, "Waiting for a yes"));
+    more.append(pel("h4", null, "Waiting for a yes"));
     for (const p of v.iAsked) {
-      body.append(personRow(p, phoneButton("Cancel", () => phoneDo(() => backend.phoneUnfriend(p.code), "chat"), "light small-btn")));
+      more.append(personRow(p, phoneButton("Cancel", () => phoneDo(() => backend.phoneUnfriend(p.code), "chat"), "light small-btn")));
     }
   }
   if (v.blocked.length) {
     const d = pel("details", "phone-blocked");
     d.append(pel("summary", null, "Blocked (" + v.blocked.length + ")"));
     for (const p of v.blocked) d.append(personRow(p, phoneButton("Unblock", () => phoneDo(() => backend.phoneUnblock(p.code), "chat"), "light small-btn")));
-    body.append(d);
+    more.append(d);
   }
+  body.append(more);
 }
 
 // runs a phone call to the database, shows its message and draws the app again
@@ -337,7 +687,8 @@ function drawChat(screen, code) {
   phone.messages = [];
   const head = appHeader(screen, town ? "Town chat" : "...", town ? "home" : "chat");
   if (town && needsAccount()) return signUpNote(screen, "The town chat");
-  if (!town) {
+  const folkId = !town && String(code).startsWith("folk:") ? code.slice(5) : null;
+  if (!town && !folkId) {
     const more = phoneButton("...", () => friendMenu(), "light phone-more");
     more.title = "More";
     head.append(more);
@@ -350,7 +701,7 @@ function drawChat(screen, code) {
   phone.draft = { phrase: null, sticker: null, photo: phone.draft.photo && !town ? phone.draft.photo : null };
   fillDraft();
   refreshChat(true);
-  phone.poll = setInterval(() => refreshChat(false), online ? 5000 : 2000);
+  phone.poll = setInterval(() => refreshChat(false), online && !folkId ? 5000 : 1500);
 }
 
 function stopChatPoll() {
@@ -363,7 +714,9 @@ async function refreshChat(first) {
   const who = phone.chatWith;
   let r;
   try {
-    r = who === "town" ? await backend.phoneTown() : await backend.phoneChat(who);
+    r = who === "town" ? await backend.phoneTown()
+      : who.startsWith("folk:") ? folkChatView(who.slice(5))
+      : await backend.phoneChat(who);
   } catch (e) {
     if (first) toast(e.message);
     if (first && who !== "town") showApp("chat");
@@ -391,6 +744,7 @@ function showMessages(r) {
   if (nearBottom || !last) list.scrollTop = list.scrollHeight;
   if (lastNew > last && last > 0 && !r.messages[r.messages.length - 1].mine) music.sfx("pop");
   if (phone.chatWith !== "town") loadUnread();
+  phoneDot();
 }
 
 function messageBubble(m, fresh) {
@@ -403,12 +757,16 @@ function messageBubble(m, fresh) {
     c.height = 32;
     drawProfilePicture(c, m.card);
     who.append(c, pel("b", null, m.card.name));
+    who.onclick = e => {
+      e.stopPropagation();
+      showProfile(m.card);
+    };
     b.append(who);
   }
   if (m.photo) {
     const img = pel("img", "phone-photo");
     img.alt = "A photo";
-    phonePhotoUrl(m.photo).then(url => {
+    (typeof m.photo === "string" ? Promise.resolve(m.photo) : phonePhotoUrl(m.photo)).then(url => {
       if (url) img.src = url;
       else img.replaceWith(pel("small", null, "(photo is gone)"));
     });
@@ -424,8 +782,9 @@ function messageBubble(m, fresh) {
     b.append(s);
   }
   if (m.phrase) b.append(pel("p", "phone-text", phraseText(m.phrase)));
+  if (m.text) b.append(pel("p", "phone-text", m.text));
   b.append(pel("small", "phone-time", new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
-  if (!m.mine) b.onclick = () => messageMenu(m);
+  if (!m.mine && !String(phone.chatWith).startsWith("folk:")) b.onclick = () => messageMenu(m);
   return b;
 }
 
@@ -465,6 +824,7 @@ function phoneMenu(title, items) {
 function messageMenu(m) {
   if (phone.chatWith === "town") {
     phoneMenu(m.card ? m.card.name : "Someone", [
+      ["See profile", () => m.card && showProfile(m.card)],
       ["Ask to be friends", () => phoneDo(() => backend.phoneAskTown(m.id))],
       ["Block them", () => {
         if (!confirm("Block them? You won't see each other's messages any more.")) return;
@@ -481,6 +841,7 @@ function friendMenu() {
   const f = phone.friend;
   if (!f) return;
   phoneMenu(f.card.name + " (" + f.card.petName + ")", [
+    ["See profile", () => showProfile(f.card)],
     ["Stop being friends", () => {
       if (!confirm("Stop being friends with " + f.card.name + "?")) return;
       phoneDo(() => backend.phoneUnfriend(f.code), "chat");
@@ -612,7 +973,7 @@ async function sendDraft() {
   const { phrase, sticker, photo } = phone.draft;
   if (!phrase && !sticker && !photo) return;
   const to = phone.chatWith === "town" ? null : phone.chatWith;
-  const r = await phoneDo(() => backend.phoneSend(to, phrase, sticker, photo));
+  const r = await phoneDo(async () => String(to).startsWith("folk:") ? folkSend(to.slice(5), phrase, sticker, photo) : backend.phoneSend(to, phrase, sticker, photo));
   if (!r) return;
   phone.draft = { phrase: null, sticker: null, photo: null };
   fillDraft();
@@ -667,7 +1028,7 @@ function photoMenu(p, url, sendTo) {
     return;
   }
   const send = async code => {
-    if (needsAccount()) return toast("Sign up to send photos to friends!");
+    if (needsAccount() && !String(code).startsWith("folk:")) return toast("Sign up to send photos to friends!");
     phone.draft = { phrase: null, sticker: null, photo: await blobToDataUrl(p.share) };
     showApp("talk", code);
   };
@@ -812,24 +1173,83 @@ function phoneAds() {
   return ads.map((a, i) => [((i + 1) * 2654435761 + day * 97) % 1000, a]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 }
 
+// who posts what on Pawgram: a townsfolk id, or a shop account
+const PAWGRAM_BY = {
+  "Secret code": "@pocketpals", "You have it!": "@pocketpals", "Shh!": "@pocketpals", "Rumour": "@pocketpals",
+  Boutique: "keeper", Salon: "alpaca", "Café": "bear", "Half price": "cashier", Christmas: "hedgehog",
+  Market: "@townmarket", Yours: "@pixelpaws", "Save up": "@pixelpaws", Pond: "frog",
+};
+
+const PAWGRAM_CHATTY = ["goose", "otter", "lamb", "owl", "ferret", "rabbit", "doctor"];
+
+function pawgramPosts() {
+  const day = Math.floor(Date.now() / 86400000);
+  const posts = phoneAds().map(a => ({ ...a, by: PAWGRAM_BY[a.tag] || "@pocketpals" }));
+  // a few townsfolk just post about their day
+  for (let i = 0; i < 3; i++) {
+    const id = PAWGRAM_CHATTY[(day + i * 3) % PAWGRAM_CHATTY.length];
+    const f = FOLK_PHONE[id];
+    posts.splice(1 + i * 3, 0, {
+      by: id, title: "", text: f.texts[(day + i) % f.texts.length], color: "#4a3a30",
+      pic: g => {
+        g.imageSmoothingEnabled = false;
+        g.drawImage(folkAvatar(id), 0, 0, 24, 24, 20, 0, 36, 36);
+      },
+    });
+  }
+  return posts.map((p, i) => ({ ...p, key: day + ":" + i + ":" + (p.title || p.by) }));
+}
+
 function drawAds(screen) {
-  appHeader(screen, "Ads");
+  appHeader(screen, "Pawgram");
   const body = pel("div", "phone-body phone-feed");
   screen.append(body);
-  for (const a of phoneAds()) {
+  const look = phoneLook();
+  look.likes = look.likes || {};
+  const me = pel("div", "phone-ad phone-me-card");
+  me.append(pel("small", null, "Your profile"), myProfileRow());
+  body.append(me);
+  pawgramPosts().forEach((a, i) => {
     const card = pel("div", "phone-ad");
+    const head = pel("div", "phone-post-head");
+    const folk = FOLK[a.by] && FOLK_PHONE[a.by] && folkInSeason(a.by) ? a.by : null;
+    const face = document.createElement("canvas");
+    face.width = 24;
+    face.height = 24;
+    face.className = "phone-folk-face";
+    if (folk) face.getContext("2d").drawImage(folkAvatar(folk), 0, 0);
+    else {
+      px(face.getContext("2d"), 0, 0, 24, 24, "#d8b060");
+      drawPal(face.getContext("2d"), a.by === "@townmarket" ? "cat" : state.pet.skin, 2, 6, "happy");
+    }
+    const handle = folk ? "@" + FOLK[folk].name.toLowerCase().replace(/[^a-z]/g, "") : a.by;
+    head.append(face, pel("b", null, handle), pel("small", null, (1 + (i * 7) % 11) + "h"));
+    card.append(head);
     const c = document.createElement("canvas");
     c.width = 64;
     c.height = 36;
     const g = c.getContext("2d");
     px(g, 0, 0, 64, 36, a.color);
-    for (let i = 0; i < 64; i += 8) px(g, i, 33, 4, 3, "rgba(255,255,255,0.08)");
+    for (let x = 0; x < 64; x += 8) px(g, x, 33, 4, 3, "rgba(255,255,255,0.08)");
     a.pic(g);
     card.append(c);
-    card.append(pel("span", "phone-tag", a.tag), pel("b", null, a.title), pel("p", null, a.text));
+    const likes = 3 + ((i * 37 + Math.floor(Date.now() / 86400000) * 11) % 90);
+    const liked = !!look.likes[a.key];
+    const heart = phoneButton((liked ? "\u2665 " : "\u2661 ") + (likes + (liked ? 1 : 0)), () => {
+      look.likes[a.key] = !look.likes[a.key];
+      if (look.likes[a.key]) music.sfx("pop");
+      saveLook();
+      const on = look.likes[a.key];
+      heart.textContent = (on ? "\u2665 " : "\u2661 ") + (likes + (on ? 1 : 0));
+      heart.classList.toggle("liked", on);
+    }, "light phone-like" + (liked ? " liked" : ""));
+    card.append(heart);
+    const cap = pel("p");
+    cap.append(pel("b", null, handle + " "), (a.title ? a.title + " " : "") + a.text);
+    card.append(cap);
     if (a.button) card.append(phoneButton(a.button[0], a.button[1], "big small-btn"));
     body.append(card);
-  }
+  });
 }
 
 // ---------- news ----------
@@ -905,7 +1325,10 @@ function drawParcels(screen) {
 // ---------- the red dot on the Phone button ----------
 
 function phoneDot() {
-  const n = phone.unread + phone.asks + parcelsWaiting();
+  const folkNew = typeof folkUnreadAll === "function" ? folkUnreadAll() : 0;
+  if (phone.folkSeen != null && folkNew > phone.folkSeen && !phoneIsOpen()) toast("Someone in town texted you! Look on your phone");
+  phone.folkSeen = folkNew;
+  const n = phone.unread + phone.asks + parcelsWaiting() + folkNew;
   $("phone-dot").classList.toggle("hidden", n === 0);
 }
 
