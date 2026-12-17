@@ -1022,7 +1022,7 @@ async function unlockPremium(id) {
   refreshPanel();
   music.sfx("chime");
   const p = PREMIUM[id];
-  showPopup(p.name + " unlocked!", p.home
+  filmThenPopup("unlock", { id }, p.name + " unlocked!", p.home
     ? "It's yours! Walk right from the bedroom to get there, it has its own wallpaper, floor and furniture spots in the Shop."
     : "It's yours! Find it on the Map, at the bottom.", state.pet.skin, "heart");
   goToPremium(id, true);

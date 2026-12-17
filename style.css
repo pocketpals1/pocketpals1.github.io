@@ -234,6 +234,22 @@ select { font: inherit; padding: 4px; }
 #dream-caption { min-height: 3.2em; margin: 8px 4px; font-style: italic; opacity: 0; transition: opacity 0.25s; }
 #dream-caption.show { opacity: 1; }
 .dream-film .row { justify-content: center; }
+
+/* little films that play now and then */
+#film {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(20, 12, 8, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.film-card { width: min(92vw, 560px); text-align: center; }
+.film-card h2 { margin: 0 0 8px; font-size: 1.1em; color: #e8c860; }
+#film-canvas { display: block; width: 100%; border: 3px solid #efe4d0; box-shadow: 0 0 18px rgba(232, 200, 96, 0.25); }
+#film-caption { min-height: 2.6em; margin: 10px 4px 6px; font-style: italic; }
+.film-list { flex-wrap: wrap; justify-content: center; }
 .visitor-row { display: flex; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid #5a4636; }
 .visitor-row canvas { width: 72px; border: none; background: #4a3a30; flex: none; }
 .visitor-row p { margin: 2px 0 0; }

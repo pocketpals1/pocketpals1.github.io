@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.50",
+    on: "2026-12-17",
+    items: [
+      "Little films! The first time you go somewhere new on the Map a short film plays, and sometimes when you come back too",
+      "Finish all of today's quests, reach a new level, unlock a new animal or a new room and you get a film too",
+      "Watch them again in the scrapbook, under Little films. Tap Skip if you're in a hurry",
+    ],
+  },
+  {
     version: "1.49",
     on: "2026-12-17",
     items: [

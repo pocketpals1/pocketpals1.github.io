@@ -87,7 +87,7 @@ function surpriseCanStart() {
 }
 
 function windowOpen() {
-  return !!document.querySelector(".box:not(.hidden)") || !$("popup").classList.contains("hidden");
+  return !!document.querySelector(".box:not(.hidden)") || !$("popup").classList.contains("hidden") || !$("film").classList.contains("hidden");
 }
 
 function startSurprise(kind) {

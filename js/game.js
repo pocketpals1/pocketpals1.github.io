@@ -1778,7 +1778,10 @@ function travel(id) {
   if (busy || talk || pal.anim || outsideBusy()) return;
   if (PREMIUM[id] && !hasPlace(id)) return openBox("premium-box");
   $("loading").classList.remove("hidden", "fade");
-  showLoading(new Promise(done => setTimeout(done, 900)), TRAVEL_TEXTS[id] || PLACES[id].travel, state.pet.skin, () => goToRoom(door));
+  showLoading(new Promise(done => setTimeout(done, 900)), TRAVEL_TEXTS[id] || PLACES[id].travel, state.pet.skin, () => {
+    goToRoom(door);
+    arrivalFilm(id);
+  });
 }
 
 // which part of the supermarket the shelves window shows: food, bakery or gifts
@@ -2089,7 +2092,8 @@ $("quests-claim").onclick = async () => {
   fillQuests();
   let text = "You got " + result.sparkles + " Sparkles.";
   if (result.bonus) text += " All quests done, so there's a bonus too, plus " + questInfo.bonus.count + " " + foodName(result.food) + " in the fridge!";
-  showPopup(result.bonus ? "All quests done!" : "Quest prize!", text, state.pet.skin);
+  if (result.bonus) filmThenPopup("quests", {}, "All quests done!", text, state.pet.skin);
+  else showPopup("Quest prize!", text, state.pet.skin);
   music.sfx("chime");
 };
 
@@ -2446,6 +2450,7 @@ function fillScrapbook() {
     });
   }
 
+  fillFilmList();
   bookStyleCards($("book-style-list"));
 }
 
@@ -2488,7 +2493,7 @@ $("redeem-btn").onclick = async () => {
   const animal = SKINS[result.skin].name;
   if (result.kind === "skin") {
     const rare = SKINS[result.skin].secret ? " It's a super rare one!" : "";
-    showPopup("New animal!", "You unlocked the " + animal + "." + rare + " Find it in Skins.", result.skin);
+    filmThenPopup("newfriend", { skin: result.skin }, "New animal!", "You unlocked the " + animal + "." + rare + " Find it in Skins.", result.skin);
   } else {
     const money = currencyName(result.skin);
     showPopup("+" + result.amount + " " + money + "!",
@@ -2525,7 +2530,7 @@ function showLevelUp(from, to) {
   const unlocked = Object.values(ITEMS).filter(i => i.minLevel > from && i.minLevel <= to);
   if (unlocked.length) text += " New in the shops: " + unlocked.map(i => i.name).join(", ") + ".";
   text += " Next level gives " + levelReward(to + 1) + " Sparkles.";
-  showPopup("Level up!", text, state.pet.skin);
+  filmThenPopup("levelup", { level: to }, "Level up!", text, state.pet.skin);
   pal.hop = 0.4;
 }
 
