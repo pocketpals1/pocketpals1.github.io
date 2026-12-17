@@ -2630,4 +2630,5 @@ function showLoading(work, texts = LOADING_TEXTS, skin = "dog", onDone = null) {
 }
 
 showLoading(start());
-requestAnimationFrame(loop);
+// the scripts after this one (hotspots, market, photo...) must be loaded before the first frame draws
+document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(loop));
