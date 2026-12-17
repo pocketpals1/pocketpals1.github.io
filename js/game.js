@@ -912,6 +912,7 @@ function drawHome() {
     return;
   }
   if (ROOM_ORDER.includes(room)) drawRoomArrows(ctx, ROOM_ORDER.indexOf(room));
+  drawHotspotHints(ctx);
   drawTourHighlight(ctx);
 
   const need = needBubbleIcon(stats);
@@ -2162,6 +2163,7 @@ function loop(now) {
   lastTime = now;
 
   if (minigame) {
+    canvas.style.cursor = "";
     // the game waits while its how-to-play cards are open
     if (!tourActive()) minigame.update(dt);
     minigame.draw(ctx);
