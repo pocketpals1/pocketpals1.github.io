@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.33",
+    on: "2026-12-17",
+    items: [
+      "The paw spa, ribbon bar and other new town rooms got a makeover to match the rest of the game",
+      "Their windows show the real sky and weather, and you can tap the curtains",
+    ],
+  },
+  {
     version: "1.32",
     on: "2026-12-17",
     items: [
