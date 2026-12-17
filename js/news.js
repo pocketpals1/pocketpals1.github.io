@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.47",
+    on: "2026-12-17",
+    items: [
+      "Quiet Shelves is trickier: shelves fill from left to right, only the blinking gap takes a book",
+      "More books nobody needs ride the belt, and the mouse comes more often and runs faster with your book",
+    ],
+  },
+  {
     version: "1.46",
     on: "2026-12-17",
     items: [

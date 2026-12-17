@@ -403,7 +403,7 @@ class QuietShelves extends TownGame {
     this.flying = [];
     this.sparks = [];
     this.mouse = null;
-    this.mouseIn = 7 / this.fast;
+    this.mouseIn = 4 / this.fast;
   }
 
   newRow() {
@@ -420,24 +420,26 @@ class QuietShelves extends TownGame {
     return 1 + r * 11;
   }
 
-  // gaps still waiting, minus the ones a flying book is already heading to
+  // shelves fill from left to right, so each shelf takes only its first open gap (the blinking one).
+  // A gap a book is already flying to doesn't count, the next one along takes over
   openGaps() {
     const out = [];
     this.rows.forEach((row, r) => {
       if (row.done > 0) return;
-      row.slots.forEach((s, i) => {
-        if (s.open && !this.flying.some(f => f.r === r && f.i === i)) out.push({ r, i, color: s.color });
-      });
+      const i = row.slots.findIndex((s, i) => s.open && !this.flying.some(f => f.r === r && f.i === i));
+      if (i >= 0) out.push({ r, i, color: row.slots[i].color });
     });
     return out;
   }
 
   // mostly books someone needs, so there's always something to do
+  // higher levels send more books nobody needs yet, so you have to look before you tap
   nextColor() {
-    if (Math.random() < 0.06) return GOLD_BOOK;
+    if (Math.random() < 0.04) return GOLD_BOOK;
     const gaps = this.openGaps();
-    if (gaps.length && Math.random() < 0.75) return tgPick(gaps).color;
-    return Math.floor(Math.random() * this.colors);
+    if (gaps.length && Math.random() < 0.6 - (this.level - 1) * 0.05) return tgPick(gaps).color;
+    const others = [...Array(this.colors).keys()].filter(c => !gaps.some(g => g.color === c));
+    return others.length ? tgPick(others) : Math.floor(Math.random() * this.colors);
   }
 
   tap(x, y) {
@@ -484,8 +486,8 @@ class QuietShelves extends TownGame {
     const speed = (12 + Math.min(10, this.played() * 0.25)) * this.fast;
     this.spawn -= dt;
     const last = this.belt[this.belt.length - 1];
-    if (this.spawn <= 0 && (!last || last.x < 116)) {
-      this.spawn = (1.1 + Math.random() * 0.6) / this.fast;
+    if (this.spawn <= 0 && (!last || last.x < 118)) {
+      this.spawn = (0.75 + Math.random() * 0.4) / this.fast;
       this.belt.push({ color: this.nextColor(), x: 128, wiggle: 0 });
     }
     for (const b of this.belt) {
@@ -525,7 +527,7 @@ class QuietShelves extends TownGame {
       if (this.mouseIn <= 0) this.mouse = { x: -10, book: null, scared: false };
     } else {
       const m = this.mouse;
-      m.x += (m.scared ? 60 : 28 + speed) * dt;
+      m.x += (m.scared ? 60 : m.book !== null ? 34 + speed + this.level * 4 : 28 + speed) * dt;
       if (m.book === null && !m.scared) {
         const grab = this.belt.find(b => Math.abs(b.x - m.x - 4) < 4);
         if (grab) {
@@ -539,7 +541,7 @@ class QuietShelves extends TownGame {
           this.pops.push({ icon: "stink", x: 120, y: BELT_Y - 8, life: 0.6 });
         }
         this.mouse = null;
-        this.mouseIn = (6 + Math.random() * 4) / this.fast;
+        this.mouseIn = (3.5 + Math.random() * 3) / this.fast;
       }
     }
   }
@@ -548,6 +550,7 @@ class QuietShelves extends TownGame {
     drawLibrary(ctx);
     this.dim(ctx);
     // the shelves with their gaps
+    const active = this.openGaps();
     this.rows.forEach((row, r) => {
       const y = this.rowY(r);
       px(ctx, 3, y, 74, 11, "#3e2a1a");
@@ -558,10 +561,12 @@ class QuietShelves extends TownGame {
           drawShelfBook(ctx, s.color, x, y);
           return;
         }
-        const blink = Math.floor(performance.now() / 400) % 2;
+        const next = active.some(g => g.r === r && g.i === i);
         px(ctx, x, y, 7, 10, "#1e1410");
-        px(ctx, x, y + 8, 7, 2, SHELF_COLORS[s.color]);
-        if (blink) px(ctx, x + 2, y + 3, 3, 3, SHELF_COLORS[s.color]);
+        if (next) {
+          px(ctx, x, y + 8, 7, 2, SHELF_COLORS[s.color]);
+          if (Math.floor(performance.now() / 300) % 2) px(ctx, x + 2, y + 3, 3, 3, SHELF_COLORS[s.color]);
+        } else px(ctx, x + 1, y + 9, 5, 1, SHELF_COLORS[s.color]);
       });
       if (row.done > 0 && Math.floor(row.done * 10) % 2) px(ctx, 3, y, 74, 10, "rgba(244,232,160,0.45)");
     });
@@ -1033,12 +1038,12 @@ Object.assign(GAMES, {
   },
   library: {
     name: "Quiet Shelves", place: "library",
-    tutorial: "Returned books ride along the belt at the bottom. The shelves have empty gaps, each with a coloured mark. Tap a book and it flies into a gap of the same colour. " +
-      "Fill every gap on a shelf for a big bonus. Golden books fit any gap. A cheeky mouse runs off with books, tap it to make it drop them. Books that fall off the end break your streak.",
+    tutorial: "Returned books ride along the belt at the bottom. Each shelf fills from left to right: only its blinking gap takes a book, and it has to be the same colour. Tap a book and it flies there. " +
+      "Tapping a book nobody needs costs 3 points. Fill every gap on a shelf for a big bonus. Golden books fit any gap. A cheeky mouse runs off with books, tap it to make it drop them. Books that fall off the end break your streak.",
     make: (skin, outfit, onEnd, level) => new QuietShelves(skin, outfit, onEnd, level),
     guide: [
       { title: "Quiet Shelves", text: "Returned books ride along this belt. Tap one before it falls off the end!", box: { x: 0, y: 52, w: 128, h: 20 } },
-      { title: "Fill the gaps", text: "The book flies into an empty gap with the same colour mark. Fill a whole shelf for a big bonus.", box: { x: 2, y: 0, w: 76, h: 46 } },
+      { title: "Fill the gaps", text: "Shelves fill from left to right. Only the blinking gap on each shelf takes a book of its colour. Fill a whole shelf for a big bonus.", box: { x: 2, y: 0, w: 76, h: 46 } },
       { title: "Watch out", text: "Golden books fit any gap. A cheeky mouse grabs books, tap it to make it drop one. Quick books in a row give extra points." },
     ],
   },
