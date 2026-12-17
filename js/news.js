@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.39",
+    on: "2026-12-17",
+    items: [
+      "Snow and rain in the attic, observatory and spa windows fall gently, like in the rest of the house",
+    ],
+  },
+  {
     version: "1.38",
     on: "2026-12-17",
     items: [

@@ -301,7 +301,18 @@ function drawSky(ctx, x, y, w, h) {
     px(ctx, x + w / 4, y + h / 3, 8, 2, "#d8dcd8");
     px(ctx, x + w / 4 + 2, y + h / 3 - 1, 4, 1, "#d8dcd8");
   }
-  drawWeather(ctx, { x, y, w, h });
+  // the glass wall of the greenhouse is as big as the garden, so it gets the garden's weather.
+  // smaller windows get the same slow flakes as the windows in the rest of the house
+  if (w * h >= 2000) return drawWeather(ctx, { x, y, w, h });
+  const weather = weatherNow();
+  if (weather !== "rain" && weather !== "snow") return;
+  const rain = weather === "rain";
+  const t = performance.now() / 1000;
+  for (let i = 0; i < Math.max(7, Math.round(w * h / 40)); i++) {
+    const fx = Math.abs(i * 7 + (rain ? 0 : Math.round(Math.sin(t + i)))) % w;
+    const fy = Math.floor((i * 5 + t * (rain ? 18 : 5)) % (h - 1));
+    px(ctx, x + fx, y + fy, 1, rain ? 2 : 1, rain ? "#a8bccc" : "#f4f0ec");
+  }
 }
 
 function drawPremiumRoom(ctx, id, decor) {
@@ -326,7 +337,7 @@ function drawAttic(ctx, decor) {
   px(ctx, 126, 30, 2, 20, "#3e2a1a");
   px(ctx, 30, 0, 68, 3, "#4a3220");
   // the round window
-  drawSky(ctx, 58, 6, 14, 14);
+  drawWindowSky(ctx, 58, 6, 14, 14);
   px(ctx, 56, 4, 18, 2, "#3e2a1a"); px(ctx, 56, 20, 18, 2, "#3e2a1a");
   px(ctx, 56, 4, 2, 18, "#3e2a1a"); px(ctx, 72, 4, 2, 18, "#3e2a1a");
   px(ctx, 64, 6, 1, 14, "#3e2a1a"); px(ctx, 58, 13, 14, 1, "#3e2a1a");
@@ -793,7 +804,7 @@ function drawSpa(ctx) {
   px(ctx, 0, 30, 128, 16, "#7a8a7a");
   for (let x = 0; x < 128; x += 10) px(ctx, x, 30, 1, 16, "#6a7a6a");
   // round window with the weather
-  drawSky(ctx, 22, 6, 16, 16);
+  drawWindowSky(ctx, 22, 6, 16, 16);
   px(ctx, 20, 4, 20, 2, "#5e4430"); px(ctx, 20, 22, 20, 2, "#5e4430");
   px(ctx, 20, 4, 2, 20, "#5e4430"); px(ctx, 38, 4, 2, 20, "#5e4430");
   px(ctx, 29, 6, 2, 16, "#5e4430");
