@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.7",
+    on: "2026-12-17",
+    items: [
+      "Six new places on the Map: a café, a pet salon, a library, a pond, a boutique and a vet",
+      "The boutique has clothes you can't get anywhere else",
+      "Move your furniture anywhere! Open the Shop and tap Move furniture around",
+    ],
+  },
+  {
     version: "1.6",
     on: "2026-12-17",
     items: [
