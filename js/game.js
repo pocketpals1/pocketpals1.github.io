@@ -1818,6 +1818,8 @@ function placePointerDown(x, y) {
     return;
   } else if (PREMIUM[room] && premiumPointerDown(x, y)) {
     return;
+  } else if (isBigRoom(room) && screenPointerDown(x, y)) {
+    return;
   }
   if (kind) return doIt(kind);
   if (overPal(x, y)) tickle();

@@ -31,13 +31,13 @@ const PREMIUM = {
   },
   arcade: {
     home: false, name: "Pixel Paws arcade", price: 3000, level: 7, tune: "arcade",
-    about: "A shiny arcade on the Map with game machines, a claw machine and a dance mat.",
+    about: "A huge arcade on the Map with five rooms: game machines and a claw machine, a prize counter, race cars and air hockey, a ball pit and tube slide, and a snack bar.",
     hint: "Tap a game machine to play, the claw machine to grab a candy or the dance mat to dance.",
     travel: ["Walking to the arcade...", "Hearing the beeps...", "Here we are!"],
   },
   spa: {
     home: false, name: "Moonpetal spa", price: 4000, level: 12, tune: "spa",
-    about: "The fanciest place in town: a hot spring, a mud bath, massages and a steam room.",
+    about: "The fanciest place in town, with five rooms: a hot spring and massages, a warm pool with a water slide, a rose petal bath, a tea lounge with a hammock and a moon garden with a hot tub.",
     hint: "Tap the hot spring, the mud bath, the massage table or the steam room door. Tap Mrs. Puddle the frog to chat.",
     travel: ["Walking to the spa...", "Smelling flowers...", "Here we are!"],
   },

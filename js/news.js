@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.42",
+    on: "2026-12-17",
+    items: [
+      "The arcade and the spa are way bigger now, five rooms each! Walk right when you get there",
+      "Arcade: prize wheel, race cars, air hockey, skee-ball, a ball pit, a tube slide and a snack bar",
+      "Spa: a warm pool with a water slide, a rose petal bath, a tea lounge with a hammock and a moon garden with a hot tub",
+    ],
+  },
+  {
     version: "1.41",
     on: "2026-12-17",
     items: [
