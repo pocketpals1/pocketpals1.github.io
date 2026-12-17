@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "",
+    on: "2026-12-17",
+    items: [
+      "New Santa hat on the loading screen! It's smaller and sits right between your Pal's ears, like the other hats",
+    ],
+  },
+  {
     version: "1.55",
     on: "2026-12-17",
     items: [

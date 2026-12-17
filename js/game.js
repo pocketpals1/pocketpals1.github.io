@@ -2714,19 +2714,16 @@ const XMAS_LOADING_TEXTS = ["Hanging the stockings...", "Lighting the lanterns..
 
 // at Christmas every Pal on the loading screen gets a Santa hat, the first one is the cat
 const SANTA_HAT = {
-  x: 0, y: -6,
-  colors: { k: "#4a2420", r: "#b0362c", R: "#d8584a", w: "#f4ead8", W: "#c8bcaa" },
+  x: 4, y: -5,
+  colors: { r: "#b0362c", R: "#d8584a", D: "#8a2a24", w: "#f4ead8", W: "#c8bcaa" },
   rows: [
-    "...............kkk..",
-    "..........kkkkkwwwk.",
-    ".......kkkrrrrkwwWk.",
-    ".....kkrRRrrrrrkkk..",
-    "...kkrRRrrrrrrrrk...",
-    "..krRRrrrrrrrrrrrk..",
-    ".krRrrrrrrrrrrrrrrk.",
-    "kwwwwwwwwwwwwwwwwwwk",
-    "kwWwwwwWwwwwwWwwwWwk",
-    ".kkkkkkkkkkkkkkkkkk.",
+    ".........ww.",
+    ".......DDwW.",
+    ".....rrrD...",
+    "...rRRrrrD..",
+    "..rRrrrrrrr.",
+    ".wwwwwwwwww.",
+    ".WwwWwwWwwW.",
   ],
 };
 
