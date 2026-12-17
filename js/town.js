@@ -4,22 +4,22 @@
 
 Object.assign(PLACES, {
   cafe:     { name: "Crumb Café", tune: "cafe",
-              hint: "Tap the cake cabinet, the cocoa machine or the cookie jar for a treat. Tap a table to sit down or Barley the baker to chat.",
+              hint: "Tap the cake cabinet, the cocoa machine or the cookie jar for a treat. Tap a table to sit down or Barley the baker to chat. The menu board starts Café Rush, help serve the guests!",
               travel: ["Walking to the café...", "Smelling fresh bread...", "Here we are!"] },
   salon:    { name: "Fluff & Puff salon", tune: "salon",
-              hint: "Tap the tub for a wash, the dryer for a fluff up, the brushes for a brush. The colour cabinet has fur dye that lasts a day. The mirror lets you change your look.",
+              hint: "Tap the tub for a wash, the dryer for a fluff up, the brushes for a brush. The colour cabinet has fur dye that lasts a day. The mirror lets you change your look. Tap the scissors sign to play Fluff & Puff.",
               travel: ["Walking to the salon...", "Hearing the hair dryers...", "Here we are!"] },
   library:  { name: "Library", tune: "library",
-              hint: "Tap the shelves to read a story, the beanbag for a quiet rest or Mrs. Inkwing the owl to chat. Shh!",
+              hint: "Tap the shelves to read a story, the beanbag for a quiet rest or Mrs. Inkwing the owl to chat. The book cart starts Quiet Shelves. Shh!",
               travel: ["Walking to the library...", "Tiptoeing in...", "Here we are!"] },
   pond:     { name: "Willow pond", tune: "pond", outdoor: true,
               hint: "Tap the dock to go fishing, the water to paddle, the blanket for a picnic or the pebbles to look for treasure.",
               travel: ["Walking to the pond...", "Hearing the frogs...", "Here we are!"] },
   boutique: { name: "Moth & Velvet boutique", tune: "boutique",
-              hint: "Tap the rack for clothes you can only get here. The fitting room opens your Wardrobe. Tap the mirror spot to twirl.",
+              hint: "Tap the rack for clothes you can only get here. The fitting room opens your Wardrobe. Tap the mirror spot to twirl. Dress the mannequin to play Outfit Match.",
               travel: ["Walking to the boutique...", "Window shopping...", "Here we are!"] },
   vet:      { name: "Paw & Claw clinic", tune: "vet",
-              hint: "Tap the table for a checkup, the cabinet for a tonic when your Pal feels poorly, the scale, or the lollipop jar.",
+              hint: "Tap the table for a checkup, the cabinet for a tonic when your Pal feels poorly, the scale, or the lollipop jar. The stethoscope on the wall starts Gentle Checkup.",
               travel: ["Walking to the vet...", "Being brave...", "Here we are!"] },
 });
 
@@ -126,6 +126,7 @@ const CAFE = {
   jar:    { x: 104, y: 20, w: 10, h: 12 },
   cocoa:  { x: 114, y: 14, w: 14, h: 18 },
   table:  { x: 2,  y: 40, w: 32, h: 26 },
+  board:  { x: 6,  y: 6,  w: 26, h: 16 },
 };
 
 const SALON = {
@@ -134,12 +135,14 @@ const SALON = {
   brush:  { x: 72, y: 34, w: 16, h: 18 },
   mirror: { x: 94, y: 4,  w: 32, h: 40 },
   dye:    { x: 70, y: 6,  w: 22, h: 24 },
+  sign:   { x: 6,  y: 4,  w: 24, h: 10 },
 };
 
 const LIBRARY = {
   shelves: { x: 0,  y: 2,  w: 78, h: 44 },
   owl:     { x: 80, y: 18, w: 14, h: 28 },
   nook:    { x: 94, y: 44, w: 32, h: 22 },
+  cart:    { x: 4,  y: 50, w: 20, h: 16 },
 };
 
 const POND = {
@@ -163,6 +166,7 @@ const VET = {
   cabinet:  { x: 74, y: 4,  w: 22, h: 28 },
   doctor:   { x: 98, y: 14, w: 16, h: 22 },
   jar:      { x: 114, y: 22, w: 12, h: 12 },
+  stetho:   { x: 30, y: 6,  w: 10, h: 16 },
 };
 
 // short stories from the library shelves
@@ -179,10 +183,12 @@ const LIBRARY_BOOKS = [
 // tap in a town place, true when something happened
 function townPointerDown(x, y) {
   const doIt = kind => (outsideWork(kind), true);
+  const play = game => (startGame(game, unlockedLevel(game, state.bestScores[game] || 0)), true);
   if (room === "cafe") {
     if (inBox(x, y, CAFE.cake)) return doIt("cake");
     if (inBox(x, y, CAFE.cocoa)) return doIt("cocoa");
     if (inBox(x, y, CAFE.jar)) return doIt("biscuit");
+    if (inBox(x, y, CAFE.board)) return play("cafe");
     if (inBox(x, y, CAFE.table)) return doIt("cafetable");
   } else if (room === "salon") {
     if (inBox(x, y, SALON.mirror)) {
@@ -194,16 +200,17 @@ function townPointerDown(x, y) {
       openBox("dye-box");
       return true;
     }
+    if (inBox(x, y, SALON.sign)) return play("salon");
     if (inBox(x, y, SALON.tub)) return doIt("wash");
     if (inBox(x, y, SALON.dryer)) return doIt("dryer");
     if (inBox(x, y, SALON.brush)) return doIt("brush");
   } else if (room === "library") {
+    if (inBox(x, y, LIBRARY.cart)) return play("library");
     if (inBox(x, y, LIBRARY.shelves)) return doIt("read");
     if (inBox(x, y, LIBRARY.nook)) return doIt("nook");
   } else if (room === "pond") {
     if (inBox(x, y, POND.dock)) {
-      startGame("fish");
-      return true;
+      return play("fish");
     }
     if (inBox(x, y, POND.blanket)) return doIt("pondpicnic");
     if (inBox(x, y, POND.pebbles)) return doIt("pebbles");
@@ -218,12 +225,10 @@ function townPointerDown(x, y) {
       fillWardrobe();
       return true;
     }
-    if (inBox(x, y, BOUTIQUE.mannequin)) {
-      toast("The mannequin wears this week's pick: " + ITEMS[mannequinItem()].name + ". Find it on the rack.");
-      return true;
-    }
+    if (inBox(x, y, BOUTIQUE.mannequin)) return play("boutique");
     if (inBox(x, y, BOUTIQUE.spot)) return doIt("twirl");
   } else if (room === "vet") {
+    if (inBox(x, y, VET.stetho)) return play("vet");
     if (inBox(x, y, VET.table)) return doIt("checkup");
     if (inBox(x, y, VET.cabinet)) return doIt("tonic");
     if (inBox(x, y, VET.scale)) return doIt("vetscale");
@@ -556,6 +561,14 @@ function drawLibrary(ctx) {
   }
   px(ctx, o.x + 6, o.y + 8, 2, 2, "#c98a3a");
   px(ctx, o.x + 3, o.y + 4, 8, 1, "#3e3a36");
+  // the cart of books to put back, starts Quiet Shelves
+  const k = LIBRARY.cart;
+  px(ctx, k.x, k.y + 6, 20, 3, "#8a6e4e");
+  px(ctx, k.x + 2, k.y + 9, 2, 5, "#5e4430");
+  px(ctx, k.x + 16, k.y + 9, 2, 5, "#5e4430");
+  px(ctx, k.x + 1, k.y + 14, 4, 2, "#3e2a1a");
+  px(ctx, k.x + 15, k.y + 14, 4, 2, "#3e2a1a");
+  for (const [bx, col] of [[3, "#a8443a"], [7, "#6e8a4a"], [11, "#4a6070"], [15, "#e8c860"]]) px(ctx, k.x + bx, k.y, 3, 6, col);
   // the beanbag
   const n = LIBRARY.nook;
   px(ctx, n.x + 2, n.y + 8, 28, 12, "#7a8a5e");
@@ -689,6 +702,15 @@ function drawVet(ctx) {
       px(ctx, c.x + 3 + i * 5, c.y + 4 + row * 8, 3, 5, col);
     }
   }
+  // a stethoscope on a hook, starts Gentle Checkup
+  const st = VET.stetho;
+  px(ctx, st.x + 4, st.y, 2, 2, "#6e6458");
+  px(ctx, st.x + 2, st.y + 2, 1, 8, "#3e3a36");
+  px(ctx, st.x + 7, st.y + 2, 1, 8, "#3e3a36");
+  px(ctx, st.x + 2, st.y + 2, 6, 1, "#3e3a36");
+  px(ctx, st.x + 3, st.y + 10, 4, 1, "#3e3a36");
+  px(ctx, st.x + 5, st.y + 11, 1, 3, "#3e3a36");
+  px(ctx, st.x + 4, st.y + 14, 3, 2, "#a8b0b8");
   // the tortoise doctor
   const d = VET.doctor;
   const bob = Math.floor(performance.now() / 900) % 2;

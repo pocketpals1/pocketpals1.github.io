@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.25",
+    on: "2026-12-17",
+    items: [
+      "A little game in every building! Café Rush, Fluff & Puff, Quiet Shelves, Outfit Match and Gentle Checkup",
+      "Tap the café menu board, the salon sign, the library book cart, the boutique mannequin or the vet's stethoscope to play",
+      "They're on the Games page too, with high scores and levels",
+    ],
+  },
+  {
     version: "1.24",
     on: "2026-12-17",
     items: [

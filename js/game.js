@@ -1103,8 +1103,9 @@ function startGame(id, level = 1, showGuide = false) {
   window.scrollTo(0, 0);
   $("home-panel").classList.add("hidden");
   $("hud").classList.remove("hidden");
-  // fishing at the pond stays at the pond
-  if (room !== "pond") goToRoom("living");
+  // fishing at the pond stays at the pond, the building games stay in their building
+  const here = (PLACES[room] && PLACES[room].group) || room;
+  if (room !== "pond" && (!GAMES[id].place || GAMES[id].place !== here)) goToRoom("living");
   currentGame = id;
   clearTimeout(toast.timer);
   $("toast").textContent = "";
