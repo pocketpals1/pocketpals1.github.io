@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.26",
+    on: "2026-12-17",
+    items: [
+      "The Christmas shop moved inside the Shop, look for the red button at the top",
+    ],
+  },
+  {
     version: "1.25",
     on: "2026-12-17",
     items: [
