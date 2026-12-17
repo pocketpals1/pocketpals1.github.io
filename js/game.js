@@ -1072,6 +1072,7 @@ function drawHome() {
   drawRoomArrows(ctx, roomOrder(room).indexOf(room), roomOrder(room).length);
   drawLockedRoomArrow(ctx);
   drawHotspotHints(ctx);
+  drawHelpBubble(ctx);
   drawQuestPointer(ctx);
   drawTourHighlight(ctx);
 
@@ -1334,6 +1335,7 @@ async function endMinigame(score) {
     if (!result) return;
     state = result.state;
     refreshPanel();
+    checkBookSoon();
     let text = "You scored " + score + " and got " + result.sparkles + " Sparkles!" + (result.lucky ? " Lucky potion doubled them!" : "");
     if (score > oldBest) text += " New high score!";
     toast(text);
@@ -1458,6 +1460,7 @@ function openBox(id) {
   if (id === "premium-box") fillPremium();
   if (id === "season-box") fillSeasonShop();
   if (id === "dye-box") fillDyeBox();
+  if (id === "book-box") fillBook();
   if (id === "quests-box") {
     questsSeen();
     fillQuests();
@@ -1787,6 +1790,7 @@ function travel(id) {
   showLoading(new Promise(done => setTimeout(done, 900)), TRAVEL_TEXTS[id] || PLACES[id].travel, state.pet.skin, () => {
     goToRoom(door);
     arrivalFilm(id);
+    if (TOWN_BOOK[id]) bookArrived(id);
   });
 }
 
@@ -1808,6 +1812,7 @@ function placePointerDown(x, y) {
   }
   const doIt = kind => outsideWork(kind);
   const tapFirst = (boxes, kinds) => kinds.find(kind => inBox(x, y, boxes[kind]));
+  if (helpTap(x, y)) return;
   const who = folkAt(x, y);
   if (who) return talkToFolk(who);
   let kind = null;
@@ -1871,6 +1876,7 @@ async function outsideWork(kind) {
   } else if (OUTSIDE_TOASTS[kind]) toast(OUTSIDE_TOASTS[kind]);
   townDone(kind);
   premiumDone(kind);
+  checkBookSoon();
   if (result.justForFun) toast("Just for fun now! " + OUTSIDE[kind].name + " gives no treats until tomorrow, try something else or play a game.");
 }
 
@@ -2600,6 +2606,9 @@ function itemCard(id, skinId, refresh) {
   } else if (item.levelReward) {
     button.textContent = "Level " + item.levelReward + " present";
     button.disabled = true;
+  } else if (item.townPrize) {
+    button.textContent = "Fill the " + TOWN_BOOK[item.townPrize].book.toLowerCase() + " (" + TOWN_BOOK[item.townPrize].name + ")";
+    button.disabled = true;
   } else if (item.price === 0) {
     const a = achievementFor(id);
     button.textContent = "Score " + a.score + " in " + GAMES[a.game].name;
@@ -2635,7 +2644,7 @@ function fillWardrobe() {
     const ids = Object.keys(ITEMS).filter(id => {
       const item = ITEMS[id];
       if (item.slot !== slot) return false;
-      if (item.levelReward) return true;
+      if (item.levelReward || item.townPrize) return true;
       if (item.price === 0) return achievementFor(id) !== undefined;
       if (item.boutique || item.season) return state.items.includes(id);
       return !item.animal || (item.animal === pet.skin && state.items.includes(id));

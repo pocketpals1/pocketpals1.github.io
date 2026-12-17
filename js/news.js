@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.58",
+    on: "2026-12-17",
+    items: [
+      "New Town book! Every place in town has a page to fill: recipe cards, ribbons, stickers, pebbles, buttons, badges and more",
+      "Fill a page and win clothes you can only get there",
+      "Sometimes the townsfolk need a hand. Look for the ! over their head",
+    ],
+  },
+  {
     version: "1.57",
     on: "2026-12-17",
     items: [

@@ -141,6 +141,8 @@ class SupabaseBackend {
   wish() { return this.rpc("pal_wish"); }
   grantWish() { return this.rpc("grant_wish"); }
   skipWish() { return this.rpc("skip_wish"); }
+  townBook() { return this.rpc("town_book"); }
+  helpTown(place) { return this.rpc("help_town", { place_id: place }); }
   claimQuests() { return this.rpc("claim_quests"); }
 
   redeemCode(text) { return this.rpc("redeem_code", { code: cleanCode(text) }); }

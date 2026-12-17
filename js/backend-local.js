@@ -230,6 +230,89 @@ class LocalBackend {
     return this.questList();
   }
 
+  // ---------- the town book, same as sql/039_town_book.sql ----------
+
+  townPages() {
+    return this.save.townBook || (this.save.townBook = { pieces: [], help: {} });
+  }
+
+  helpCount(ask) {
+    if (ask.kind === "bring") return this.save.pet.pantry[ask.target] || 0;
+    return this.today().counters[(ask.kind === "do" ? "out_" : "play_") + ask.target] || 0;
+  }
+
+  makeHelp() {
+    const book = this.townPages();
+    const day = questDay();
+    for (const place of BOOK_ORDER) {
+      const h = book.help[place];
+      if (h && h.day === day) continue;
+      const asks = Object.keys(TOWN_ASKS).filter(id => id.startsWith(place + "_"));
+      const ask = Math.random() < TOWN_HELP.chance ? asks[Math.floor(Math.random() * asks.length)] : null;
+      const a = ask && TOWN_ASKS[ask];
+      book.help[place] = { day, ask, start: a && a.kind !== "bring" ? this.helpCount(a) : 0, done: false };
+    }
+  }
+
+  claimPieces() {
+    const book = this.townPages();
+    const got = [];
+    const won = [];
+    for (const place of BOOK_ORDER) {
+      const page = TOWN_BOOK[place];
+      for (const p of page.pieces) {
+        if (!book.pieces.includes(p.id) && (this.save.counters[p.counter] || 0) >= p.need) {
+          book.pieces.push(p.id);
+          got.push(p.id);
+        }
+      }
+      if (page.pieces.every(p => book.pieces.includes(p.id)) && !this.save.items.includes(page.prize)) {
+        this.save.items.push(page.prize);
+        won.push(page.prize);
+      }
+    }
+    return { new: got, prizes: won };
+  }
+
+  bookJson() {
+    const book = this.townPages();
+    const asks = {};
+    for (const [place, h] of Object.entries(book.help)) {
+      const a = h.ask && TOWN_ASKS[h.ask];
+      if (!a || h.day !== questDay()) continue;
+      const n = this.helpCount(a);
+      asks[place] = { ask: h.ask, done: h.done, have: a.kind === "bring" ? n : Math.max(0, n - h.start) };
+    }
+    return { pieces: [...book.pieces], asks, sparkles: TOWN_HELP.sparkles };
+  }
+
+  async townBook() {
+    this.makeHelp();
+    const claimed = this.claimPieces();
+    this.write();
+    return { ...this.bookJson(), ...claimed, state: this.state() };
+  }
+
+  async helpTown(place) {
+    const h = this.townPages().help[place];
+    if (!h || h.day !== questDay() || !h.ask) throw new Error("Nobody needs help here right now");
+    if (h.done) throw new Error("You already helped here today. Thank you!");
+    const a = TOWN_ASKS[h.ask];
+    const have = this.helpCount(a);
+    if (a.kind === "bring") {
+      if (have < a.n) throw new Error("You need " + a.target + " first. Buy some at the fridge or the supermarket");
+      this.save.pet.pantry[a.target] = have - a.n;
+    } else if (have - h.start < a.n) {
+      throw new Error("Not done yet!");
+    }
+    h.done = true;
+    this.save.pet.sparkles += TOWN_HELP.sparkles;
+    this.bump("help_" + place);
+    const claimed = this.claimPieces();
+    this.write();
+    return { ...this.bookJson(), ...claimed, state: this.state(), got: TOWN_HELP.sparkles };
+  }
+
   // ---------- your Pal's wishes, same as sql/036_pal_wishes.sql ----------
 
   wishCount(id) {
