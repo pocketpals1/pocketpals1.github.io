@@ -1019,6 +1019,18 @@ button.phone-app { background: none; border: 0; box-shadow: none; color: #f4ead8
 .piece-card .small { font-size: 11px; }
 .help-say { font-size: 1.1em; }
 
+/* Pawgram posts by players */
+.phone-screen button.phone-new-post { padding: 4px 10px; min-height: 0; font-size: 13px; }
+.phone-post-head button.phone-more { margin: 0; padding: 2px 8px; min-height: 0; }
+.phone-post-head b { cursor: pointer; }
+.phone-post-pic { position: relative; display: flex; justify-content: center; background: #e8dcc4; min-height: 40px; }
+.phone-post-photo { display: block; width: 100%; image-rendering: pixelated; cursor: zoom-in; }
+.phone-post-pic .phone-post-sticker { position: absolute; right: 4px; bottom: 4px; width: 64px; }
+.phone-liked-by { display: block; margin: 0 8px; color: #8a7060; font-size: 12px; }
+.phone-comment { display: flex; gap: 6px; align-items: flex-start; margin: 4px 8px 0; font-size: 12px; }
+.phone-comment canvas { width: 22px; height: 22px; border-radius: 50%; image-rendering: pixelated; border: 1px solid #6e4e30; flex: none; }
+.phone-comment b { display: inline; margin: 0; font-size: 12px; }
+.phone-player-post > p b { display: inline; margin: 0; font-size: 13px; }
 /* pixel icon buttons under the game, see js/icons.js */
 .icon-row { align-items: center; }
 .room-nav { display: flex; align-items: center; gap: 6px; margin-right: 6px; }

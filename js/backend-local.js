@@ -1160,7 +1160,7 @@ class LocalBackend {
   }
 
   async phoneAskTown(id) {
-    const m = this.phoneData().town.find(x => x.id === id);
+    const m = [...this.phoneData().town, ...(this.phoneData().posts || [])].find(x => x.id === id);
     if (!m) throw new Error("That message is gone");
     const message = this.phoneAskName(m.from);
     return { ...(await this.phoneView()), message };
@@ -1202,7 +1202,7 @@ class LocalBackend {
   }
 
   async phoneBlockTown(id) {
-    const m = this.phoneData().town.find(x => x.id === id);
+    const m = [...this.phoneData().town, ...(this.phoneData().posts || [])].find(x => x.id === id);
     this.phoneBlockName(m && m.from);
     return this.phoneTown();
   }
@@ -1265,6 +1265,61 @@ class LocalBackend {
 
   async phoneReport(id) {
     return { message: "Thanks for telling us. A grown up will look at it" };
+  }
+
+  // Pawgram in local mode: the pretend players post stickers, your posts keep their photo in the save
+  pawgramData() {
+    const ph = this.phoneData();
+    if (!ph.posts) {
+      const at = Date.now() - 5 * 3600000;
+      ph.posts = [
+        { id: ph.nextId++, from: "Hazel", phrase: 65, sticker: "dog:happy", at, likers: ["Juniper", "Moss"] },
+        { id: ph.nextId++, from: "Moss", phrase: 75, sticker: "raccoon:wow", at: at + 2 * 3600000, likers: ["Bramble"] },
+        { id: ph.nextId++, from: "Juniper", phrase: 67, sticker: "cat:love", at: at + 3 * 3600000, likers: [] },
+      ];
+    }
+    return ph.posts;
+  }
+
+  async pawgramFeed() {
+    const ph = this.phoneData();
+    const posts = this.pawgramData().filter(p => !ph.blocked.includes(p.from)).slice().sort((a, b) => b.at - a.at);
+    return JSON.parse(JSON.stringify({
+      posts: posts.map(p => ({ ...this.phoneMsg(p), likes: p.likers.length, liked: p.likers.includes("you") })),
+    }));
+  }
+
+  async pawgramPost(photo, phrase, sticker) {
+    const ph = this.phoneData();
+    const posts = this.pawgramData();
+    if (phrase != null && !PHONE_PHRASES[phrase]) throw new Error("Unknown phrase");
+    if (sticker != null && !stickerValid(sticker)) throw new Error("Unknown sticker");
+    if (photo == null && sticker == null) throw new Error("Pick a photo or a sticker for your post");
+    if (posts.filter(p => p.from === "you" && Date.now() - p.at < 86400000).length >= 5) {
+      throw new Error("You posted 5 times today, that's the most. Post more tomorrow!");
+    }
+    if (photo && (!/^data:image\/png;base64,/.test(photo) || photo.length > 200000)) throw new Error("That photo is too big");
+    posts.push({ id: ph.nextId++, from: "you", phrase, sticker, photo: photo || null, at: Date.now(), likers: [] });
+    // keep the save small, photos are big
+    const mine = posts.filter(p => p.from === "you");
+    for (const old of mine.slice(0, -8)) posts.splice(posts.indexOf(old), 1);
+    this.write();
+    return this.pawgramFeed();
+  }
+
+  async pawgramLike(id) {
+    const p = this.pawgramData().find(x => x.id === id);
+    if (!p) throw new Error("That post is gone");
+    p.likers = p.likers.includes("you") ? p.likers.filter(n => n !== "you") : [...p.likers, "you"];
+    this.write();
+    return { likes: p.likers.length, liked: p.likers.includes("you") };
+  }
+
+  async pawgramDelete(id) {
+    const ph = this.phoneData();
+    ph.posts = this.pawgramData().filter(p => !(p.id === id && p.from === "you"));
+    this.write();
+    return this.pawgramFeed();
   }
 
   // ---------- market ----------

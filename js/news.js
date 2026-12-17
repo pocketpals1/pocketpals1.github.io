@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.64",
+    on: "2026-12-17",
+    items: [
+      "Post on Pawgram! Share a room photo with a sticker and a few words",
+      "The townsfolk like your posts and leave comments",
+      "Ask anyone in town what's new on Pawgram, they love to gossip",
+    ],
+  },
+  {
     version: "1.63",
     on: "2026-12-17",
     items: [

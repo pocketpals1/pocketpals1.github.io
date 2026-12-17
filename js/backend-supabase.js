@@ -165,6 +165,11 @@ class SupabaseBackend {
   phoneSend(code, phrase, sticker, photo) { return this.rpc("phone_send", { friend: code, phrase, sticker, photo }); }
   phonePhoto(id) { return this.rpc("phone_photo", { id }); }
   phoneReport(id) { return this.rpc("phone_report", { message: id }); }
+  // Pawgram posts, sql/042_pawgram.sql
+  pawgramFeed() { return this.rpc("pawgram_feed"); }
+  pawgramPost(photo, phrase, sticker) { return this.rpc("pawgram_post", { photo, phrase, sticker }); }
+  pawgramLike(id) { return this.rpc("pawgram_like", { post: id }); }
+  pawgramDelete(id) { return this.rpc("pawgram_delete", { post: id }); }
 
   // price for Sparkles, or want = { kind, id } for a swap
   marketList(thing, price, want) {

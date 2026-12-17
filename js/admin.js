@@ -234,7 +234,7 @@ function renderReports(list) {
     return el("tr", {},
       el("td", {}, what),
       el("td", {}, r.sender + " (reported " + r.sender_reports + "x in total)"),
-      el("td", {}, r.town ? "town chat" : r.receiver),
+      el("td", {}, r.post ? "Pawgram post" : r.town ? "town chat" : r.receiver),
       el("td", {}, String(r.reports) + ": " + r.reporters),
       el("td", {}, when(r.sent_at)),
       el("td", {}, keep, " ", del));

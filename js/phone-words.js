@@ -11,6 +11,7 @@ const PHONE_GROUPS = [
   { id: "trade", name: "Market" },
   { id: "answer", name: "Answers" },
   { id: "bye", name: "Bye" },
+  { id: "post", name: "Pawgram" },
 ];
 
 const PHONE_PHRASES = {
@@ -74,9 +75,29 @@ const PHONE_PHRASES = {
   58: { group: "bye", text: "Merry Christmas!" },
   59: { group: "bye", text: "Happy birthday!" },
   60: { group: "bye", text: "Sweet dreams!" },
+  61: { group: "post", text: "My cozy room" },
+  62: { group: "post", text: "Look at my Pal!" },
+  63: { group: "post", text: "New outfit!" },
+  64: { group: "post", text: "Best day ever" },
+  65: { group: "post", text: "Snack time!" },
+  66: { group: "post", text: "Sleepy day" },
+  67: { group: "post", text: "Garden time" },
+  68: { group: "post", text: "Bath time!" },
+  69: { group: "post", text: "Guess where I am" },
+  70: { group: "post", text: "Rate my room!" },
+  71: { group: "post", text: "My favourite spot" },
+  72: { group: "post", text: "Just chilling" },
+  73: { group: "post", text: "Merry Christmas from us!" },
+  74: { group: "post", text: "Snow day!" },
+  75: { group: "post", text: "Look what I got!" },
+  76: { group: "post", text: "We're so fancy" },
+  77: { group: "post", text: "Tiny house tour" },
+  78: { group: "post", text: "Friends forever" },
+  79: { group: "post", text: "Good morning, town!" },
+  80: { group: "post", text: "Goodnight, town!" },
 };
 
-const PHONE_LAST_PHRASE = 60;
+const PHONE_LAST_PHRASE = 80;
 
 function phraseText(id) {
   return (PHONE_PHRASES[id] || { text: "..." }).text;

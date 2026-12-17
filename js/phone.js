@@ -499,7 +499,7 @@ function showApp(app, arg) {
   const draw = {
     lock: drawLock, settings: drawSettings,
     home: drawPhoneHome, chat: drawFriends, talk: drawChat, town: drawChat,
-    photos: drawPhotos, ads: drawAds, news: drawNews, parcels: drawExpress,
+    photos: drawPhotos, ads: drawAds, post: drawNewPost, news: drawNews, parcels: drawExpress,
     weather: drawWeatherApp, calendar: drawCalendar, trails: drawTrails,
   }[app];
   draw(screen, arg);
@@ -531,7 +531,7 @@ function drawPhoneHome(screen) {
   for (const app of PHONE_APPS) {
     const b = pel("button", "phone-app");
     b.append(phoneIcon(app.id), pel("span", null, app.name));
-    const count = app.id === "chat" ? phone.unread + phone.asks + folkUnreadAll() : app.id === "parcels" ? parcelsWaiting() : 0;
+    const count = app.id === "chat" ? phone.unread + phone.asks + folkUnreadAll() : app.id === "parcels" ? parcelsWaiting() : app.id === "ads" ? pawgramNew() : 0;
     if (count > 0) b.append(pel("i", "phone-badge", String(count > 9 ? "9+" : count)));
     b.onclick = () => showApp(app.id);
     grid.append(b);
@@ -1012,10 +1012,12 @@ function fillDraft() {
   if (phrase) chip(document.createTextNode(phraseText(phrase)), () => (phone.draft.phrase = null));
   if (!phrase && !sticker && !photo) d.append(pel("small", "phone-hint", "Pick some words, a sticker or both"));
   const send = $("phone-send");
-  if (send) send.disabled = !phrase && !sticker && !photo;
+  if (send) send.disabled = phone.chatWith === "post" ? !sticker && !photo : !phrase && !sticker && !photo;
+  if (phone.chatWith === "post") fillPostPreview();
 }
 
 async function sendDraft() {
+  if (phone.chatWith === "post") return sendPost();
   const { phrase, sticker, photo } = phone.draft;
   if (!phrase && !sticker && !photo) return;
   const to = phone.chatWith === "town" ? null : phone.chatWith;
@@ -1036,7 +1038,7 @@ async function drawPhotos(screen, sendTo) {
   appHeader(screen, sendTo ? "Pick a photo" : "Photos", sendTo ? null : "home");
   if (sendTo) {
     const back = screen.querySelector(".phone-back");
-    back.onclick = () => showApp("talk", sendTo);
+    back.onclick = () => showApp(sendTo === "post" ? "post" : "talk", sendTo);
   }
   const body = pel("div", "phone-body");
   screen.append(body);
@@ -1075,12 +1077,19 @@ function photoMenu(p, url, sendTo) {
   }
   const send = async code => {
     if (needsAccount() && !String(code).startsWith("folk:")) return toast("Sign up to send photos to friends!");
+    if (code === "post") {
+      phone.draft.photo = await blobToDataUrl(p.share);
+      return showApp("post");
+    }
     phone.draft = { phrase: null, sticker: null, photo: await blobToDataUrl(p.share) };
     showApp("talk", code);
   };
   if (sendTo) return send(sendTo);
   const items = [["See it big", () => bigPhoto(url)]];
-  if (!needsAccount()) items.push(["Send to a friend", () => pickFriendFor(send)]);
+  if (!needsAccount()) items.push(["Send to a friend", () => pickFriendFor(send)], ["Post on Pawgram", () => {
+    phone.draft = { phrase: null, sticker: null, photo: null };
+    send("post");
+  }]);
   phoneMenu("Photo", items);
 }
 
@@ -1247,55 +1256,75 @@ function pawgramPosts() {
 }
 
 function drawAds(screen) {
-  appHeader(screen, "Pawgram");
+  const head = appHeader(screen, "Pawgram");
   const body = pel("div", "phone-body phone-feed");
   screen.append(body);
   const look = phoneLook();
   look.likes = look.likes || {};
+  look.pawSeen = Date.now();
+  saveLook();
+  phoneDot();
   const me = pel("div", "phone-ad phone-me-card");
   me.append(pel("small", null, "Your profile"), myProfileRow());
+  if (!needsAccount()) {
+    const post = phoneButton("+ Post", () => {
+      phone.draft = { phrase: null, sticker: null, photo: null };
+      showApp("post");
+    }, "phone-new-post");
+    head.append(post);
+  }
   body.append(me);
-  pawgramPosts().forEach((a, i) => {
-    const card = pel("div", "phone-ad");
-    const head = pel("div", "phone-post-head");
-    const folk = FOLK[a.by] && FOLK_PHONE[a.by] && folkInSeason(a.by) ? a.by : null;
-    const face = document.createElement("canvas");
-    face.width = 24;
-    face.height = 24;
-    face.className = "phone-folk-face";
-    if (folk) face.getContext("2d").drawImage(folkAvatar(folk), 0, 0);
-    else {
-      px(face.getContext("2d"), 0, 0, 24, 24, "#d8b060");
-      drawPal(face.getContext("2d"), a.by === "@townmarket" ? "cat" : state.pet.skin, 2, 6, "happy");
-    }
-    const handle = folk ? "@" + FOLK[folk].name.toLowerCase().replace(/[^a-z]/g, "") : a.by;
-    head.append(face, pel("b", null, handle), pel("small", null, (1 + (i * 7) % 11) + "h"));
-    card.append(head);
-    const c = document.createElement("canvas");
-    c.width = 64;
-    c.height = 36;
-    const g = c.getContext("2d");
-    px(g, 0, 0, 64, 36, a.color);
-    for (let x = 0; x < 64; x += 8) px(g, x, 33, 4, 3, "rgba(255,255,255,0.08)");
-    a.pic(g);
-    card.append(c);
-    const likes = 3 + ((i * 37 + Math.floor(Date.now() / 86400000) * 11) % 90);
-    const liked = !!look.likes[a.key];
-    const heart = phoneButton((liked ? "\u2665 " : "\u2661 ") + (likes + (liked ? 1 : 0)), () => {
-      look.likes[a.key] = !look.likes[a.key];
-      if (look.likes[a.key]) music.sfx("pop");
-      saveLook();
-      const on = look.likes[a.key];
-      heart.textContent = (on ? "\u2665 " : "\u2661 ") + (likes + (on ? 1 : 0));
-      heart.classList.toggle("liked", on);
-    }, "light phone-like" + (liked ? " liked" : ""));
-    card.append(heart);
-    const cap = pel("p");
-    cap.append(pel("b", null, handle + " "), (a.title ? a.title + " " : "") + a.text);
-    card.append(cap);
-    if (a.button) card.append(phoneButton(a.button[0], a.button[1], "big small-btn"));
-    body.append(card);
-  });
+  const shops = pawgramPosts().map((a, i) => ({ ...a, at: Date.now() - (1 + (i * 7) % 11) * 3600000 - i * 60000 }));
+  const fill = players => {
+    body.querySelectorAll(".phone-ad:not(.phone-me-card)").forEach(c => c.remove());
+    const all = [...shops.map(a => ({ shop: a })), ...players.map(p => ({ player: p }))]
+      .sort((x, y) => (y.shop || y.player).at - (x.shop || x.player).at);
+    all.forEach((x, i) => body.append(x.player ? playerPostCard(x.player) : shopPostCard(x.shop, shops.indexOf(x.shop), look)));
+  };
+  fill(pawgram.feed || []);
+  if (!needsAccount()) loadPawgram().then(posts => phone.app === "ads" && fill(posts)).catch(e => toast(e.message));
+}
+
+function shopPostCard(a, i, look) {
+  const card = pel("div", "phone-ad");
+  const head = pel("div", "phone-post-head");
+  const folk = FOLK[a.by] && FOLK_PHONE[a.by] && folkInSeason(a.by) ? a.by : null;
+  const face = document.createElement("canvas");
+  face.width = 24;
+  face.height = 24;
+  face.className = "phone-folk-face";
+  if (folk) face.getContext("2d").drawImage(folkAvatar(folk), 0, 0);
+  else {
+    px(face.getContext("2d"), 0, 0, 24, 24, "#d8b060");
+    drawPal(face.getContext("2d"), a.by === "@townmarket" ? "cat" : state.pet.skin, 2, 6, "happy");
+  }
+  const handle = folk ? "@" + FOLK[folk].name.toLowerCase().replace(/[^a-z]/g, "") : a.by;
+  head.append(face, pel("b", null, handle), pel("small", null, timeAgo(a.at)));
+  card.append(head);
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 36;
+  const g = c.getContext("2d");
+  px(g, 0, 0, 64, 36, a.color);
+  for (let x = 0; x < 64; x += 8) px(g, x, 33, 4, 3, "rgba(255,255,255,0.08)");
+  a.pic(g);
+  card.append(c);
+  const likes = 3 + ((i * 37 + Math.floor(Date.now() / 86400000) * 11) % 90);
+  const liked = !!look.likes[a.key];
+  const heart = phoneButton((liked ? "\u2665 " : "\u2661 ") + (likes + (liked ? 1 : 0)), () => {
+    look.likes[a.key] = !look.likes[a.key];
+    if (look.likes[a.key]) music.sfx("pop");
+    saveLook();
+    const on = look.likes[a.key];
+    heart.textContent = (on ? "\u2665 " : "\u2661 ") + (likes + (on ? 1 : 0));
+    heart.classList.toggle("liked", on);
+  }, "light phone-like" + (liked ? " liked" : ""));
+  card.append(heart);
+  const cap = pel("p");
+  cap.append(pel("b", null, handle + " "), (a.title ? a.title + " " : "") + a.text);
+  card.append(cap);
+  if (a.button) card.append(phoneButton(a.button[0], a.button[1], "big small-btn"));
+  return card;
 }
 
 // ---------- news ----------
@@ -1366,7 +1395,10 @@ function phoneDot() {
   const folkNew = typeof folkUnreadAll === "function" ? folkUnreadAll() : 0;
   if (phone.folkSeen != null && folkNew > phone.folkSeen && !phoneIsOpen()) toast("Someone in town texted you! Look on your phone");
   phone.folkSeen = folkNew;
-  const n = phone.unread + phone.asks + parcelsWaiting() + folkNew;
+  const pawNew = typeof pawgramNew === "function" ? pawgramNew() : 0;
+  if (phone.pawSeen != null && pawNew > phone.pawSeen && !phoneIsOpen()) toast("Someone in town commented on your Pawgram post!");
+  phone.pawSeen = pawNew;
+  const n = phone.unread + phone.asks + parcelsWaiting() + folkNew + pawNew;
   $("phone-dot").classList.toggle("hidden", n === 0);
 }
 
