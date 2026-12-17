@@ -1334,6 +1334,7 @@ function fillRoom() {
     }
     const label = document.createElement("div");
     label.textContent = f.name;
+    if (f.treasure) addTreasureTag(card, label);
     const button = document.createElement("button");
     const has = state.items.includes(id);
     const locked = f.minLevel && levelFromXp(state.pet.xp) < f.minLevel;
@@ -2043,6 +2044,15 @@ function showLevelUp(from, to) {
   pal.hop = 0.4;
 }
 
+// treasures are the really pricey things you save up for
+function addTreasureTag(card, label) {
+  card.classList.add("treasure");
+  const tag = document.createElement("div");
+  tag.className = "treasure-tag";
+  tag.textContent = "Treasure";
+  label.append(tag);
+}
+
 function itemPrice(item) {
   return item.price + " " + (item.animal ? currencyName(item.animal) : "Sparkles");
 }
@@ -2064,6 +2074,7 @@ function itemCard(id, skinId, refresh) {
   drawPal(small.getContext("2d"), skinId, 4, 10, "happy", false, outfit);
   const label = document.createElement("div");
   label.textContent = item.name;
+  if (item.treasure) addTreasureTag(card, label);
   const button = document.createElement("button");
   let work = null;
   if (wearing) {

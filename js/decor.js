@@ -268,6 +268,96 @@ Object.assign(FURNITURE, {
   couch_star:  couch("Starry couch", 800, { b: "#2e2a3a", c: "#3e3a5a", a: "#1e1a2a", s: "#e8c860" }, 15),
 });
 
+// treasures: really pricey furniture to save up for
+Object.assign(FURNITURE, {
+  rug_gold: { name: "Golden rug", price: 800, treasure: true, rug: { a: "#7a5a2a", b: "#c9a85a" } },
+  grandclock: {
+    name: "Grandfather clock", price: 1500, minLevel: 6, treasure: true,
+    colors: { o: "#3e2818", w: "#6e4a2a", f: "#e8dcc0", k: "#2a2024", d: "#2e1e14", y: "#c9a85a" },
+    rows: [
+      "..oooo..",
+      ".owwwwo.",
+      "oowwwwoo",
+      "offffffo",
+      "offkfffo",
+      "ofkkkffo",
+      "offffffo",
+      "oowwwwoo",
+      "owddddwo",
+      "owdydddo",
+      "owdydddo",
+      "owdydddo",
+      "owyyyddo",
+      "owyyyddo",
+      "owddddwo",
+      "oowwwwoo",
+      "owwwwwwo",
+      "owwwwwwo",
+      "oooooooo",
+      ".o....o.",
+    ],
+  },
+  fishtank: {
+    name: "Fish tank", price: 2500, minLevel: 10, treasure: true,
+    colors: { o: "#2e1e14", g: "#4e6a70", G: "#6e8a90", f: "#e8904a", F: "#c9a85a", s: "#a8946a", p: "#5e7040", w: "#6e4a2a" },
+    rows: [
+      "oooooooooooooooo",
+      "ogggggggggGggggo",
+      "oggfgggggggggpgo",
+      "ogfffgggggGggpgo",
+      "oggfggggFgggpggo",
+      "oggggggFFFggpggo",
+      "ogGgggggFggggpgo",
+      "osssssssssssssso",
+      "oooooooooooooooo",
+      "owwwwwwwwwwwwwwo",
+      "ow............wo",
+      "oo............oo",
+    ],
+  },
+  piano: {
+    name: "Little piano", price: 3000, minLevel: 12, treasure: true,
+    colors: { o: "#1e1614", b: "#2a2024", y: "#e8c860", w: "#ece4d8", k: "#1e1614" },
+    rows: [
+      "..y..............y..",
+      "..o..............o..",
+      "oooooooooooooooooooo",
+      "obbbbbbbbbbbbbbbbbbo",
+      "obbbbyyyyyyyyyybbbbo",
+      "obbbbbbbbbbbbbbbbbbo",
+      "oooooooooooooooooooo",
+      "owkwwkwkwwkwkwkwwkwo",
+      "owwwwwwwwwwwwwwwwwwo",
+      "oooooooooooooooooooo",
+      "obbbbbbbbbbbbbbbbbbo",
+      "obbbbbbbbbbbbbbbbbbo",
+      "oooooooooooooooooooo",
+      ".ob..............bo.",
+      ".oo..............oo.",
+    ],
+  },
+  chandelier: {
+    name: "Candle chandelier", price: 3500, minLevel: 15, treasure: true, wall: 40,
+    colors: { y: "#c9a85a", Y: "#8a6e3a", f: "#e8904a", c: "#ece4d8" },
+    rows: [
+      "......YY......",
+      "......YY......",
+      "..f...ff...f..",
+      "..c...cc...c..",
+      "yyyyyyyyyyyyyy",
+      ".YyyyyyyyyyyY.",
+      "...YyyyyyyY...",
+      ".....YYYY.....",
+    ],
+  },
+  couch_royal: { ...couch("Royal couch", 4000, { b: "#6a1e1e", c: "#8a2a2a", a: "#4e1616", s: "#e8c860" }, 18), treasure: true },
+});
+
+// couches and treasures are added after the first loop, so they go into ITEMS here
+for (const id of Object.keys(FURNITURE)) {
+  if (!ITEMS[id]) ITEMS[id] = { ...FURNITURE[id], slot: "furniture" };
+}
+
 // where furniture can go in each room. x is the middle, y is where it stands
 const ROOM_SPOTS = {
   garden:   [{ x: 12, y: 52 }, { x: 32, y: 52 }, { x: 52, y: 52 }, { x: 72, y: 52 }, { x: 92, y: 52 }, { x: 116, y: 52 }],

@@ -218,6 +218,84 @@ const ITEMS = {
     ],
   },
 
+  // ---------- treasures: really pricey, something to save up for ----------
+  tophat: {
+    name: "Top hat", minLevel: 6, treasure: true,
+    slot: "hat", price: 1000,
+    x: 4, y: -6,
+    colors: { k: "#2a2024", K: "#4a3e42", r: "#8a3a30" },
+    rows: [
+      "...kkkkkk...",
+      "...kKkkkk...",
+      "...kKkkkk...",
+      "...rrrrrr...",
+      "...kkkkkk...",
+      "kkkkkkkkkkkk",
+    ],
+  },
+  pearls: {
+    name: "Pearl necklace", minLevel: 8, treasure: true,
+    slot: "neck", price: 1500,
+    x: 3, y: 10,
+    colors: { p: "#ece4d8", P: "#b8ae9e", g: "#c9a85a" },
+    rows: [
+      "p............p",
+      ".pP........Pp.",
+      "...pPpPpPpP...",
+      "......gg......",
+    ],
+  },
+  furcoat: {
+    name: "Fur trim coat", minLevel: 10, treasure: true,
+    slot: "top", price: 2000,
+    x: 0, y: 9, onBody: "bl",
+    colors: { w: "#e8dcc8", W: "#c8b8a0", c: "#6e3e3a", C: "#5a2e2c", y: "#e8c860" },
+    rows: [
+      "wWwwWwwWwwWwwWwwWwwW",
+      "cccccccccWwccccccccc",
+      "CccccccccwyccccccccC",
+      "cccccccccWwccccccccc",
+      "wWwwWwwWwwWwwWwwWwwW",
+    ],
+  },
+  gemglasses: {
+    name: "Gem glasses", minLevel: 12, treasure: true,
+    slot: "eyes", price: 2500,
+    x: 4, y: 4,
+    colors: { y: "#c9a85a", b: "#5e8ab0", B: "#9ab8d8" },
+    rows: [
+      "yyyy....yyyy",
+      "ybByyyyyybBy",
+      "yBby....yBby",
+      "yyyy....yyyy",
+    ],
+  },
+  royalrobe: {
+    name: "Royal robe", minLevel: 15, treasure: true,
+    slot: "top", price: 4000,
+    x: 0, y: 9, onBody: "bl",
+    colors: { w: "#ece4d8", k: "#2a2024", r: "#8a2a2a", R: "#6a1e1e", y: "#e8c860" },
+    rows: [
+      "wkwwwwkwwwwkwwwwkwww",
+      "rrrrrrrrryyrrrrrrrrr",
+      "RrrrrrrrrrrrrrrrrrrR",
+      "RRrrrrrrryyrrrrrrrRR",
+      "yyyyyyyyyyyyyyyyyyyy",
+    ],
+  },
+  tiara: {
+    name: "Starlight tiara", minLevel: 20, treasure: true,
+    slot: "hat", price: 5000,
+    x: 4, y: -4,
+    colors: { s: "#c8c4d4", S: "#8a86a0", b: "#9ab8d8", w: "#f4f0fa" },
+    rows: [
+      ".....w......",
+      "..s..b..s...",
+      ".sbs.s.sbs..",
+      "SSSSSSSSSSS.",
+    ],
+  },
+
   // ---------- presents for reaching a level, they can't be bought ----------
   leafcrown: {
     name: "Leaf crown", levelReward: 5, gift: true,

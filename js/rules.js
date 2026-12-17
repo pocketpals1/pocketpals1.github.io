@@ -39,6 +39,8 @@ const RULES = {
     seconds: 45,
     maxScore: 1500,
     maxSparkles: 50,
+    // 1 Sparkle for this many points, so only really good games give the full 50
+    pointsPerSparkle: 20,
     // after a game
     fun: 25, energy: -10, clean: -8, hunger: -5,
   },
@@ -157,7 +159,7 @@ function levelReward(level) {
 }
 
 function sparklesForScore(score) {
-  return Math.min(RULES.minigame.maxSparkles, Math.floor(score / 10));
+  return Math.min(RULES.minigame.maxSparkles, Math.floor(score / RULES.minigame.pointsPerSparkle));
 }
 
 function xpForScore(score) {
