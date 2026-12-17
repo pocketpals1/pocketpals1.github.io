@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.30",
+    on: "2026-12-17",
+    items: [
+      "Quiet Shelves is new! Books ride a belt, tap one and it flies into its gap. Fill a whole shelf for a bonus and stop the book-stealing mouse",
+      "Tapping a game in town or the arcade now asks first, so you don't start one by accident",
+      "Every game has a Pause button, and you can quit a game any time",
+    ],
+  },
+  {
     version: "1.29",
     on: "2026-12-17",
     items: [

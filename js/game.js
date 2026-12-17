@@ -1103,6 +1103,53 @@ let currentGame = null;
 
 let currentLevel = 1;
 
+// tapping a game in a place asks first, so walking around never starts one by accident
+function askToPlay(id) {
+  if (busy || minigame) return;
+  const game = GAMES[id];
+  const best = state.bestScores[id] || 0;
+  const level = unlockedLevel(id, best);
+  openBox("play-box");
+  $("play-title").textContent = "Play " + game.name + "?";
+  $("play-text").textContent = game.tutorial;
+  $("play-best").textContent = "Your high score: " + best + ". You start on level " + level + ", pick another level on the Games page.";
+  $("play-start").onclick = () => {
+    closeBoxes();
+    startGame(id, level);
+  };
+}
+
+let gamePaused = false;
+
+function pauseGame(on) {
+  if (!minigame || minigame.over) on = false;
+  gamePaused = on;
+  $("game-paused").classList.toggle("hidden", !on);
+  $("game-pause-btn").textContent = on ? "Paused" : "Pause";
+}
+
+// switching apps or tabs pauses the game
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && minigame && !minigame.over) pauseGame(true);
+});
+
+// stop in the middle, no score and no Sparkles, nothing lost either
+function quitGame() {
+  if (!minigame) return;
+  pauseGame(false);
+  minigame = null;
+  music.start(PLACES[room] ? PLACES[room].tune : "home");
+  $("hud").classList.add("hidden");
+  $("game-help").classList.add("hidden");
+  $("game-pause-btn").classList.add("hidden");
+  $("home-panel").classList.remove("hidden");
+  toast("You stopped the game. Come back any time!");
+}
+
+$("game-pause-btn").onclick = () => pauseGame(!gamePaused);
+$("game-resume").onclick = () => pauseGame(false);
+$("game-quit").onclick = quitGame;
+
 function startGame(id, level = 1, showGuide = false) {
   if (busy || minigame) return;
   closeBoxes();
@@ -1119,6 +1166,8 @@ function startGame(id, level = 1, showGuide = false) {
   minigame = GAMES[id].make(state.pet.skin, state.pet.outfit, endMinigame, level);
   music.start("game");
   $("game-help").classList.remove("hidden");
+  $("game-pause-btn").classList.remove("hidden");
+  pauseGame(false);
   if (showGuide) startGameGuide(id, null);
   else maybeStartGameGuide(id);
 }
@@ -1261,6 +1310,8 @@ document.addEventListener("visibilitychange", () => {
 });
 
 async function endMinigame(score) {
+  pauseGame(false);
+  $("game-pause-btn").classList.add("hidden");
   music.start(PLACES[room] ? PLACES[room].tune : "home");
   $("hud").textContent = "Score " + score + "! Saving...";
   const oldBest = state.bestScores[currentGame] || 0;
@@ -1305,6 +1356,7 @@ canvas.addEventListener("pointerdown", e => {
   touching = e.pointerType !== "mouse";
   if (tourActive()) return;
   if (minigame) {
+    if (gamePaused) return;
     minigame.pointer(canvasX(e));
     if (minigame.tap) minigame.tap(canvasX(e), canvasY(e));
     return;
@@ -1346,6 +1398,11 @@ window.addEventListener("keydown", e => {
     if (e.key === "ArrowRight") walk(1);
     return;
   }
+  if (e.key === "Escape" || e.key === "p") {
+    pauseGame(!gamePaused);
+    return;
+  }
+  if (gamePaused) return;
   minigame.keyDown(e.key);
   if (e.key === " ") e.preventDefault();
   if (e.key.startsWith("Arrow")) e.preventDefault();
@@ -2584,7 +2641,7 @@ function loop(now) {
   if (minigame) {
     canvas.style.cursor = "";
     // the game waits while its how-to-play cards are open
-    if (!tourActive()) minigame.update(dt);
+    if (!tourActive() && !gamePaused) minigame.update(dt);
     minigame.draw(ctx);
     drawTourHighlight(ctx);
     if (!minigame.over) $("hud").textContent = minigame.hudText();

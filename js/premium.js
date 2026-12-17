@@ -703,7 +703,7 @@ function premiumPointerDown(x, y) {
   if (room === "arcade") {
     for (const game of ["snack", "bubble", "pairs", "dash"]) {
       if (inBox(x, y, ARCADE[game])) {
-        startGame(game);
+        askToPlay(game);
         return true;
       }
     }

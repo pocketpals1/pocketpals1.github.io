@@ -446,6 +446,31 @@ select { font: inherit; padding: 4px; }
   font-weight: bold;
 }
 
+#game-pause-btn {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 5;
+  min-height: 36px;
+  padding: 2px 10px;
+  font-weight: bold;
+}
+
+#game-paused {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(30, 20, 14, 0.7);
+  color: #f4ead8;
+}
+#game-paused.hidden { display: none; }
+#game-paused p { font-size: 26px; font-weight: bold; margin: 0; }
+
 .tour-glow { animation: tour-glow 0.9s ease-in-out infinite alternate; }
 @keyframes tour-glow {
   from { box-shadow: 0 0 0 2px #d8b060; }

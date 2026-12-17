@@ -183,7 +183,7 @@ const LIBRARY_BOOKS = [
 // tap in a town place, true when something happened
 function townPointerDown(x, y) {
   const doIt = kind => (outsideWork(kind), true);
-  const play = game => (startGame(game, unlockedLevel(game, state.bestScores[game] || 0)), true);
+  const play = game => (askToPlay(game), true);
   if (room === "cafe") {
     if (inBox(x, y, CAFE.cake)) return doIt("cake");
     if (inBox(x, y, CAFE.cocoa)) return doIt("cocoa");

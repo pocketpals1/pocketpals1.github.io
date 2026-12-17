@@ -371,140 +371,229 @@ class SalonStyle extends TownGame {
 }
 
 // ---------- Library: quiet shelves ----------
+// Books ride the return belt. Tap a book and it flies into a gap of its colour on the shelves.
+// Fill a whole shelf for a bonus. A cheeky mouse runs off with books, tap it to make it drop them
 
-const SHELF_COLORS = ["#a8443a", "#6e8a4a", "#4a6070", "#e8c860"];
-const SHELF_TINTS = ["rgba(168,68,58,0.45)", "rgba(110,138,74,0.45)", "rgba(74,96,112,0.5)", "rgba(232,200,96,0.4)"];
-const BOOK_CART = { x: 86, y: 50 };
+const SHELF_COLORS = ["#a8443a", "#6e8a4a", "#4a6070", "#e8c860", "#8a5a9a"];
+const SHELF_SLOTS = 8;
+const BELT_Y = 56;
+const GOLD_BOOK = -1;
+
+function drawShelfBook(ctx, color, x, y) {
+  if (color === GOLD_BOOK) {
+    px(ctx, x, y, 7, 10, "#e8c860");
+    px(ctx, x, y, 1, 10, "#b08a3a");
+    px(ctx, x + 2, y + 2, 3, 3, "#f4ead8");
+    return;
+  }
+  px(ctx, x, y, 7, 10, SHELF_COLORS[color]);
+  px(ctx, x, y, 1, 10, "rgba(30,20,14,0.5)");
+  px(ctx, x + 2, y + 2, 3, 1, "#f4ead8");
+  px(ctx, x + 2, y + 7, 3, 1, "#f4ead8");
+}
 
 class QuietShelves extends TownGame {
   constructor(...args) {
     super(...args);
-    this.rows = [0, 1, 2, 3];
-    this.book = null;
-    this.next = 0.3;
-    this.flying = null;
-    this.wiggle = 0;
-    this.mice = [];
-    this.mouseIn = 2.5;
-    this.shuffleIn = 14;
-    this.flash = 0;
+    this.colors = this.level >= 5 ? 5 : this.level >= 3 ? 4 : 3;
+    this.gapsPerRow = this.level >= 4 ? 4 : 3;
+    this.rows = [0, 1, 2, 3].map(() => this.newRow());
+    this.belt = [];
+    this.spawn = 0;
+    this.flying = [];
+    this.sparks = [];
+    this.mouse = null;
+    this.mouseIn = 7 / this.fast;
   }
 
-  // shelf row from a tap, or -1
-  rowAt(x, y) {
-    if (x > 80 || y < 2 || y >= 46) return -1;
-    return Math.floor((y - 2) / 11);
+  newRow() {
+    const slots = Array.from({ length: SHELF_SLOTS }, () => ({ color: Math.floor(Math.random() * this.colors), open: false }));
+    for (const i of tgShuffle([...Array(SHELF_SLOTS).keys()]).slice(0, this.gapsPerRow)) slots[i].open = true;
+    return { slots, done: 0 };
+  }
+
+  slotX(i) {
+    return 5 + i * 9;
+  }
+
+  rowY(r) {
+    return 1 + r * 11;
+  }
+
+  // gaps still waiting, minus the ones a flying book is already heading to
+  openGaps() {
+    const out = [];
+    this.rows.forEach((row, r) => {
+      if (row.done > 0) return;
+      row.slots.forEach((s, i) => {
+        if (s.open && !this.flying.some(f => f.r === r && f.i === i)) out.push({ r, i, color: s.color });
+      });
+    });
+    return out;
+  }
+
+  // mostly books someone needs, so there's always something to do
+  nextColor() {
+    if (Math.random() < 0.06) return GOLD_BOOK;
+    const gaps = this.openGaps();
+    if (gaps.length && Math.random() < 0.75) return tgPick(gaps).color;
+    return Math.floor(Math.random() * this.colors);
   }
 
   tap(x, y) {
     if (this.over) return;
-    for (const m of this.mice) {
-      if (Math.abs(m.x + 3 - x) < 7 && Math.abs(m.y + 2 - y) < 7) {
-        this.mice = this.mice.filter(o => o !== m);
-        this.good(6, m.x, m.y - 6);
-        return;
-      }
+    const m = this.mouse;
+    if (m && m.book !== null && Math.abs(m.x + 4 - x) < 9 && Math.abs(BELT_Y + 6 - y) < 10) {
+      this.belt.push({ color: m.book, x: m.x, wiggle: 0 });
+      this.good(8, m.x, BELT_Y - 8);
+      m.book = null;
+      m.scared = true;
+      return;
     }
-    const row = this.rowAt(x, y);
-    if (row < 0 || this.book === null) return;
-    if (this.rows[row] === this.book) {
-      this.good(10, 70, 2 + row * 11);
-      this.flying = { color: this.book, row, t: 0 };
-      this.book = null;
-      this.next = 0.6 / this.fast;
-    } else {
-      this.bad(5, x - 2, y - 4);
-      this.wiggle = 0.4;
+    const book = this.belt.find(b => x >= b.x - 2 && x <= b.x + 9 && y >= BELT_Y - 4 && y <= BELT_Y + 14);
+    if (!book) return;
+    const gaps = this.openGaps();
+    const gap = book.color === GOLD_BOOK ? gaps[0] : gaps.find(g => g.color === book.color);
+    if (!gap) {
+      book.wiggle = 0.4;
+      this.bad(3, book.x, BELT_Y - 8);
+      return;
+    }
+    this.belt = this.belt.filter(b => b !== book);
+    this.flying.push({ color: book.color, gold: book.color === GOLD_BOOK, r: gap.r, i: gap.i, fromX: book.x, fromY: BELT_Y, t: 0 });
+    music.sfx("pop");
+  }
+
+  land(f) {
+    const row = this.rows[f.r];
+    const slot = row.slots[f.i];
+    slot.open = false;
+    const x = this.slotX(f.i);
+    const y = this.rowY(f.r);
+    for (let k = 0; k < 6; k++) this.sparks.push({ x: x + 3, y: y + 5, vx: (Math.random() - 0.5) * 40, vy: -10 - Math.random() * 25, life: 0.5 });
+    this.good(f.gold ? 20 : 10, x, y);
+    if (row.slots.every(s => !s.open)) {
+      row.done = 0.8;
+      this.good(20, 34, y);
+      for (let k = 0; k < 14; k++) this.sparks.push({ x: 6 + Math.random() * 70, y: y + 5, vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 20, life: 0.8 });
     }
   }
 
   update(dt) {
     if (!this.tick(dt)) return;
-    if (this.book === null) {
-      this.next -= dt;
-      if (this.next <= 0) this.book = Math.floor(Math.random() * 4);
+    const speed = (12 + Math.min(10, this.played() * 0.25)) * this.fast;
+    this.spawn -= dt;
+    const last = this.belt[this.belt.length - 1];
+    if (this.spawn <= 0 && (!last || last.x < 116)) {
+      this.spawn = (1.1 + Math.random() * 0.6) / this.fast;
+      this.belt.push({ color: this.nextColor(), x: 128, wiggle: 0 });
     }
-    if (this.flying) {
-      this.flying.t += dt * 3;
-      if (this.flying.t >= 1) this.flying = null;
+    for (const b of this.belt) {
+      b.x -= speed * dt;
+      if (b.wiggle > 0) b.wiggle -= dt;
     }
-    if (this.wiggle > 0) this.wiggle -= dt;
-    if (this.flash > 0) this.flash -= dt;
-    // from level 3 the owl swaps the shelves around now and then
-    if (this.level >= 3) {
-      this.shuffleIn -= dt;
-      if (this.shuffleIn <= 0) {
-        this.shuffleIn = 12 / this.fast;
-        this.rows = tgShuffle(this.rows);
-        this.flash = 0.8;
-        music.sfx("pop");
+    // a book that falls off the end breaks your streak
+    const fell = this.belt.filter(b => b.x < -8);
+    if (fell.length) {
+      this.streak = 0;
+      this.pops.push({ icon: "stink", x: 2, y: BELT_Y - 8, life: 0.6 });
+    }
+    this.belt = this.belt.filter(b => b.x >= -8);
+
+    for (const f of this.flying) {
+      f.t += dt * 3.5;
+      if (f.t >= 1) this.land(f);
+    }
+    this.flying = this.flying.filter(f => f.t < 1);
+    this.rows.forEach((row, r) => {
+      if (row.done > 0) {
+        row.done -= dt;
+        if (row.done <= 0) this.rows[r] = this.newRow();
+      }
+    });
+    for (const s of this.sparks) {
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += 60 * dt;
+      s.life -= dt;
+    }
+    this.sparks = this.sparks.filter(s => s.life > 0);
+
+    // the cheeky mouse runs along the belt and grabs the first book it reaches
+    if (!this.mouse) {
+      this.mouseIn -= dt;
+      if (this.mouseIn <= 0) this.mouse = { x: -10, book: null, scared: false };
+    } else {
+      const m = this.mouse;
+      m.x += (m.scared ? 60 : 28 + speed) * dt;
+      if (m.book === null && !m.scared) {
+        const grab = this.belt.find(b => Math.abs(b.x - m.x - 4) < 4);
+        if (grab) {
+          m.book = grab.color;
+          this.belt = this.belt.filter(b => b !== grab);
+        }
+      }
+      if (m.x > 132) {
+        if (m.book !== null) {
+          this.streak = 0;
+          this.pops.push({ icon: "stink", x: 120, y: BELT_Y - 8, life: 0.6 });
+        }
+        this.mouse = null;
+        this.mouseIn = (6 + Math.random() * 4) / this.fast;
       }
     }
-    // noisy mice pop up, shush them before the owl hears
-    this.mouseIn -= dt;
-    if (this.mouseIn <= 0) {
-      this.mouseIn = (2.5 + Math.random() * 2.5) / this.fast;
-      const floor = Math.random() < 0.5;
-      this.mice.push({
-        x: floor ? 4 + Math.random() * 70 : 84 + Math.random() * 30,
-        y: floor ? 52 + Math.random() * 10 : 58 + Math.random() * 6,
-        life: 3 / this.fast,
-      });
-    }
-    for (const m of this.mice) {
-      m.life -= dt;
-      if (m.life <= 0) this.bad(8, m.x, m.y - 6);
-    }
-    this.mice = this.mice.filter(m => m.life > 0);
-  }
-
-  drawBook(ctx, color, x, y) {
-    px(ctx, x, y, 8, 11, SHELF_COLORS[color]);
-    px(ctx, x, y, 1, 11, "#3e2a1a");
-    px(ctx, x + 2, y + 2, 4, 1, "#f4ead8");
-    px(ctx, x + 2, y + 8, 4, 1, "#f4ead8");
   }
 
   draw(ctx) {
     drawLibrary(ctx);
     this.dim(ctx);
-    this.rows.forEach((color, row) => {
-      const y = 2 + row * 11;
-      px(ctx, 2, y, 76, 10, SHELF_TINTS[color]);
-      px(ctx, 0, y + 1, 6, 8, SHELF_COLORS[color]);
-      px(ctx, 0, y + 1, 6, 1, "#f4ead8");
+    // the shelves with their gaps
+    this.rows.forEach((row, r) => {
+      const y = this.rowY(r);
+      px(ctx, 3, y, 74, 11, "#3e2a1a");
+      px(ctx, 3, y + 10, 74, 1, "#6e5438");
+      row.slots.forEach((s, i) => {
+        const x = this.slotX(i);
+        if (!s.open) {
+          drawShelfBook(ctx, s.color, x, y);
+          return;
+        }
+        const blink = Math.floor(performance.now() / 400) % 2;
+        px(ctx, x, y, 7, 10, "#1e1410");
+        px(ctx, x, y + 8, 7, 2, SHELF_COLORS[s.color]);
+        if (blink) px(ctx, x + 2, y + 3, 3, 3, SHELF_COLORS[s.color]);
+      });
+      if (row.done > 0 && Math.floor(row.done * 10) % 2) px(ctx, 3, y, 74, 10, "rgba(244,232,160,0.45)");
     });
-    if (this.flash > 0 && Math.floor(this.flash * 8) % 2) px(ctx, 2, 2, 76, 44, "rgba(244,234,216,0.3)");
-    // the book cart with the next book
-    const c = BOOK_CART;
-    px(ctx, c.x, c.y + 6, 26, 3, "#8a6e4e");
-    px(ctx, c.x + 2, c.y + 9, 2, 6, "#5e4430");
-    px(ctx, c.x + 22, c.y + 9, 2, 6, "#5e4430");
-    px(ctx, c.x + 1, c.y + 15, 4, 2, "#3e2a1a");
-    px(ctx, c.x + 21, c.y + 15, 4, 2, "#3e2a1a");
-    if (this.book !== null) {
-      const wx = this.wiggle > 0 ? Math.round(Math.sin(this.wiggle * 40)) : 0;
-      this.drawBook(ctx, this.book, c.x + 9 + wx, c.y - 5);
+    // the return belt
+    px(ctx, 0, BELT_Y + 10, 128, 4, "#5e4430");
+    px(ctx, 0, BELT_Y + 10, 128, 1, "#8a6e4e");
+    const roll = Math.floor(performance.now() / 120) % 6;
+    for (let x = -roll; x < 128; x += 6) px(ctx, x, BELT_Y + 12, 2, 1, "#3e2a1a");
+    px(ctx, 0, BELT_Y + 14, 128, 2, "#3e2a1a");
+    for (const b of this.belt) {
+      const wx = b.wiggle > 0 ? Math.round(Math.sin(b.wiggle * 40)) : 0;
+      drawShelfBook(ctx, b.color, b.x + wx, BELT_Y);
     }
-    if (this.flying) {
-      const f = this.flying;
-      const tx = 40;
-      const ty = 2 + f.row * 11;
+    for (const f of this.flying) {
+      const tx = this.slotX(f.i);
+      const ty = this.rowY(f.r);
       const k = f.t;
-      this.drawBook(ctx, f.color, c.x + 9 + (tx - c.x - 9) * k, c.y - 5 + (ty - c.y + 5) * k - Math.sin(k * Math.PI) * 10);
+      drawShelfBook(ctx, f.color, f.fromX + (tx - f.fromX) * k, f.fromY + (ty - f.fromY) * k - Math.sin(k * Math.PI) * 12);
     }
-    drawPal(ctx, this.skin, 60, 50, "happy", false, this.outfit);
-    for (const m of this.mice) {
-      px(ctx, m.x, m.y, 6, 4, "#8e8478");
-      px(ctx, m.x + 5, m.y + 1, 2, 2, "#8e8478");
-      px(ctx, m.x + 1, m.y - 1, 2, 2, "#c98a7e");
-      px(ctx, m.x + 1, m.y + 1, 1, 1, "#1e1a18");
-      px(ctx, m.x - 2, m.y + 3, 2, 1, "#8e8478");
-      if (Math.floor(m.life * 4) % 2) {
-        px(ctx, m.x + 2, m.y - 8, 2, 4, "#e8c860");
-        px(ctx, m.x + 2, m.y - 3, 2, 1, "#e8c860");
-      }
+    if (this.mouse) {
+      const m = this.mouse;
+      const y = BELT_Y + 6;
+      const hop = Math.floor(m.x / 3) % 2;
+      px(ctx, m.x, y - hop, 7, 4, "#8e8478");
+      px(ctx, m.x + 6, y + 1 - hop, 2, 2, "#8e8478");
+      px(ctx, m.x + 5, y - 2 - hop, 2, 2, "#c98a7e");
+      px(ctx, m.x + 6, y + 1 - hop, 1, 1, "#1e1a18");
+      px(ctx, m.x - 3, y + 2, 3, 1, "#8e8478");
+      if (m.book !== null) drawShelfBook(ctx, m.book, m.x, y - 11 - hop);
     }
+    for (const s of this.sparks) px(ctx, s.x, s.y, 1, 1, "#f4e8a0");
+    drawPal(ctx, this.skin, 100, 36, this.streak > 2 ? "happy" : "normal", true, this.outfit);
     this.drawPops(ctx);
   }
 }
@@ -796,13 +885,13 @@ Object.assign(GAMES, {
   },
   library: {
     name: "Quiet Shelves", place: "library",
-    tutorial: "Books come back on the cart. Tap the shelf with the same colour tab to put the book away. " +
-      "Noisy mice pop up with a !, tap them quickly to shush them before the owl hears. From level 3 the owl swaps the shelves around, so watch the tabs!",
+    tutorial: "Returned books ride along the belt at the bottom. The shelves have empty gaps, each with a coloured mark. Tap a book and it flies into a gap of the same colour. " +
+      "Fill every gap on a shelf for a big bonus. Golden books fit any gap. A cheeky mouse runs off with books, tap it to make it drop them. Books that fall off the end break your streak.",
     make: (skin, outfit, onEnd, level) => new QuietShelves(skin, outfit, onEnd, level),
     guide: [
-      { title: "Quiet Shelves", text: "The next book waits on the cart. Look at its colour.", box: { x: 84, y: 42, w: 30, h: 26 } },
-      { title: "Put it away", text: "Tap the shelf with the same colour tab. Books in a row give extra points, the wrong shelf takes 5.", box: { x: 0, y: 2, w: 80, h: 44 } },
-      { title: "Shh!", text: "Noisy mice pop up with a yellow !. Tap them quickly, or the owl hears and you lose points." },
+      { title: "Quiet Shelves", text: "Returned books ride along this belt. Tap one before it falls off the end!", box: { x: 0, y: 52, w: 128, h: 20 } },
+      { title: "Fill the gaps", text: "The book flies into an empty gap with the same colour mark. Fill a whole shelf for a big bonus.", box: { x: 2, y: 0, w: 76, h: 46 } },
+      { title: "Watch out", text: "Golden books fit any gap. A cheeky mouse grabs books, tap it to make it drop one. Quick books in a row give extra points." },
     ],
   },
   boutique: {
