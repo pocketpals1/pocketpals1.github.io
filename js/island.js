@@ -58,7 +58,7 @@ const ISLAND_SCREENS = {
     },
   },
   island_lighthouse: {
-    start: { x: 40, y: 48 },
+    start: { x: 68, y: 50 },
     hint: "Climb the lighthouse, blow the foghorn or open the old sea chest. Old Barnaby keeps the light, tap him to chat.",
     things: {
       tower:  { box: { x: 62, y: 0,  w: 26, h: 48 }, act: "lightclimb" },
