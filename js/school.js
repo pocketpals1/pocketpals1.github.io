@@ -128,7 +128,7 @@ FOLK.sheepdog = {
   topics: [
     { ask: "How do I learn a trick?", lines: [
       { v: "Tap the blackboard and pick a trick. Then we have a lesson: Trick Class." },
-      { v: "I hold up signs, you copy them in the same order. Score " + TRICK_PASS + " or more and the lesson counts." },
+      { v: "I hold up signs, you copy them in the same order. Keep going until you slip up. Score " + TRICK_PASS + " or more and the lesson counts." },
       { p: "How many lessons?" },
       { v: TRICK_LESSONS + " lessons and the trick is yours forever. Then you can show it off at home and in photos!" },
     ] },
@@ -493,6 +493,8 @@ class TrickClass extends TownGame {
     this.seq = [];
     this.newRound(2);
     this.doing = null;
+    // no clock in Trick Class, the lesson goes on until you copy a wrong sign
+    this.timeLeft = Infinity;
   }
 
   slotX(i) {
@@ -532,9 +534,9 @@ class TrickClass extends TownGame {
     if (this.over || this.phase !== "copy") return;
     this.doing = { move, t: 0 };
     if (move !== this.seq[this.got]) {
-      this.bad(4, 60, 22);
+      this.bad(0, 60, 22);
       this.phase = "oops";
-      this.wait = 0.9;
+      this.wait = 1.4;
       return;
     }
     this.got++;
@@ -567,7 +569,8 @@ class TrickClass extends TownGame {
       else this.seq = this.seq.map(() => tgPick(this.moves));
       this.showRound();
     } else if (this.phase === "oops") {
-      this.newRound(Math.max(2, this.seq.length - 1));
+      this.over = true;
+      this.onEnd(this.score);
     }
   }
 
@@ -602,7 +605,8 @@ class TrickClass extends TownGame {
 
   hudText() {
     const t = lessonTrick && TRICKS[lessonTrick];
-    return super.hudText() + (t ? "   Lesson: " + t.name + " (" + TRICK_PASS + " to pass)" : "");
+    return "Lv " + this.level + "  Score " + this.score + (this.streak > 1 ? "  x" + this.streak : "") +
+      "   Row " + this.seq.length + (t ? "   Lesson: " + t.name + " (" + TRICK_PASS + " to pass)" : "");
   }
 }
 
@@ -627,13 +631,13 @@ GAME_LEVELS.unlock.school = [0, 100, 200, 300, 400];
 GAMES.school = {
   name: "Trick Class", place: "school",
   tutorial: "Miss Clover holds up signs one after another: sit, paw, spin and jump (and bow from level 3). Watch closely, then tap the same signs in the same order (or press 1 to 5). " +
-    "Get them all right and she adds one more sign. A wrong sign takes 4 points and starts a shorter row. " +
+    "Get them all right and she adds one more sign. There's no clock, the lesson goes on until you tap a wrong sign. " +
     "Score " + TRICK_PASS + " or more and the lesson counts for the trick you picked on the blackboard.",
   make: (skin, outfit, onEnd, level) => new TrickClass(skin, outfit, onEnd, level),
   guide: [
     { title: "Trick Class", text: "Miss Clover holds up signs one by one. Watch which ones and in what order!", box: { x: 4, y: 10, w: 28, h: 42 } },
     { title: "Your turn", text: "When the board says YOUR TURN, tap the same signs in the same order. Your Pal does each one.", box: { x: 40, y: 54, w: 72, h: 17 } },
-    { title: "Pass the lesson", text: "Every row you get right gets one sign longer. Score " + TRICK_PASS + " to pass, " + TRICK_LESSONS + " passed lessons and your Pal knows the trick!" },
+    { title: "Pass the lesson", text: "Every row you get right gets one sign longer. One wrong sign and class is over! Score " + TRICK_PASS + " to pass, " + TRICK_LESSONS + " passed lessons and your Pal knows the trick!" },
   ],
   after: score => lessonDone(score),
 };

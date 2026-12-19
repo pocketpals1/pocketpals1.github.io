@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.73",
+    on: "2026-12-19",
+    items: [
+      "Trick Class has no clock now. Keep copying Miss Clover's signs until you tap a wrong one!",
+    ],
+  },
+  {
     version: "1.72",
     on: "2026-12-19",
     items: [
