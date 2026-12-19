@@ -601,6 +601,8 @@ function refreshBookDot() {
   const fresh = bookInfo && seen ? bookInfo.pieces.filter(id => !seen.includes(id)).length : 0;
   $("book-dot").textContent = fresh;
   $("book-dot").classList.toggle("hidden", !fresh);
+  $("map-book-dot").textContent = fresh;
+  $("map-book-dot").classList.toggle("hidden", !fresh);
 }
 
 function bookPlaceOf(pieceId) {
@@ -654,7 +656,7 @@ function bookUpdate(fresh) {
     toast("New in your Town book: " + p.name + " for the " + page.name + " " + page.book.toLowerCase() + "!");
     music.sfx("chime");
   } else if (fresh.new.length > 1) {
-    toast(fresh.new.length + " new pieces in your Town book! Tap Town book to see them.");
+    toast(fresh.new.length + " new pieces in your Town book! Find the Town book on the Map.");
     music.sfx("chime");
   }
   for (const item of fresh.prizes) showBookPrize(item);

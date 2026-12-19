@@ -5,6 +5,17 @@
 
 const RELEASES = [
   {
+    version: "1.71",
+    on: "2026-12-19",
+    items: [
+      "Fewer buttons under the game, so there's more room to play",
+      "The Market is inside the Shop now, and Achievements is inside Games",
+      "Take photos with the new Camera app on the phone",
+      "Secret codes and your Pal's tricks are inside Skins",
+      "The Town book is on the Map, and Profile sits next to Help",
+    ],
+  },
+  {
     version: "1.70",
     on: "2026-12-19",
     items: [

@@ -1056,6 +1056,7 @@ button.icon-btn.small-icon img.icon { width: 24px; height: 24px; }
 .icon-gap { flex: 1 1 0; }
 button.icon-btn .ready-dot,
 button.icon-btn .new-dot { position: absolute; top: -7px; right: -7px; margin: 0; line-height: 16px; }
+button.icon-btn .ready-dot:not(.hidden) ~ .new-dot { display: none; }
 @media (hover: hover) {
   button.icon-btn:hover::after {
     content: attr(aria-label);

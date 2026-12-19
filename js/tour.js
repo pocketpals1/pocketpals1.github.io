@@ -20,8 +20,8 @@ const QUESTS_STEP = {
 const PHOTO_STEP = {
   room: "garden",
   title: "Photos",
-  text: "Tap Photo to pose your Pal with stickers and frames, in the room or over your camera. Your photos go in the album.",
-  glow: ["#photo-btn"],
+  text: "Open the Phone and tap Camera to pose your Pal with stickers and frames, in the room or over your camera. Your photos go in the album.",
+  glow: ["#phone-btn"],
 };
 
 const MAILBOX_STEP = {
@@ -82,8 +82,8 @@ const TOUR_STEPS = [
   {
     room: "garden",
     title: "Games",
-    text: "Play minigames to earn Sparkles and XP. Reach the high scores in Achievements to win free clothes.",
-    glow: ['[data-open="games-box"]', '[data-open="achievements-box"]'],
+    text: "Play minigames to earn Sparkles and XP. Reach the high scores in Achievements (inside Games) to win free clothes.",
+    glow: ['#home-panel [data-open="games-box"]'],
   },
   MAP_STEP,
   QUESTS_STEP,
@@ -92,8 +92,8 @@ const TOUR_STEPS = [
   {
     room: "living",
     title: "Shopping",
-    text: "Spend Sparkles in the Shop (rooms and furniture) and the Wardrobe (clothes). Trade with other players at the Market. A Secret code from a card unlocks a new animal.",
-    glow: ['[data-open="room-box"]', '[data-open="wardrobe-box"]', '[data-open="market-box"]', '[data-open="code-box"]'],
+    text: "Spend Sparkles in the Shop (rooms and furniture) and the Wardrobe (clothes). The player Market is inside the Shop. Skins has your animals, their tricks, and the place to type a secret code from a card.",
+    glow: ['#home-panel [data-open="room-box"]', '#home-panel [data-open="wardrobe-box"]', '#home-panel [data-open="skins-box"]'],
   },
   {
     room: "living",

@@ -26,6 +26,7 @@ const phone = {
 const PHONE_APPS = [
   { id: "chat",    name: "Chats" },
   { id: "town",    name: "Town chat", account: true },
+  { id: "camera",  name: "Camera" },
   { id: "photos",  name: "Photos" },
   { id: "ads",     name: "Pawgram" },
   { id: "news",    name: "News" },
@@ -64,6 +65,20 @@ const PHONE_ICONS = {
     "..wwwkkwww..",
     "..wwwkkwww..",
     "............",
+    "............",
+  ]},
+  camera: { bg: "#a8443a", colors: { k: "#241a18", b: "#6a4a32", u: "#4a6a8a", w: "#f4ead8", y: "#e8c050" }, rows: [
+    "............",
+    "...kkkk.....",
+    "..kbbbbk....",
+    "kkkkkkkkkkkk",
+    "kbbbbkkbbbyk",
+    "kbbbkuukbbbk",
+    "kbbkuwuukbbk",
+    "kbbkuuuukbbk",
+    "kbbbkuukbbbk",
+    "kbbbbkkbbbbk",
+    "kkkkkkkkkkkk",
     "............",
   ]},
   photos: { bg: "#4e6a8a", colors: { k: "#241a18", g: "#8a8a84", w: "#f4ead8", b: "#80aad8" }, rows: [
@@ -429,7 +444,7 @@ async function pickWallPhoto(which) {
     photos = await albumList();
   } catch (e) {}
   if (!photos.length) {
-    toast("No photos yet. Take one with the Photo button first!");
+    toast("No photos yet. Tap Camera on the phone to take one!");
     return;
   }
   const over = pel("div", "phone-over");
@@ -533,7 +548,7 @@ function drawPhoneHome(screen) {
     b.append(phoneIcon(app.id), pel("span", null, app.name));
     const count = app.id === "chat" ? phone.unread + phone.asks + folkUnreadAll() : app.id === "parcels" ? parcelsWaiting() : app.id === "ads" ? pawgramNew() : 0;
     if (count > 0) b.append(pel("i", "phone-badge", String(count > 9 ? "9+" : count)));
-    b.onclick = () => showApp(app.id);
+    b.onclick = () => app.id === "camera" ? openPhoto() : showApp(app.id);
     grid.append(b);
   }
   screen.append(grid);

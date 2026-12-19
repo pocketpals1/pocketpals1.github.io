@@ -654,7 +654,7 @@ async function lessonDone(score) {
   if (result.learned) {
     lessonTrick = null;
     showPopup(state.pet.name + " learned " + t.name + "!",
-      "Miss Clover gives you a gold star and " + result.sparkles + " Sparkles. Tap Tricks at home to show it off, or use it as a pose in photos!", state.pet.skin);
+      "Miss Clover gives you a gold star and " + result.sparkles + " Sparkles. Find it under Skins at home to show it off, or use it as a pose in photos!", state.pet.skin);
     const c = $("popup-canvas").getContext("2d");
     c.clearRect(0, 0, c.canvas.width, c.canvas.height);
     drawTrickPal(c, id, t.photo, 10, 14 - Math.min(0, (t.move(t.photo).dy || 0) + 6), state.pet.skin, "happy", false, state.pet.outfit, activeDye());

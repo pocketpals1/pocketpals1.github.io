@@ -225,7 +225,7 @@ async function fillAlbum() {
   }
   note.textContent = photos.length
     ? photos.length + " photo" + (photos.length === 1 ? "" : "s") + ". They're only on this device."
-    : "No photos yet. Tap Photo under the game to take one!";
+    : "No photos yet. Open the Phone and tap Camera to take one!";
   for (const p of photos) {
     const url = URL.createObjectURL(p.blob);
     albumUrls.push(url);
@@ -900,4 +900,3 @@ function snapPhoto() {
   }, "image/jpeg", 0.9);
 }
 
-$("photo-btn").onclick = openPhoto;

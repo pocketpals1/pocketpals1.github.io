@@ -264,7 +264,7 @@ function checkMilestones() {
     if (fresh.length) {
       const names = fresh.map(m => m.name).join(", ");
       const sparkles = fresh.reduce((sum, m) => sum + m.sparkles, 0);
-      showPopup("Achievement: " + names + "!", "You got " + sparkles + " Sparkles. See all your achievements in Achievements.", state.pet.skin);
+      showPopup("Achievement: " + names + "!", "You got " + sparkles + " Sparkles. See them all in Games, under Achievements.", state.pet.skin);
       music.sfx("chime");
     }
   }
