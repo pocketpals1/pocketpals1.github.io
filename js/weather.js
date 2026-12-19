@@ -171,38 +171,56 @@ function sunLook(ctx, w, h) {
   ctx.restore();
 }
 
-// sunrise and sunset: the sky goes pink and orange near the ground with a low sun,
-// everything else gets a warm glow. Grey days get a weaker glow and no sun
+// sunrise and sunset: the sky blends from purple up top into pink and warm peach by the hills,
+// with a low sun and a soft glow round it. Everything else gets a warm light.
+// Grey days get a weaker glow and no sun
 function sunsetLook(ctx, id, w = 128, h = 72) {
   const glow = sunGlow();
   if (glow.power <= 0) return;
   const weather = weatherNow();
   const grey = weather === "rain" || weather === "snow" || weather === "cloudy";
-  const power = glow.power * (grey ? 0.5 : 1);
+  const power = glow.power * (grey ? 0.55 : 1);
   const ground = groundTop(id);
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
-  // the sun, low over the hills, left in the morning and right in the evening
+  // the gradient runs down to the lowest bit of open sky (behind the hills),
+  // not to the grass, or most of the sky only ever gets the top colour
+  let horizon = 0;
+  for (let y = 0; y < ground; y++) {
+    for (let x = 0; x < w; x++) {
+      if (isSky(d, (y * w + x) * 4)) { horizon = y; break; }
+    }
+  }
+  horizon = Math.max(horizon, 8);
   const down = sunDown();
   const sun = !grey && down < 1 && ground > 0
-    ? { x: glow.rising ? 30 : 64, y: Math.round(ground * 0.25 + (ground - 4 - ground * 0.25) * down) }
+    ? { x: glow.rising ? 30 : 64, y: Math.round(horizon * 0.25 + (horizon - 2 - horizon * 0.25) * down) }
     : null;
+  const halo = [0xf8, 0xd0, 0xa0];
   for (let y = 0; y < h; y++) {
-    const k = ground > 0 ? Math.min(1, y / ground) : 1;
-    const skyColor = mixRgb(glow.high, glow.low, k);
+    const skyColor = sunSkyColor(glow, Math.min(1, y / horizon));
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
       if (y < ground && isSky(d, i)) {
-        const r = sun ? Math.hypot(x - sun.x, y - sun.y) : 99;
+        const r = sun ? Math.hypot(x - sun.x, (y - sun.y) * 1.4) : 99;
         if (r < 2.5) setPixel(d, i, 0xff, 0xf0, 0xc0, 1);
         else if (r < 4) setPixel(d, i, 0xf8, 0xd8, 0x90, 1);
-        else setPixel(d, i, skyColor[0], skyColor[1], skyColor[2], power * 0.8);
+        else {
+          let c = skyColor;
+          // pixel steps of glow round the sun, so it still looks hand drawn
+          if (r < 18) c = mixRgb(c, halo, r < 8 ? 0.5 : r < 12 ? 0.32 : 0.16);
+          setPixel(d, i, c[0], c[1], c[2], power * 0.92);
+        }
+      } else if (y < ground && sun && Math.hypot(x - sun.x, y - sun.y) < 12) {
+        // a bit of the low sun shines on the hills next to it
+        setPixel(d, i, halo[0], halo[1], halo[2], 0.12 * power);
       } else {
-        // warm light on the ground and things, a bit like looking through orange glass
+        // warm light on the ground and things, a bit like looking through pink orange glass
         const m = power * 0.22;
-        d[i] = d[i] * (1 - m) + d[i] * glow.low[0] / 200 * m;
-        d[i + 1] = d[i + 1] * (1 - m) + d[i + 1] * glow.low[1] / 200 * m;
-        d[i + 2] = d[i + 2] * (1 - m) + d[i + 2] * glow.low[2] / 200 * m;
+        const tint = mixRgb(glow.low, glow.mid, 0.4);
+        d[i] = d[i] * (1 - m) + d[i] * tint[0] / 200 * m;
+        d[i + 1] = d[i + 1] * (1 - m) + d[i + 1] * tint[1] / 200 * m;
+        d[i + 2] = d[i + 2] * (1 - m) + d[i + 2] * tint[2] / 200 * m;
       }
     }
   }

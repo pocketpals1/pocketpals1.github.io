@@ -185,17 +185,17 @@ function isNight(hour = currentHour()) {
 }
 
 // sunrise and sunset colours. power is how strong the glow is (0 = none),
-// low is the sky near the ground, high is the sky up top
+// high is the sky up top, mid is the pink in the middle, low is the sky near the ground
 const SUN_TIMES = [
   { hour: 5.8,  power: 0 },
-  { hour: 6.8,  power: 1,   low: "#e8907a", high: "#7a6a8a" },
-  { hour: 7.6,  power: 0.8, low: "#f0b878", high: "#8a8aa0" },
+  { hour: 6.8,  power: 1,   high: "#8a7ea8", mid: "#e8a0b4", low: "#f8c4a0" },
+  { hour: 7.6,  power: 0.8, high: "#a0a4c0", mid: "#f0bcc4", low: "#f8d8b0" },
   { hour: 8.6,  power: 0 },
   { hour: 16.6, power: 0 },
-  { hour: 17.6, power: 0.7, low: "#f0b060", high: "#8a8a98" },
-  { hour: 18.6, power: 1,   low: "#e87848", high: "#8a6a90" },
-  { hour: 19.6, power: 0.9, low: "#c85a6a", high: "#4a4a78" },
-  { hour: 20.6, power: 0.5, low: "#7a4a7a", high: "#2a2a50" },
+  { hour: 17.6, power: 0.7, high: "#a49ab8", mid: "#ecb4b8", low: "#f4cc98" },
+  { hour: 18.6, power: 1,   high: "#8a78a8", mid: "#ec94b0", low: "#f8b088" },
+  { hour: 19.6, power: 0.95, high: "#5e5490", mid: "#d07aa4", low: "#f0948a" },
+  { hour: 20.6, power: 0.6, high: "#302e5c", mid: "#6e4c80", low: "#a8687e" },
   { hour: 21.3, power: 0 },
 ];
 
@@ -211,9 +211,9 @@ function rgbHex(c) {
   return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
 }
 
-// { power, low, high, rising } right now, power 0 in the day and deep night
+// { power, high, mid, low, rising } right now, power 0 in the day and deep night
 function sunGlow(hour = currentHour()) {
-  const none = { power: 0, low: [0, 0, 0], high: [0, 0, 0], rising: hour < 12 };
+  const none = { power: 0, high: [0, 0, 0], mid: [0, 0, 0], low: [0, 0, 0], rising: hour < 12 };
   for (let i = 0; i < SUN_TIMES.length - 1; i++) {
     const a = SUN_TIMES[i];
     const b = SUN_TIMES[i + 1];
@@ -222,14 +222,25 @@ function sunGlow(hour = currentHour()) {
     const from = a.low ? a : b;
     const to = b.low ? b : a;
     if (!from.low) return none;
+    const mix = key => mixRgb(hexRgb(from[key]), hexRgb(to[key]), k);
     return {
       power: a.power + (b.power - a.power) * k,
-      low: mixRgb(hexRgb(from.low), hexRgb(to.low), k),
-      high: mixRgb(hexRgb(from.high), hexRgb(to.high), k),
+      high: mix("high"),
+      mid: mix("mid"),
+      low: mix("low"),
       rising: hour < 12,
     };
   }
   return none;
+}
+
+// sky colour from the top (k = 0) down to the horizon (k = 1),
+// purple up top fading into pink and then a warm peach by the hills
+function sunSkyColor(glow, k) {
+  const e = k * k * (3 - 2 * k);
+  return e < 0.55
+    ? mixRgb(glow.high, glow.mid, e / 0.55)
+    : mixRgb(glow.mid, glow.low, (e - 0.55) / 0.45);
 }
 
 // 0 when the sun is up high, 1 when it's at the ground. Used to put the sun low in the sky
@@ -595,10 +606,10 @@ function paintSky(ctx, x, y, w, h, day = "#8e9c9a") {
   if (glow.power <= 0) return;
   // the sky turns from the high colour at the top to the low colour by the ground
   const base = hexRgb(sky);
-  const bands = Math.min(h, 4);
+  const bands = Math.min(h, 6);
   for (let b = 0; b < bands; b++) {
     const k = b / (bands - 1 || 1);
-    const c = mixRgb(base, mixRgb(glow.high, glow.low, k), glow.power * 0.85);
+    const c = mixRgb(base, sunSkyColor(glow, k), glow.power * 0.9);
     const top = Math.round(h * b / bands);
     px(ctx, x, y + top, w, Math.round(h * (b + 1) / bands) - top, rgbHex(c));
   }

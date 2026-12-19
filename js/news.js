@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.69",
+    on: "2026-12-19",
+    items: [
+      "Prettier sunsets and sunrises! The sky now fades from purple to pink to peach over the hills",
+      "The low sun has a soft glow around it, outside and through the windows",
+    ],
+  },
+  {
     version: "1.68",
     on: "2026-12-19",
     items: [
