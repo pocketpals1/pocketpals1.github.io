@@ -542,6 +542,7 @@ select { font: inherit; padding: 4px; }
 .milestone-bar { height: 6px; background: #241a18; margin-top: 3px; }
 .milestone-bar i { display: block; height: 100%; background: #d8b060; }
 .milestone.done .milestone-bar i { background: #8a9a52; }
+.milestone small { color: #a08868; font-size: 11px; }
 .level-row button { flex: 1 1 auto; }
 
 /* messages like "Splash!" pop up in a bright bubble over the game */

@@ -1259,7 +1259,11 @@ function fillAchievements() {
   const done = ACHIEVEMENTS.filter(a => state.items.includes(a.item)).length;
   $("achievement-count").textContent = done + " of " + ACHIEVEMENTS.length + " clothes prizes won, and " +
     (state.milestones || []).length + " of " + MILESTONES.length + " Sparkle achievements.";
-  for (const a of ACHIEVEMENTS) {
+  // the ones you're closest to winning first, the won ones at the end
+  const best = a => Math.min(state.bestScores[a.game] || 0, a.score) / a.score;
+  const prizes = [...ACHIEVEMENTS].sort((a, b) =>
+    state.items.includes(a.item) - state.items.includes(b.item) || best(b) - best(a) || a.score - b.score);
+  for (const a of prizes) {
     const has = state.items.includes(a.item);
     const card = document.createElement("div");
     card.className = "skin-card" + (has ? " picked" : " locked");
@@ -1274,34 +1278,47 @@ function fillAchievements() {
     box.append(card);
   }
 
-  // Sparkle achievements, by group, with how far you are
+  // Sparkle achievements: almost done on top, not started at the bottom, then all the finished ones
   const list = $("milestone-list");
   list.innerHTML = "";
   const counters = state.counters || {};
   const finished = state.milestones || [];
-  const groups = [...new Set(MILESTONES.map(m => m.group))];
-  for (const group of groups) {
-    const ms = MILESTONES.filter(m => m.group === group);
+  const have = m => Math.min(counters[m.counter] || 0, m.goal);
+  const todo = MILESTONES.filter(m => !finished.includes(m.id))
+    .sort((a, b) => have(b) / b.goal - have(a) / a.goal || (a.goal - have(a)) - (b.goal - have(b)));
+  const completed = MILESTONES.filter(m => finished.includes(m.id));
+
+  const row = m => {
+    const r = document.createElement("div");
+    const has = finished.includes(m.id);
+    r.className = "milestone" + (has ? " done" : "");
+    const got = has ? m.goal : have(m);
+    const name = document.createElement("b");
+    name.textContent = m.name;
+    const group = document.createElement("small");
+    group.textContent = " " + m.group;
+    const what = document.createElement("span");
+    what.textContent = " " + COUNTERS[m.counter] + " " + got + " / " + m.goal + ", " + m.sparkles + " Sparkles";
+    const bar = document.createElement("i");
+    bar.style.width = (got / m.goal) * 100 + "%";
+    const track = document.createElement("div");
+    track.className = "milestone-bar";
+    track.append(bar);
+    r.append(name, group, what, track);
+    return r;
+  };
+
+  if (todo.length) {
     const h = document.createElement("h3");
-    h.textContent = group + " (" + ms.filter(m => finished.includes(m.id)).length + " / " + ms.length + ")";
+    h.textContent = "Still to get (" + todo.length + ")";
     list.append(h);
-    for (const m of ms) {
-      const row = document.createElement("div");
-      const has = finished.includes(m.id);
-      row.className = "milestone" + (has ? " done" : "");
-      const have = Math.min(counters[m.counter] || 0, m.goal);
-      const name = document.createElement("b");
-      name.textContent = m.name;
-      const what = document.createElement("span");
-      what.textContent = " " + COUNTERS[m.counter] + " " + have + " / " + m.goal + ", " + m.sparkles + " Sparkles";
-      const bar = document.createElement("i");
-      bar.style.width = (have / m.goal) * 100 + "%";
-      const track = document.createElement("div");
-      track.className = "milestone-bar";
-      track.append(bar);
-      row.append(name, what, track);
-      list.append(row);
-    }
+    todo.forEach(m => list.append(row(m)));
+  }
+  if (completed.length) {
+    const h = document.createElement("h3");
+    h.textContent = "Completed (" + completed.length + ")";
+    list.append(h);
+    completed.forEach(m => list.append(row(m)));
   }
 }
 

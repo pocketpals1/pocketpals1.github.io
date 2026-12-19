@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.68",
+    on: "2026-12-19",
+    items: [
+      "Achievements now show the ones you almost have at the top",
+      "Finished achievements move down to their own Completed list",
+    ],
+  },
+  {
     version: "1.67",
     on: "2026-12-19",
     items: [
