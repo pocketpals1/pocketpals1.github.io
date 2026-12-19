@@ -879,6 +879,7 @@ function fillBook() {
     section.append(head, note, grid);
     box.append(section);
   }
+  box.prepend(secretsPage());
   const all = BOOK_ORDER.reduce((sum, id) => sum + TOWN_BOOK[id].pieces.length, 0);
   $("book-count").textContent = "You have " + total + " of " + all + " pieces.";
   // looked at them now, the red number goes away when you close the book

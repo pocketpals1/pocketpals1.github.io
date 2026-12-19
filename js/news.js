@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.75",
+    on: "2026-12-19",
+    items: [
+      "Psst... your Town book has a new Secrets page full of ??? cards",
+      "Nobody will tell you how to find them. Explore, try silly things, come back at odd times",
+      "Find them all for a prize nobody else knows about",
+    ],
+  },
+  {
     version: "1.74",
     on: "2026-12-19",
     items: [

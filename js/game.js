@@ -408,6 +408,7 @@ async function tickle() {
   pal.hop = 0.4;
   pal.idleTime = 0;
   pal.floaters.push({ icon: "heart", x: pal.x + 14, y: pal.y - 4, life: 1 });
+  secretTickle();
   const result = await act(() => backend.care("tickle"));
   if (result) {
     state = result;
@@ -786,6 +787,7 @@ function roomPointerDown(x, y) {
     return;
   }
   if (room === "garden") {
+    secretMoonTap(x, y);
     const t = performance.now() / 1000;
     for (const [i, id] of state.pet.waiting.entries()) {
       const box = visitorSpot(id, i, t);
@@ -2636,6 +2638,9 @@ function itemCard(id, skinId, refresh) {
   } else if (item.levelReward) {
     button.textContent = "Level " + item.levelReward + " present";
     button.disabled = true;
+  } else if (item.secretPrize) {
+    button.textContent = "??? Find every secret";
+    button.disabled = true;
   } else if (item.townPrize) {
     button.textContent = "Fill the " + TOWN_BOOK[item.townPrize].book.toLowerCase() + " (" + TOWN_BOOK[item.townPrize].name + ")";
     button.disabled = true;
@@ -2674,7 +2679,7 @@ function fillWardrobe() {
     const ids = Object.keys(ITEMS).filter(id => {
       const item = ITEMS[id];
       if (item.slot !== slot) return false;
-      if (item.levelReward || item.townPrize) return true;
+      if (item.levelReward || item.townPrize || item.secretPrize) return true;
       if (item.price === 0) return achievementFor(id) !== undefined;
       if (item.boutique || item.season) return state.items.includes(id);
       return !item.animal || (item.animal === pet.skin && state.items.includes(id));

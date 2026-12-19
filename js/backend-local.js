@@ -313,6 +313,34 @@ class LocalBackend {
     return { ...this.bookJson(), ...claimed, state: this.state(), got: TOWN_HELP.sparkles };
   }
 
+  // ---------- secrets in the town book, same as sql/046_town_secrets.sql ----------
+
+  secretsJson() {
+    return { found: [...(this.save.secrets || [])], sparkles: SECRET_SPARKLES };
+  }
+
+  async townSecrets() {
+    return this.secretsJson();
+  }
+
+  async findSecret(id) {
+    if (!SECRETS[id]) throw new Error("That is not a secret");
+    const found = this.save.secrets || (this.save.secrets = []);
+    let got = 0;
+    let prize = null;
+    if (!found.includes(id)) {
+      found.push(id);
+      got = SECRET_SPARKLES;
+      this.save.pet.sparkles += got;
+      if (found.length >= Object.keys(SECRETS).length && !this.save.items.includes(SECRET_PRIZE)) {
+        this.save.items.push(SECRET_PRIZE);
+        prize = SECRET_PRIZE;
+      }
+    }
+    this.write();
+    return { ...this.secretsJson(), got, prize, state: this.state() };
+  }
+
   // ---------- your Pal's wishes, same as sql/036_pal_wishes.sql ----------
 
   wishCount(id) {
