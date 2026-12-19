@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.80",
+    on: "2026-12-19",
+    items: [
+      "Play in Dutch! Pick Nederlands on the start screen",
+      "Or tap NL at the top to switch any time",
+    ],
+  },
+  {
     version: "1.79",
     on: "2026-12-19",
     items: [

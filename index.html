@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Pocket Pals">
   <title>Pocket Pals</title>
-  <link rel="stylesheet" href="style.css?v=22d5249e4b">
+  <link rel="stylesheet" href="style.css?v=dd4c0254de">
 </head>
 <body>
   <div id="loading">
@@ -27,6 +27,10 @@
       <p class="hero-small">Dog and Cat are free. Raccoon, Snow leopard, Red fox and Monkey come with secret codes. And someone else is hiding in the bush...</p>
     </div>
     <div id="signin-card">
+    <div id="lang-pick" class="row lang-pick" data-no-tr>
+      <button type="button" class="light" data-lang="en">English</button>
+      <button type="button" class="light" data-lang="nl">Nederlands</button>
+    </div>
     <h2>Sign in</h2>
     <label>Email <input id="email" type="email" autocomplete="email"></label>
     <label for="password">Password</label>
@@ -47,6 +51,10 @@
   </section>
 
   <section id="create" class="screen hidden">
+    <div class="row lang-pick" data-no-tr>
+      <button type="button" class="light" data-lang="en">English</button>
+      <button type="button" class="light" data-lang="nl">Nederlands</button>
+    </div>
     <h2>Choose your Pal</h2>
     <div id="skin-pick" class="skin-grid"></div>
     <label id="player-name-label">Username (not your real name!)
@@ -69,6 +77,7 @@
       <span id="sparkles"></span>
       <span id="special-money"></span>
       <span id="golden-paws" class="hidden"></span>
+      <button class="light lang-btn" id="lang-btn" data-no-tr></button>
     </div>
 
     <div class="stage">
@@ -613,82 +622,84 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=22d5249e4b"></script>
-  <script src="js/rules.js?v=22d5249e4b"></script>
-  <script src="js/shop-order.js?v=22d5249e4b"></script>
-  <script src="js/skins.js?v=22d5249e4b"></script>
-  <script src="js/wardrobe.js?v=22d5249e4b"></script>
-  <script src="js/art.js?v=22d5249e4b"></script>
-  <script src="js/dye.js?v=22d5249e4b"></script>
-  <script src="js/decor.js?v=22d5249e4b"></script>
-  <script src="js/furniture-more.js?v=22d5249e4b"></script>
-  <script src="js/seasons.js?v=22d5249e4b"></script>
-  <script src="js/world.js?v=22d5249e4b"></script>
-  <script src="js/dream-player.js?v=22d5249e4b"></script>
-  <script src="js/props.js?v=22d5249e4b"></script>
-  <script src="js/garden.js?v=22d5249e4b"></script>
-  <script src="js/weather.js?v=22d5249e4b"></script>
-  <script src="js/fireworks.js?v=22d5249e4b"></script>
-  <script src="js/warmth.js?v=22d5249e4b"></script>
-  <script src="js/potions.js?v=22d5249e4b"></script>
-  <script src="js/news.js?v=22d5249e4b"></script>
-  <script src="js/mail.js?v=22d5249e4b"></script>
-  <script src="js/talk.js?v=22d5249e4b"></script>
-  <script src="js/visitor-talk.js?v=22d5249e4b"></script>
-  <script src="js/rooms.js?v=22d5249e4b"></script>
-  <script src="js/music.js?v=22d5249e4b"></script>
-  <script src="js/places.js?v=22d5249e4b"></script>
-  <script src="js/town.js?v=22d5249e4b"></script>
-  <script src="js/folk.js?v=22d5249e4b"></script>
-  <script src="js/premium.js?v=22d5249e4b"></script>
-  <script src="js/town-screens.js?v=22d5249e4b"></script>
-  <script src="js/premium-screens.js?v=22d5249e4b"></script>
-  <script src="js/xmas-market.js?v=22d5249e4b"></script>
-  <script src="js/move.js?v=22d5249e4b"></script>
-  <script src="js/quests.js?v=22d5249e4b"></script>
-  <script src="js/backend-local.js?v=22d5249e4b"></script>
-  <script src="js/backend-supabase.js?v=22d5249e4b"></script>
-  <script src="js/snack-catch.js?v=22d5249e4b"></script>
-  <script src="js/bubble-pop.js?v=22d5249e4b"></script>
-  <script src="js/fishing.js?v=22d5249e4b"></script>
-  <script src="js/lantern-pairs.js?v=22d5249e4b"></script>
-  <script src="js/garden-dash.js?v=22d5249e4b"></script>
-  <script src="js/games.js?v=22d5249e4b"></script>
-  <script src="js/town-games.js?v=22d5249e4b"></script>
-  <script src="js/snowman-contest.js?v=22d5249e4b"></script>
-  <script src="js/treat-jar.js?v=22d5249e4b"></script>
-  <script src="js/milestones.js?v=22d5249e4b"></script>
-  <script src="js/tricks.js?v=22d5249e4b"></script>
-  <script src="js/school.js?v=22d5249e4b"></script>
-  <script src="js/profile.js?v=22d5249e4b"></script>
-  <script src="js/sparkle-icon.js?v=22d5249e4b"></script>
-  <script src="js/icons.js?v=22d5249e4b"></script>
-  <script src="js/tour.js?v=22d5249e4b"></script>
-  <script src="js/new-things.js?v=22d5249e4b"></script>
-  <script src="js/game.js?v=22d5249e4b"></script>
-  <script src="js/paws.js?v=22d5249e4b"></script>
-  <script src="js/island.js?v=22d5249e4b"></script>
-  <script src="js/cutscenes.js?v=22d5249e4b"></script>
-  <script src="js/ice.js?v=22d5249e4b"></script>
-  <script src="js/title-screen.js?v=22d5249e4b"></script>
-  <script src="js/hotspots.js?v=22d5249e4b"></script>
-  <script src="js/surprises.js?v=22d5249e4b"></script>
-  <script src="js/quest-go.js?v=22d5249e4b"></script>
-  <script src="js/wishes.js?v=22d5249e4b"></script>
-  <script src="js/trips.js?v=22d5249e4b"></script>
-  <script src="js/rare-plants.js?v=22d5249e4b"></script>
-  <script src="js/lost-things.js?v=22d5249e4b"></script>
-  <script src="js/adventures.js?v=22d5249e4b"></script>
-  <script src="js/town-book.js?v=22d5249e4b"></script>
-  <script src="js/secrets.js?v=22d5249e4b"></script>
-  <script src="js/market.js?v=22d5249e4b"></script>
-  <script src="js/photo.js?v=22d5249e4b"></script>
-  <script src="js/phone-words.js?v=22d5249e4b"></script>
-  <script src="js/stickers.js?v=22d5249e4b"></script>
-  <script src="js/phone.js?v=22d5249e4b"></script>
-  <script src="js/phone-folk.js?v=22d5249e4b"></script>
-  <script src="js/phone-apps.js?v=22d5249e4b"></script>
-  <script src="js/pawgram.js?v=22d5249e4b"></script>
-  <script src="js/today.js?v=22d5249e4b"></script>
+  <script src="js/lang-nl.js?v=dd4c0254de"></script>
+  <script src="js/i18n.js?v=dd4c0254de"></script>
+  <script src="js/config.js?v=dd4c0254de"></script>
+  <script src="js/rules.js?v=dd4c0254de"></script>
+  <script src="js/shop-order.js?v=dd4c0254de"></script>
+  <script src="js/skins.js?v=dd4c0254de"></script>
+  <script src="js/wardrobe.js?v=dd4c0254de"></script>
+  <script src="js/art.js?v=dd4c0254de"></script>
+  <script src="js/dye.js?v=dd4c0254de"></script>
+  <script src="js/decor.js?v=dd4c0254de"></script>
+  <script src="js/furniture-more.js?v=dd4c0254de"></script>
+  <script src="js/seasons.js?v=dd4c0254de"></script>
+  <script src="js/world.js?v=dd4c0254de"></script>
+  <script src="js/dream-player.js?v=dd4c0254de"></script>
+  <script src="js/props.js?v=dd4c0254de"></script>
+  <script src="js/garden.js?v=dd4c0254de"></script>
+  <script src="js/weather.js?v=dd4c0254de"></script>
+  <script src="js/fireworks.js?v=dd4c0254de"></script>
+  <script src="js/warmth.js?v=dd4c0254de"></script>
+  <script src="js/potions.js?v=dd4c0254de"></script>
+  <script src="js/news.js?v=dd4c0254de"></script>
+  <script src="js/mail.js?v=dd4c0254de"></script>
+  <script src="js/talk.js?v=dd4c0254de"></script>
+  <script src="js/visitor-talk.js?v=dd4c0254de"></script>
+  <script src="js/rooms.js?v=dd4c0254de"></script>
+  <script src="js/music.js?v=dd4c0254de"></script>
+  <script src="js/places.js?v=dd4c0254de"></script>
+  <script src="js/town.js?v=dd4c0254de"></script>
+  <script src="js/folk.js?v=dd4c0254de"></script>
+  <script src="js/premium.js?v=dd4c0254de"></script>
+  <script src="js/town-screens.js?v=dd4c0254de"></script>
+  <script src="js/premium-screens.js?v=dd4c0254de"></script>
+  <script src="js/xmas-market.js?v=dd4c0254de"></script>
+  <script src="js/move.js?v=dd4c0254de"></script>
+  <script src="js/quests.js?v=dd4c0254de"></script>
+  <script src="js/backend-local.js?v=dd4c0254de"></script>
+  <script src="js/backend-supabase.js?v=dd4c0254de"></script>
+  <script src="js/snack-catch.js?v=dd4c0254de"></script>
+  <script src="js/bubble-pop.js?v=dd4c0254de"></script>
+  <script src="js/fishing.js?v=dd4c0254de"></script>
+  <script src="js/lantern-pairs.js?v=dd4c0254de"></script>
+  <script src="js/garden-dash.js?v=dd4c0254de"></script>
+  <script src="js/games.js?v=dd4c0254de"></script>
+  <script src="js/town-games.js?v=dd4c0254de"></script>
+  <script src="js/snowman-contest.js?v=dd4c0254de"></script>
+  <script src="js/treat-jar.js?v=dd4c0254de"></script>
+  <script src="js/milestones.js?v=dd4c0254de"></script>
+  <script src="js/tricks.js?v=dd4c0254de"></script>
+  <script src="js/school.js?v=dd4c0254de"></script>
+  <script src="js/profile.js?v=dd4c0254de"></script>
+  <script src="js/sparkle-icon.js?v=dd4c0254de"></script>
+  <script src="js/icons.js?v=dd4c0254de"></script>
+  <script src="js/tour.js?v=dd4c0254de"></script>
+  <script src="js/new-things.js?v=dd4c0254de"></script>
+  <script src="js/game.js?v=dd4c0254de"></script>
+  <script src="js/paws.js?v=dd4c0254de"></script>
+  <script src="js/island.js?v=dd4c0254de"></script>
+  <script src="js/cutscenes.js?v=dd4c0254de"></script>
+  <script src="js/ice.js?v=dd4c0254de"></script>
+  <script src="js/title-screen.js?v=dd4c0254de"></script>
+  <script src="js/hotspots.js?v=dd4c0254de"></script>
+  <script src="js/surprises.js?v=dd4c0254de"></script>
+  <script src="js/quest-go.js?v=dd4c0254de"></script>
+  <script src="js/wishes.js?v=dd4c0254de"></script>
+  <script src="js/trips.js?v=dd4c0254de"></script>
+  <script src="js/rare-plants.js?v=dd4c0254de"></script>
+  <script src="js/lost-things.js?v=dd4c0254de"></script>
+  <script src="js/adventures.js?v=dd4c0254de"></script>
+  <script src="js/town-book.js?v=dd4c0254de"></script>
+  <script src="js/secrets.js?v=dd4c0254de"></script>
+  <script src="js/market.js?v=dd4c0254de"></script>
+  <script src="js/photo.js?v=dd4c0254de"></script>
+  <script src="js/phone-words.js?v=dd4c0254de"></script>
+  <script src="js/stickers.js?v=dd4c0254de"></script>
+  <script src="js/phone.js?v=dd4c0254de"></script>
+  <script src="js/phone-folk.js?v=dd4c0254de"></script>
+  <script src="js/phone-apps.js?v=dd4c0254de"></script>
+  <script src="js/pawgram.js?v=dd4c0254de"></script>
+  <script src="js/today.js?v=dd4c0254de"></script>
 </body>
 </html>

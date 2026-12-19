@@ -1177,3 +1177,10 @@ canvas.today-icon { width: 27px; height: 27px; image-rendering: pixelated; borde
 .postcard { white-space: pre-line; font-size: 1.1em; background: #efe4d0; color: #3a2c26; padding: 10px; border-radius: 4px; }
 .adv-loot { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
 .adv-loot canvas { width: 36px; border: none; background: none; }
+
+/* language pick on the start screen and the NL/EN button under the game */
+.lang-pick { gap: 8px; margin: 0 0 6px; }
+#signin-card .lang-pick { justify-content: center; }
+.lang-pick button { font-size: 14px; padding: 4px 12px; }
+.lang-pick button.picked { background: #e6cfa8; color: #2a1e1a; border-color: #e6cfa8; }
+button.lang-btn { padding: 2px 8px; font-size: 12px; font-weight: bold; min-width: 0; }
