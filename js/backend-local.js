@@ -105,6 +105,15 @@ class LocalBackend {
     return JSON.parse(JSON.stringify({ hasPet: true, ...this.save }));
   }
 
+  // golden paw prints, same as private.give_paws in sql/047_golden_paws.sql.
+  // Today board, secret Town book entries and expeditions call this.givePaws(1) before this.write()
+  givePaws(n) {
+    const d = this.save.pet.decor;
+    d._paws = (d._paws || 0) + n;
+    d._pawsEver = (d._pawsEver || 0) + n;
+    return d._paws;
+  }
+
   // brings the bars up to date before changing them, like the database does
   settle() {
     const pet = this.save.pet;
