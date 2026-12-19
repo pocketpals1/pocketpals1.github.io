@@ -253,6 +253,7 @@ function refreshPanel() {
   noticeNewThings();
   // wishes.js loads after this file, a fast start can get here before it
   if (typeof checkWishSoon === "function") checkWishSoon();
+  if (typeof goalChanged === "function") goalChanged();
 }
 
 // achievements for baths, naps, foods and games come with the state, show the new ones
@@ -1499,7 +1500,9 @@ function openBox(id) {
   if (id === "quests-box") {
     questsSeen();
     fillQuests();
+    fillToday();
     loadQuests();
+    loadGoal();
   }
 }
 
@@ -2043,6 +2046,7 @@ let questInfo = null;
 
 async function loadQuests() {
   if (!state || !state.pet) return;
+  if (typeof loadGoal === "function" && !goalInfo) loadGoal();
   let fresh;
   try {
     fresh = await backend.quests();
@@ -2062,7 +2066,10 @@ async function loadQuests() {
     }
   }
   showQuestDot();
-  if (!$("quests-box").classList.contains("hidden")) fillQuests();
+  if (!$("quests-box").classList.contains("hidden")) {
+    fillQuests();
+    fillToday();
+  }
 }
 
 function questsToCollect() {
@@ -2071,7 +2078,7 @@ function questsToCollect() {
 }
 
 function showQuestDot() {
-  const n = questsToCollect();
+  const n = questsToCollect() + (typeof goalReady === "function" && goalReady() ? 1 : 0);
   const fresh = n === 0 && !!state && !!state.pet && questsAreNew();
   $("quests-ready").textContent = fresh ? "!" : n;
   $("quests-ready").title = fresh ? "New quests today!" : "";
@@ -2139,6 +2146,7 @@ $("quests-claim").onclick = async () => {
   refreshPanel();
   showQuestDot();
   fillQuests();
+  fillToday();
   let text = "You got " + result.sparkles + " Sparkles.";
   if (result.bonus) text += " All quests done, so there's a bonus too, plus " + questInfo.bonus.count + " " + foodName(result.food) + " in the fridge!";
   if (result.bonus) filmThenPopup("quests", {}, "All quests done!", text, state.pet.skin);

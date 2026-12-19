@@ -1108,6 +1108,19 @@ button.icon-btn .ready-dot:not(.hidden) ~ .new-dot { display: none; }
 .trick-card p { margin: 4px 0; }
 .trick-stars { color: #b8862a; font-size: 16px; letter-spacing: 2px; }
 
+/* the Today board in the Quests window */
+#today-list { margin-bottom: 6px; }
+.today-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #5a4636; font-size: 15px; }
+.today-row span { flex: 1; }
+.today-row .quest-go { padding: 2px 12px; }
+canvas.today-icon { width: 27px; height: 27px; image-rendering: pixelated; border: none; background: #f4ecdc; border-radius: 4px; flex: none; }
+#goal-card .quest-go, #today-list .quest-go { margin-left: 8px; }
+#goal-card small { display: block; margin-top: 3px; }
+#goal-card .milestone { font-size: 15px; padding: 6px 0; }
+#goal-card .quest-prize { float: right; color: #d8b060; }
+.today-head { clear: both; }
+#goal-card .quest-prize { position: relative; z-index: 1; }
+
 /* adventures: trips, the rare plant pot and lost and found, see js/adventures.js */
 #trip-away {
   position: absolute;

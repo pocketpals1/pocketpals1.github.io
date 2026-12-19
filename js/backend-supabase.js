@@ -147,6 +147,8 @@ class SupabaseBackend {
   townSecrets() { return this.rpc("town_secrets"); }
   findSecret(id) { return this.rpc("find_secret", { secret_id: id }); }
   claimQuests() { return this.rpc("claim_quests"); }
+  bigGoal() { return this.rpc("big_goal"); }
+  claimGoal() { return this.rpc("claim_goal"); }
 
   redeemCode(text) { return this.rpc("redeem_code", { code: cleanCode(text) }); }
 

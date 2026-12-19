@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.78",
+    on: "2026-12-19",
+    items: [
+      "The Quests button is now Today: everything you can do right now in one list, with a Go button for each",
+      "New big goal: grow your dream home step by step, all the way to the observatory",
+      "Every step of the big goal gives Sparkles and a golden paw print!",
+    ],
+  },
+  {
     version: "1.77",
     on: "2026-12-19",
     items: [

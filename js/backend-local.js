@@ -433,6 +433,31 @@ class LocalBackend {
     return this.wishJson();
   }
 
+  // ---------- the big goal, same as sql/050_big_goal.sql ----------
+
+  async bigGoal() {
+    return { claimed: this.save.goalClaimed || 0 };
+  }
+
+  async claimGoal() {
+    let claimed = this.save.goalClaimed || 0;
+    let got = 0;
+    let paws = 0;
+    let steps = 0;
+    while (GOAL_STEPS[claimed] && goalStepDone(GOAL_STEPS[claimed], this.save)) {
+      this.save.pet.sparkles += GOAL_STEPS[claimed].sparkles;
+      got += GOAL_STEPS[claimed].sparkles;
+      paws += GOAL_STEPS[claimed].paws;
+      this.givePaws(GOAL_STEPS[claimed].paws);
+      claimed++;
+      steps++;
+    }
+    if (!steps) throw new Error("Not yet! Keep going");
+    this.save.goalClaimed = claimed;
+    this.write();
+    return { state: this.state(), claimed, sparkles: got, paws, steps };
+  }
+
   async claimQuests() {
     const list = this.questList();
     const t = this.today();
