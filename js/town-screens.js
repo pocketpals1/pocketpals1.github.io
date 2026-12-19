@@ -502,7 +502,7 @@ function drawCafeKitchenFront(ctx) {
   if (d && Math.random() < 0.3) bubbles.push(bubble(96 + Math.random() * 16, 34));
 }
 
-const OUTLINE = "#2e1e14";
+const OUTLINE = "#5a4432";
 
 // a block with a dark outline, a light top edge and a darker bottom, like the furniture at home
 function block(ctx, x, y, w, h, base, light, dark) {
@@ -524,7 +524,7 @@ function townWindow(ctx, x, y, w, h, curtain, edge = OUTLINE) {
   const c = CURTAINS[curtain];
   const open = propOn("curtain-" + room, true);
   const width = open ? 4 : Math.ceil(w / 2) + 1;
-  px(ctx, x - 4, y - 3, w + 8, 1, edge);
+  px(ctx, x - 4, y - 3, w + 8, 1, "#8a6a4a");
   for (const side of [0, 1]) {
     const cx = side ? x + w + 2 - width : x - 2;
     px(ctx, cx, y - 2, width, h + 3, c.a);

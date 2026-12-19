@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.72",
+    on: "2026-12-19",
+    items: [
+      "The school, café, salon, library, vet, boutique, arcade and spa got softer outlines so they look like the rest of the town",
+    ],
+  },
+  {
     version: "1.71",
     on: "2026-12-19",
     items: [
