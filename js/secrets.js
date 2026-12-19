@@ -6,6 +6,9 @@
 // On localhost ?month=7 pretends it's July, like ?hour and ?weather
 
 const SECRET_SPARKLES = 25;
+// golden paw prints, one per secret and more for the whole page (sql/048_secret_paws.sql)
+const SECRET_PAWS = 1;
+const SECRET_PAGE_PAWS = 3;
 const SECRET_PRIZE = "secretkey";
 const SECRET_HINTS_KEY = "pocket-pals-secret-hints";
 const SECRET_WALK_KEY = "pocket-pals-secret-walk";
@@ -146,7 +149,7 @@ async function foundSecret(id) {
     music.sfx("chime");
     pal.hop = 0.4;
     for (let i = 0; i < 3; i++) pal.floaters.push({ icon: "heart", x: pal.x + 4 + i * 5, y: pal.y - 2 - i * 2, life: 1.2 + i * 0.2 });
-    showPopup("You found a secret!", SECRETS[id].done + " It's in your Town book now. +" + result.got + " Sparkles", state.pet.skin, SECRETS[id].icon);
+    showPopup("You found a secret!", SECRETS[id].done + " It's in your Town book now. +" + result.got + " Sparkles and a golden paw print", state.pet.skin, SECRETS[id].icon);
   }
   if (result.prize) setTimeout(() => showSecretPrize(), 3500);
   if (!$("book-box").classList.contains("hidden")) fillBook();

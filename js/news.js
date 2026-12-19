@@ -5,6 +5,13 @@
 
 const RELEASES = [
   {
+    version: "1.76",
+    on: "2026-12-19",
+    items: [
+      "Every secret in the Town book now gives a golden paw print too, and 3 more for finding them all",
+    ],
+  },
+  {
     version: "1.75",
     on: "2026-12-19",
     items: [

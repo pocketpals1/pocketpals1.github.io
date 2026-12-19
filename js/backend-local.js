@@ -322,7 +322,7 @@ class LocalBackend {
     return { ...this.bookJson(), ...claimed, state: this.state(), got: TOWN_HELP.sparkles };
   }
 
-  // ---------- secrets in the town book, same as sql/046_town_secrets.sql ----------
+  // ---------- secrets in the town book, same as sql/046_town_secrets.sql and 048_secret_paws.sql ----------
 
   secretsJson() {
     return { found: [...(this.save.secrets || [])], sparkles: SECRET_SPARKLES };
@@ -341,9 +341,11 @@ class LocalBackend {
       found.push(id);
       got = SECRET_SPARKLES;
       this.save.pet.sparkles += got;
+      this.givePaws(SECRET_PAWS);
       if (found.length >= Object.keys(SECRETS).length && !this.save.items.includes(SECRET_PRIZE)) {
         this.save.items.push(SECRET_PRIZE);
         prize = SECRET_PRIZE;
+        this.givePaws(SECRET_PAGE_PAWS);
       }
     }
     this.write();
