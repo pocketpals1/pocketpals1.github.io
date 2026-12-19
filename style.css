@@ -1107,3 +1107,42 @@ button.icon-btn .ready-dot:not(.hidden) ~ .new-dot { display: none; }
 .trick-card.locked { opacity: 0.55; }
 .trick-card p { margin: 4px 0; }
 .trick-stars { color: #b8862a; font-size: 16px; letter-spacing: 2px; }
+
+/* adventures: trips, the rare plant pot and lost and found, see js/adventures.js */
+#trip-away {
+  position: absolute;
+  inset: 4px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  text-align: center;
+  background: rgba(36, 26, 22, 0.94);
+  border-radius: 4px;
+}
+#trip-away.hidden { display: none; }
+#trip-away canvas { width: min(70%, 420px); border-width: 3px; }
+#trip-away p { margin: 2px 0; }
+#trip-away-title { font-size: 1.2em; font-weight: bold; color: #f0d070; }
+.trip-bar { width: min(60%, 360px); height: 10px; border: 2px solid #6e5440; background: #3a2c26; }
+.trip-bar i { display: block; height: 100%; width: 0; background: #d8b060; }
+.adv-part { border-top: 2px solid #5e4a3a; margin-top: 10px; padding-top: 4px; border-radius: 4px; }
+.adv-part.quest-pick { outline: 3px solid #e8c860; outline-offset: 2px; }
+.adv-talk { display: flex; gap: 12px; align-items: center; }
+.adv-talk canvas { width: 128px; flex: none; border-width: 3px; }
+.adv-talk canvas.adv-square { width: 64px; }
+.adv-talk p { margin: 0; }
+.adv-places { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.adv-place { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 120px; text-align: center; padding: 6px; background: #4a3a30; border-radius: 4px; }
+.adv-place canvas { width: 96px; border-width: 2px; }
+.adv-place canvas[width="10"] { width: 40px; border: none; background: none; }
+.adv-find-row { display: flex; align-items: center; gap: 6px; margin: 3px 0; flex-wrap: wrap; }
+.adv-find-row > span:first-child { width: 110px; }
+.adv-find-row canvas { width: 27px; border: none; background: #4a3a30; border-radius: 3px; }
+#postcard-canvas { width: min(100%, 384px); margin: 0 auto; }
+.postcard { white-space: pre-line; font-size: 1.1em; background: #efe4d0; color: #3a2c26; padding: 10px; border-radius: 4px; }
+.adv-loot { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.adv-loot canvas { width: 36px; border: none; background: none; }

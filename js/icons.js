@@ -17,6 +17,20 @@ const BUTTON_ICON_COLORS = {
 };
 
 const BUTTON_ICONS = {
+  adventure: [
+    "....kkkk....",
+    "...kb..bk...",
+    "..kkkkkkkk..",
+    ".kooooooook.",
+    ".kobbbbbbok.",
+    ".kobyyyybok.",
+    ".kobbbbbbok.",
+    ".kooooooook.",
+    ".kogooooook.",
+    ".kooooooook.",
+    "..kkkkkkkk..",
+    "............",
+  ],
   tricks: [
     "....rrww....",
     "..ww....rr..",

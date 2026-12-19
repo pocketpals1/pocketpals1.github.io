@@ -5,6 +5,16 @@
 
 const RELEASES = [
   {
+    version: "1.77",
+    on: "2026-12-19",
+    items: [
+      "New Adventures button (the backpack)! The red number shows what's waiting for you",
+      "Send your Pal on a trip. It comes back later with Sparkles, a snack, a keepsake and a postcard",
+      "A rare plant pot in your garden, with a free Moonbell seed. Water it only when it glows!",
+      "Every day someone in town loses something. Find it and give it back",
+    ],
+  },
+  {
     version: "1.76",
     on: "2026-12-19",
     items: [

@@ -776,6 +776,7 @@ function roomPointerDown(x, y) {
   pal.idleTime = 0;
   if (moving) return movePointerDown(x, y);
   if (tapSurprise(x, y)) return;
+  if (lostTap(x, y) || rareTap(x, y)) return;
   if (PLACES[room]) return placePointerDown(x, y);
   if (y > 28 && y < 44 && (x < 8 || x > 120)) {
     walk(x < 8 ? -1 : 1);
@@ -1033,6 +1034,7 @@ function drawHome() {
   if (room === "garden") {
     pet.garden.forEach((plot, i) => drawPlot(ctx, i, plot));
     drawCan(ctx, bestCan(state), CAN_SPOT.x, CAN_SPOT.y);
+    drawRareGarden(ctx);
     drawWeather(ctx, { x: 0, y: 0, w: 128, h: 72 });
   }
 
@@ -1082,6 +1084,7 @@ function drawHome() {
   drawLockedRoomArrow(ctx);
   drawHotspotHints(ctx);
   drawHelpBubble(ctx);
+  drawLost(ctx);
   drawQuestPointer(ctx);
   drawTourHighlight(ctx);
 

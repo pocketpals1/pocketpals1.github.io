@@ -185,6 +185,7 @@ function endTour() {
   if (hide !== hiddenGuides.has(done.guide)) setGuideHidden(done.guide, hide);
   // the full tour already has the Map, so the catch-up cards aren't needed
   if (done.guide === "tour" && !hiddenGuides.has("tour-news")) setGuideHidden("tour-news", true);
+  if (done.guide === "tour" && !hiddenGuides.has("adventures-news")) setGuideHidden("adventures-news", true);
   $("tour").classList.add("hidden");
   document.querySelectorAll(".tour-glow").forEach(el => el.classList.remove("tour-glow"));
   if (done.onDone) done.onDone();
