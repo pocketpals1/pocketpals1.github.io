@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.70",
+    on: "2026-12-19",
+    items: [
+      "The ? button in games now sits right next to pause, so it never covers Sprig's card",
+      "Snowman Contest got prettier: falling snow, a moon, little pines, flags and a wooden bench",
+      "Finish a snowman and get confetti!",
+    ],
+  },
+  {
     version: "1.69",
     on: "2026-12-19",
     items: [

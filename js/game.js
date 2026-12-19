@@ -1176,6 +1176,8 @@ function startGame(id, level = 1, showGuide = false) {
   window.scrollTo(0, 0);
   $("home-panel").classList.add("hidden");
   $("hud").classList.remove("hidden");
+  // games with a card in the top right keep the score text out of its way
+  $("hud").classList.toggle("hud-left", !!GAMES[id].hudLeft);
   // fishing at the pond stays at the pond, the building games stay in their building
   const here = (PLACES[room] && PLACES[room].group) || room;
   if (room !== "pond" && (!GAMES[id].place || GAMES[id].place !== here)) goToRoom("living");

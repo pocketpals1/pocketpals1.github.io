@@ -646,7 +646,7 @@ function wearGarment(ctx, kind, color, x, y) {
 }
 
 const RACK_CELLS = [];
-for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) RACK_CELLS.push({ x: 4 + c * 14, y: 8 + r * 14 });
+for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) RACK_CELLS.push({ x: 4 + c * 14, y: 15 + r * 14 });
 const SHOPPER = { x: 58, y: 46 };
 
 class OutfitMatch extends TownGame {
@@ -714,7 +714,7 @@ class OutfitMatch extends TownGame {
     drawBoutique(ctx);
     this.dim(ctx);
     // the rack of choices
-    px(ctx, 1, 5, 44, 45, "rgba(62,42,26,0.8)");
+    px(ctx, 1, 12, 44, 45, "rgba(62,42,26,0.8)");
     RACK_CELLS.forEach((cell, i) => {
       const g = this.rack[i];
       tgSlot(ctx, cell.x, cell.y, false);
@@ -1054,7 +1054,7 @@ Object.assign(GAMES, {
     make: (skin, outfit, onEnd, level) => new OutfitMatch(skin, outfit, onEnd, level),
     guide: [
       { title: "Outfit Match", text: "The bubble shows what the shopper wants to wear. The bar above it is how long they'll wait.", box: { x: 44, y: 20, w: 46, h: 20 } },
-      { title: "The rack", text: "Tap the pieces from the bubble: same kind, same colour. Watch out, some look very alike!", box: { x: 1, y: 5, w: 44, h: 45 } },
+      { title: "The rack", text: "Tap the pieces from the bubble: same kind, same colour. Watch out, some look very alike!", box: { x: 1, y: 12, w: 44, h: 45 } },
       { title: "Finished!", text: "When the outfit is done the shopper twirls and you get a bonus. Then the next shopper comes in." },
     ],
   },

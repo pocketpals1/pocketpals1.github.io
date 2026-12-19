@@ -50,6 +50,9 @@ canvas {
   text-shadow: 2px 2px 0 #241a18;
   pointer-events: none;
 }
+/* keep the score text clear of the pause and ? buttons in the top left */
+#hud:not(.hidden) { padding-left: 88px; padding-right: 6px; }
+#hud.hud-left { padding-right: 34%; }
 
 .topbar {
   display: flex;
@@ -377,6 +380,7 @@ select { font: inherit; padding: 4px; }
   .topbar { font-size: 14px; }
   .xp-bar { width: 60px; }
   #hud { font-size: 15px; top: 6px; padding: 0 6px; }
+  #hud.hud-left { font-size: 13px; }
   .bars { gap: 6px 10px; margin: 8px 0; }
   .bar span { width: 52px; font-size: 13px; }
   #home-panel .row { gap: 6px; }
@@ -460,14 +464,15 @@ select { font: inherit; padding: 4px; }
 .tour-hide { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
 .tour-hide input { width: 18px; height: 18px; margin: 0; }
 
+/* the ? sits right next to pause in the top left corner, so the top right stays free for game cards */
 #game-help {
   position: absolute;
   top: 6px;
-  right: 6px;
+  left: 48px;
   z-index: 5;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 2px 10px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   font-weight: bold;
 }
 

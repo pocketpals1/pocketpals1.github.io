@@ -27,8 +27,95 @@ function snowBall(ctx, cx, cy, r, light = "#f8f8f8") {
   for (let dy = -r; dy <= r; dy++) {
     const w = Math.floor(Math.sqrt(r * r - dy * dy + r * 0.6));
     px(ctx, cx - w, cy + dy, w * 2 + 1, 1, dy > r / 3 ? "#d4dae4" : light);
+    // a bit of blue shade on the lower right and a soft edge so it stands out on the snow
+    if (r > 2 && dy > -r / 3 && w > 1) px(ctx, cx + w - Math.ceil(w / 3), cy + dy, Math.ceil(w / 3), 1, "#c4ccda");
+    if (r > 2) {
+      px(ctx, cx - w, cy + dy, 1, 1, "#b8c0d0");
+      px(ctx, cx + w, cy + dy, 1, 1, "#a8b0c4");
+    }
   }
-  if (r > 2) px(ctx, cx - Math.round(r / 2), cy - Math.round(r / 2), 2, 1, "#ffffff");
+  if (r > 2) {
+    px(ctx, cx - Math.round(r / 2), cy - Math.round(r / 2), 2, 1, "#ffffff");
+    px(ctx, cx - Math.round(r / 2), cy - Math.round(r / 2) + 1, 1, 1, "#ffffff");
+  }
+}
+
+function snowShadow(ctx, cx, y, w) {
+  px(ctx, cx - w, y, w * 2 + 1, 1, "rgba(70,80,120,0.28)");
+  px(ctx, cx - w + 2, y + 1, w * 2 - 3, 1, "rgba(70,80,120,0.18)");
+}
+
+// night sky with a moon, far snowy hills and little pines
+function snowBackdrop(ctx, t) {
+  px(ctx, 0, 0, 128, 44, "#2a2638");
+  px(ctx, 0, 14, 128, 14, "#302b42");
+  px(ctx, 0, 28, 128, 16, "#3a3450");
+  for (const [x, y] of [[8, 6], [22, 14], [40, 5], [56, 18], [30, 22], [92, 40]]) {
+    const on = Math.floor(t * 1.3 + x) % 5 !== 0;
+    px(ctx, x, y, 1, 1, on ? "#e4e0ec" : "#8a84a0");
+  }
+  // moon
+  px(ctx, 75, 15, 5, 7, "#ece4cc");
+  px(ctx, 74, 16, 7, 5, "#ece4cc");
+  px(ctx, 76, 17, 2, 2, "#d4ccb0");
+  px(ctx, 78, 19, 1, 1, "#d4ccb0");
+  // far hills with snowy tops
+  for (let x = 0; x < 128; x++) {
+    const h = Math.round(5 + 3 * Math.sin(x / 11) + 2 * Math.sin(x / 5 + 1));
+    px(ctx, x, 44 - h, 1, h, "#4a4462");
+    px(ctx, x, 44 - h, 1, 1, "#8a88a4");
+  }
+}
+
+function snowPine(ctx, x, y, h) {
+  px(ctx, x - 1, y, 2, 3, "#4a3220");
+  for (let i = 0; i < h; i++) {
+    const w = 1 + Math.floor(i * 0.55);
+    px(ctx, x - w, y - h + i, w * 2, 1, "#2e4a3a");
+    if (i % 3 === 0) px(ctx, x - w, y - h + i, w * 2, 1, "#e4e8ee");
+  }
+}
+
+function snowGround(ctx, t) {
+  px(ctx, 0, 44, 128, 28, "#d8dce2");
+  for (let x = 0; x < 128; x++) {
+    const bump = Math.round(1 + Math.sin(x / 7) + Math.sin(x / 3.1) * 0.6);
+    px(ctx, x, 44 - bump, 1, bump + 1, "#e8ecf0");
+  }
+  // soft drifts and a few twinkles
+  for (const [x, y, w] of [[2, 50, 14], [44, 47, 10], [90, 49, 12], [18, 53, 8], [74, 53, 9]]) {
+    px(ctx, x, y, w, 1, "#c8ced8");
+    px(ctx, x + 2, y - 1, w - 4, 1, "#eef0f4");
+  }
+  for (const [x, y] of [[12, 47], [52, 51], [83, 46], [30, 52], [118, 47]]) {
+    if (Math.floor(t * 2 + x) % 4 === 0) px(ctx, x, y, 1, 1, "#ffffff");
+  }
+}
+
+// little triangle flags on a sagging string
+function snowBunting(ctx, t) {
+  for (let x = 2; x < 84; x++) {
+    const y = 9 + Math.round(2 * Math.sin(Math.PI * ((x - 2) % 41) / 41));
+    px(ctx, x, y, 1, 1, "#1e1a18");
+    if ((x - 2) % 7 === 2) {
+      const c = XMAS_BULBS[((x - 2) / 7 | 0) % 4];
+      const sway = Math.floor(t * 2 + x) % 6 === 0 ? 1 : 0;
+      px(ctx, x - 1, y + 1, 4, 1, c);
+      px(ctx, x - 1 + sway, y + 2, 3, 1, c);
+      px(ctx, x + sway, y + 3, 2, 1, c);
+      px(ctx, x + sway, y + 4, 1, 1, c);
+    }
+  }
+}
+
+// falling snow in front of the far things, it never runs out so no list to keep
+function snowFall(ctx, t) {
+  for (let i = 0; i < 22; i++) {
+    const speed = 4 + (i % 4) * 1.5;
+    const y = (i * 23 + t * speed) % 60;
+    const x = (i * 41 + Math.sin(t * 0.8 + i) * 3 + t * 1.5) % 128;
+    px(ctx, x, y, 1, 1, i % 3 ? "#e8ecf4" : "#b8bccc");
+  }
 }
 
 // dashed ring for how big the ball should be
@@ -206,6 +293,10 @@ class SnowmanContest extends TownGame {
         this.good(20 + (quick < 10 ? 10 : quick < 15 ? 5 : 0), SNOW_STACK_X, top.cy - top.r - 8);
         this.say = { text: pick(["Lovely snowman!", "First prize!", "What a snowman!", "Splendid!"]), life: 1.4 };
         this.judging = 1.4;
+        for (let n = 0; n < 18; n++) {
+          this.flakes.push({ x: SNOW_STACK_X, y: top.cy - top.r - 4, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 25,
+            life: 0.8 + Math.random() * 0.5, color: XMAS_BULBS[n % 4] });
+        }
         music.sfx("chime");
       }
     } else {
@@ -267,17 +358,27 @@ class SnowmanContest extends TownGame {
   }
 
   drawCard(ctx) {
-    const x = 88, y = 2, w = 38;
+    const x = 88, y = 3, w = 38;
     const kinds = Object.keys(this.card.want);
-    px(ctx, x - 1, y - 1, w + 2, 34, "#3e2a1a");
+    // Sprig's clipboard: wooden board, paper, a metal clip and a prize ribbon
+    px(ctx, x - 2, y - 2, w + 4, 36, "#5a3a24");
+    px(ctx, x - 1, y - 1, w + 2, 34, "#8a6040");
     px(ctx, x, y, w, 32, "#f4ead8");
+    px(ctx, x, y + 31, w, 1, "#ddd0b8");
+    px(ctx, x + 15, y - 3, 9, 3, "#8a8f98");
+    px(ctx, x + 16, y - 3, 7, 1, "#b4b8c0");
+    px(ctx, x + 12, y + 2, 1, 28, "#e4d8c0");
+    px(ctx, x + w - 5, y - 2, 5, 5, "#9a3a30");
+    px(ctx, x + w - 4, y - 1, 3, 3, "#c9a85a");
+    px(ctx, x + w - 4, y + 3, 1, 3, "#9a3a30");
+    px(ctx, x + w - 2, y + 3, 1, 3, "#9a3a30");
     // the balls he wants, small
     let by = y + 30;
     this.card.sizes.forEach((r, i) => {
       const rr = Math.max(1, Math.round(r / 2));
       const done = i < this.ball;
-      snowRing(ctx, x + 7, by - rr, rr + 1, done ? "#6e8a4a" : "#8a8f98");
-      snowBall(ctx, x + 7, by - rr, rr, "#ffffff");
+      snowRing(ctx, x + 6, by - rr, rr + 1, done ? "#6e8a4a" : "#8a8f98");
+      snowBall(ctx, x + 6, by - rr, rr, "#ffffff");
       by -= rr * 2;
     });
     kinds.forEach((k, i) => {
@@ -290,6 +391,29 @@ class SnowmanContest extends TownGame {
         px(ctx, cx + 8, cy + 7, 1, 3, "#6e8a4a");
       }
     });
+  }
+
+  // a wooden bench along the bottom that holds the tray
+  drawBench(ctx) {
+    px(ctx, 0, SNOW_TRAY_Y - 3, 128, 17, "#6e4a30");
+    for (let x = 9; x < 128; x += 17) px(ctx, x, SNOW_TRAY_Y - 1, 1, 15, "#5a3a24");
+    px(ctx, 0, SNOW_TRAY_Y - 3, 128, 1, "#8a6040");
+    for (let x = 0; x < 128; x++) {
+      if (Math.sin(x * 1.7) > 0.2) px(ctx, x, SNOW_TRAY_Y - 4, 1, 1, "#ece4d8");
+    }
+    px(ctx, 0, SNOW_TRAY_Y - 2, 128, 1, "#ece4d8");
+  }
+
+  // tray square with rounded corners
+  drawSlot(ctx, x) {
+    const y = SNOW_TRAY_Y;
+    px(ctx, x - 1, y - 1, 13, 13, "#3e2a1a");
+    px(ctx, x - 1, y - 1, 1, 1, "#6e4a30");
+    px(ctx, x + 11, y - 1, 1, 1, "#6e4a30");
+    px(ctx, x - 1, y + 11, 1, 1, "#6e4a30");
+    px(ctx, x + 11, y + 11, 1, 1, "#6e4a30");
+    px(ctx, x, y, 11, 11, "#f4ead8");
+    px(ctx, x, y + 9, 11, 2, "#e4d8c0");
   }
 
   drawSnowman(ctx) {
@@ -324,47 +448,52 @@ class SnowmanContest extends TownGame {
 
   draw(ctx) {
     const t = now();
-    xmasSky(ctx);
+    snowBackdrop(ctx, t);
     xmasHouses(ctx, [[6, "#7a4a3a"], [36, "#6a5a48"]]);
-    xmasGround(ctx);
+    snowPine(ctx, 3, 41, 12);
+    snowPine(ctx, 32, 42, 9);
+    snowPine(ctx, 84, 41, 11);
+    snowGround(ctx, t);
     xmasGarland(ctx, t, 1, 3);
-    // contest flags
-    for (let i = 0; i < 9; i++) {
-      const fx = 4 + i * 9;
-      px(ctx, fx, 9, 5, 1, "#2a2420");
-      px(ctx, fx + 1, 10, 3, 2, XMAS_BULBS[i % 4]);
-      px(ctx, fx + 2, 12, 1, 1, XMAS_BULBS[i % 4]);
-    }
+    snowBunting(ctx, t);
+    snowFall(ctx, t);
     // Sprig the judge with his card
+    snowShadow(ctx, 111, SNOW_TRAY_Y - 5, 8);
     drawReindeer(ctx, 104, 34);
     this.drawCard(ctx);
     // the snowball you roll and the ring it should fill
+    const palX = this.phase === "roll" ? SNOW_ROLL_X - 20 - (this.rolling ? Math.round(this.r) : 3) : 22;
+    snowShadow(ctx, palX + 10, SNOW_GROUND, 8);
+    if (this.stack.length) snowShadow(ctx, SNOW_STACK_X, SNOW_GROUND, this.stack[0] + 1);
     if (this.phase === "roll") {
       const want = this.target();
       snowRing(ctx, SNOW_ROLL_X, SNOW_GROUND - want, want, Math.floor(t * 4) % 2 ? "#4e6a7a" : "#7a9ab0");
       if (this.rolling) {
         const r = Math.round(this.r);
         const wobble = Math.floor(t * 12) % 2;
+        // the flat track it leaves behind
+        px(ctx, palX + 14, SNOW_GROUND, SNOW_ROLL_X - palX - 14, 1, "#c4cad6");
+        snowShadow(ctx, SNOW_ROLL_X, SNOW_GROUND, r);
         snowBall(ctx, SNOW_ROLL_X, SNOW_GROUND - r, r);
         px(ctx, SNOW_ROLL_X - r + 1 + wobble * Math.max(1, r - 1), SNOW_GROUND - r, 1, 1, "#c4c8d0");
       }
       if (this.crack > 0) {
         for (let i = 0; i < 6; i++) px(ctx, SNOW_ROLL_X - 8 + i * 3, SNOW_GROUND - 2 - (i % 2) * 2, 2, 2, "#f0f0f0");
       }
-      drawPal(ctx, this.skin, SNOW_ROLL_X - 20 - (this.rolling ? Math.round(this.r) : 3), SNOW_GROUND - 16,
-        this.crack > 0 ? "sad" : "happy", false, this.outfit);
+      drawPal(ctx, this.skin, palX, SNOW_GROUND - 16, this.crack > 0 ? "sad" : "happy", false, this.outfit);
     } else {
-      drawPal(ctx, this.skin, 22, SNOW_GROUND - 16, "happy", false, this.outfit);
+      drawPal(ctx, this.skin, palX, SNOW_GROUND - 16, "happy", false, this.outfit);
     }
     this.drawSnowman(ctx);
-    for (const f of this.flakes) px(ctx, f.x, f.y, 1, 1, "#f4f4f4");
+    for (const f of this.flakes) px(ctx, f.x, f.y, 1, 1, f.color || "#f4f4f4");
     // the tray of things to dress it with
+    this.drawBench(ctx);
     const dressing = this.phase === "dress" && this.judging <= 0;
     this.tray.forEach((p, i) => {
       const x = this.slotX(i);
-      tgSlot(ctx, x, SNOW_TRAY_Y, false);
+      this.drawSlot(ctx, x);
       drawSnowPiece(ctx, p.kind, p.what, x, SNOW_TRAY_Y);
-      if (!dressing) px(ctx, x, SNOW_TRAY_Y, 11, 11, "rgba(60,50,60,0.45)");
+      if (!dressing) px(ctx, x, SNOW_TRAY_Y, 11, 11, "rgba(60,44,40,0.4)");
     });
     this.drawPops(ctx);
   }
@@ -372,6 +501,7 @@ class SnowmanContest extends TownGame {
 
 GAMES.snowman = {
   name: "Snowman Contest", place: "xmas",
+  hudLeft: true,
   tutorial: "Sprig is judging the snowman contest and his card shows the snowman he wants. Hold your finger (or the mouse, or space) to roll a snowball and let go when it fills the blue ring. " +
     "Right on the ring is 12 points, one off is 7. Roll too long and it breaks! When all the balls are stacked, tap the hat, nose, scarf and arms from his card on the tray (or press 1 to 8). " +
     "A wrong piece takes 4 points. A finished snowman wins a ribbon and a bonus, more if you're quick.",
