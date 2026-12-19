@@ -5,6 +5,14 @@
 
 const RELEASES = [
   {
+    version: "1.67",
+    on: "2026-12-19",
+    items: [
+      "Pawgram comments are fixed! No more empty or weird comments on your posts",
+      "Comments from townsfolk stay the same every time you look",
+    ],
+  },
+  {
     version: "1.66",
     on: "2026-12-17",
     items: [

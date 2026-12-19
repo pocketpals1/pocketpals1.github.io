@@ -89,8 +89,15 @@ function pawHash(s) {
   return h >>> 0;
 }
 
-function pawgramFolkIds() {
-  return Object.keys(PAWGRAM_FOLK).filter(id => FOLK[id] && FOLK_PHONE[id] && folkInSeason(id));
+// who could react to a post: townsfolk on the phone, and seasonal ones only if they were in town when it was posted,
+// so the same post always keeps the same comments even after a season ends
+function pawgramFolkIds(at) {
+  const when = new Date(at || Date.now());
+  return Object.keys(PAWGRAM_FOLK).filter(id => {
+    if (!FOLK[id] || !FOLK_PHONE[id]) return false;
+    const season = FOLK_PHONE[id].season;
+    return !season || (typeof seasonOpen === "function" && seasonOpen(season, when));
+  });
 }
 
 function folkHandle(id) {
@@ -99,19 +106,21 @@ function folkHandle(id) {
 
 // who in town likes and comments on a player post, and when. Your own posts get more love
 function folkReactions(post) {
-  const ids = pawgramFolkIds();
+  const at = Number(post.at) || 0;
+  const ids = pawgramFolkIds(at);
   if (!ids.length) return { likes: [], comments: [] };
-  const seed = pawHash(post.id + ":" + post.at);
-  const order = ids.map((id, i) => [pawHash(seed + ":" + id), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const seed = pawHash(post.id + ":" + at);
+  const bits = n => seed >>> n;
+  const order = ids.map(id => [pawHash(seed + ":" + id), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const nLikes = Math.min(order.length, (post.mine ? 3 : 1) + seed % 5);
-  const nComments = Math.min(nLikes, post.mine ? 1 + (seed >> 3) % 3 : (seed >> 3) % 2);
-  const likes = order.slice(0, nLikes).map((id, i) => ({ id, at: post.at + 20000 + i * (60000 + (seed >> i) % 120000) }));
+  const nComments = Math.min(nLikes, post.mine ? 1 + bits(3) % 3 : bits(3) % 2);
+  const likes = order.slice(0, nLikes).map((id, i) => ({ id, at: at + 20000 + i * (60000 + bits(i) % 120000) }));
   const comments = order.slice(0, nComments).map((id, i) => {
     const lines = PAWGRAM_FOLK[id].post;
-    return { id, at: post.at + 45000 + i * (120000 + (seed >> (i + 2)) % 240000), text: lines[(seed >> (i + 5)) % lines.length] };
+    return { id, at: at + 45000 + i * (120000 + bits(i + 2) % 240000), text: lines[bits(i + 5) % lines.length] };
   });
   const now = Date.now();
-  return { likes: likes.filter(x => x.at <= now), comments: comments.filter(x => x.at <= now) };
+  return { likes: likes.filter(x => x.at <= now), comments: comments.filter(x => x.at <= now && x.text) };
 }
 
 function captionWhat(post) {
