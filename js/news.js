@@ -5,6 +5,15 @@
 
 const RELEASES = [
   {
+    version: "1.74",
+    on: "2026-12-19",
+    items: [
+      "New game: Treat Jar! Find it on the Games page",
+      "Drop treats into a big jar. Two of the same that touch squash into a bigger one, all the way up to a giant cake",
+      "Don't let the pile spill over the top!",
+    ],
+  },
+  {
     version: "1.73",
     on: "2026-12-19",
     items: [
