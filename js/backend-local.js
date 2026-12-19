@@ -844,6 +844,40 @@ class LocalBackend {
     return { lessons: tricks[trick], learned, sparkles, state: this.state() };
   }
 
+  // the secret island, same rules as island_clear and island_find in sql/051_secret_island.sql
+  async islandClear(part) {
+    const pet = this.save.pet;
+    const cleared = pet.decor._isle || [];
+    const next = ISLAND_PARTS[cleared.length];
+    if (!next) throw new Error("The whole island is clear already");
+    if (next.id !== part) throw new Error("Clear the path to the " + next.name.toLowerCase() + " first");
+    const have = pet.decor._paws || 0;
+    if (have < next.cost) throw new Error("You need " + next.cost + " golden paw prints for that, you have " + have);
+    pet.decor._paws = have - next.cost;
+    pet.decor._isle = [...cleared, part];
+    this.bump("island_parts");
+    this.write();
+    return { part, state: this.state() };
+  }
+
+  async islandFind(part) {
+    const pet = this.save.pet;
+    const p = ISLAND_PART[part];
+    if (!p || !(pet.decor._isle || []).includes(part)) throw new Error("That part of the island is still overgrown");
+    const today = new Date().toISOString().slice(0, 10);
+    const finds = pet.decor._isleFinds || (pet.decor._isleFinds = {});
+    if (finds[part] === today) throw new Error("Nothing new here today. Come back tomorrow!");
+    const left = p.finds.filter(id => !this.save.items.includes(id));
+    const item = left.length ? left[Math.floor(Math.random() * left.length)] : null;
+    const sparkles = item ? 0 : FIND_SPARKLES;
+    if (item) this.save.items.push(item);
+    pet.sparkles += sparkles;
+    finds[part] = today;
+    this.bump("island_finds");
+    this.write();
+    return { item, sparkles, state: this.state() };
+  }
+
   async washOutDye() {
     delete this.save.pet.decor._dye;
     this.write();

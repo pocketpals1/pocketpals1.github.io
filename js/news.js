@@ -5,6 +5,16 @@
 
 const RELEASES = [
   {
+    version: "1.79",
+    on: "2026-12-19",
+    items: [
+      "Golden paw prints! A rare treasure you can't buy with Sparkles",
+      "A secret island! Take the ferry from the bottom corner of the Map",
+      "Clear the overgrown paths with golden paw prints: a beach, rock pools, a lighthouse, a café and a hidden grove",
+      "Meet Captain Pim, Old Barnaby and Poppy, and find clothes you can only get on the island",
+    ],
+  },
+  {
     version: "1.78",
     on: "2026-12-19",
     items: [

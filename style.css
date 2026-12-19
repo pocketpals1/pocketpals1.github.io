@@ -1108,6 +1108,24 @@ button.icon-btn .ready-dot:not(.hidden) ~ .new-dot { display: none; }
 .trick-card p { margin: 4px 0; }
 .trick-stars { color: #b8862a; font-size: 16px; letter-spacing: 2px; }
 
+#island-canvas {
+  width: 100%;
+  max-width: 512px;
+  image-rendering: pixelated;
+  border: 3px solid #6e5438;
+  display: block;
+  cursor: pointer;
+  margin: 8px 0;
+}
+.island-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(110, 84, 56, 0.3);
+}
+#island-paws { color: #a8782a; }
 /* the Today board in the Quests window */
 #today-list { margin-bottom: 6px; }
 .today-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #5a4636; font-size: 15px; }
